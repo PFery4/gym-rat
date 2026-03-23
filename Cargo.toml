@@ -1,0 +1,11 @@
+[package]
+name = "hiit-tui"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+color-eyre = "0.6.5"
+crossterm = { version = "0.29.0", features = ["event-stream"] }
+futures = "0.3.32"
+ratatui = "0.30.0"
+tokio = { version = "1.50.0", features = ["full"] }
