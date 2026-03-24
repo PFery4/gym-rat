@@ -1,4 +1,4 @@
-use crate::event::{AppEvent, Event, EventHandler};
+use crate::{event::{AppEvent, Event, EventHandler}, timer::{self, SimpleCountDownTimer, TimerEvent}};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
 
@@ -7,18 +7,18 @@ use ratatui::DefaultTerminal;
 pub struct App {
     /// Is the application running?
     pub running: bool,
-    /// Counter.
-    pub counter: u8,
     /// Event handler.
     pub events: EventHandler,
+    /// Timer.
+    pub timer: SimpleCountDownTimer,
 }
 
 impl Default for App {
     fn default() -> Self {
         Self {
             running: true,
-            counter: 0,
             events: EventHandler::new(),
+            timer: SimpleCountDownTimer::new(60),
         }
     }
 }
