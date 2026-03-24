@@ -44,9 +44,8 @@ impl App {
                     _ => {}
                 },
                 Event::App(app_event) => match app_event {
-                    AppEvent::Increment => self.increment_counter(),
-                    AppEvent::Decrement => self.decrement_counter(),
                     AppEvent::Quit => self.quit(),
+                    AppEvent::TimerEvent(timer_event) => self.timer.handle_event(timer_event),
                 },
             }
         }
@@ -60,9 +59,17 @@ impl App {
             KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 self.events.send(AppEvent::Quit)
             }
-            KeyCode::Right => self.events.send(AppEvent::Increment),
-            KeyCode::Left => self.events.send(AppEvent::Decrement),
-            // Other handlers you could add here.
+            KeyCode::Right => self.events.send(AppEvent::TimerEvent(TimerEvent::FastForward(timer::FF_RB_DURATION))),
+            KeyCode::Left => self.events.send(AppEvent::TimerEvent(TimerEvent::RollBack(timer::FF_RB_DURATION))),
+            KeyCode::Char(' ' | 'p') => {
+                let event = if self.timer.is_paused() { 
+                    AppEvent::TimerEvent(TimerEvent::Resume) 
+                } else {
+                    AppEvent::TimerEvent(TimerEvent::Pause)
+                };
+                self.events.send(event);
+            }
+            KeyCode::Char('r') => {self.events.send(AppEvent::TimerEvent(TimerEvent::Reset));}
             _ => {}
         }
         Ok(())
@@ -72,18 +79,12 @@ impl App {
     ///
     /// The tick event is where you can update the state of your application with any logic that
     /// needs to be updated at a fixed frame rate. E.g. polling a server, updating an animation.
-    pub fn tick(&self) {}
+    pub fn tick(&mut self) {
+        self.timer.update();
+    }
 
     /// Set running to false to quit the application.
     pub fn quit(&mut self) {
         self.running = false;
-    }
-
-    pub fn increment_counter(&mut self) {
-        self.counter = self.counter.saturating_add(1);
-    }
-
-    pub fn decrement_counter(&mut self) {
-        self.counter = self.counter.saturating_sub(1);
     }
 }
