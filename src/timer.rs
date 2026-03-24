@@ -29,10 +29,10 @@ impl SimpleCountDownTimer {
         self.total_duration.saturating_sub(self.elapsed_duration)
     }
 
-    pub fn new(total_duration: u64) -> Self {
+    pub fn new(total_duration: Duration) -> Self {
         Self { 
             start_time: Instant::now(), 
-            total_duration: Duration::from_secs(total_duration), 
+            total_duration: total_duration, 
             elapsed_duration: Duration::ZERO, 
             is_paused: true 
         }
