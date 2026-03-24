@@ -5,7 +5,7 @@ use ratatui::{
     widgets::{Block, BorderType, Paragraph, Widget},
 };
 
-use crate::app::App;
+use crate::{app::App, timer};
 
 impl Widget for &App {
     /// Renders the user interface widgets.
@@ -16,16 +16,18 @@ impl Widget for &App {
     // - https://github.com/ratatui/ratatui/tree/master/examples
     fn render(self, area: Rect, buf: &mut Buffer) {
         let block = Block::bordered()
-            .title("{{project-name}}")
+            .title("Simple CountDown Timer")
             .title_alignment(Alignment::Center)
             .border_type(BorderType::Rounded);
 
         let text = format!(
-            "This is a tui template.\n\
-                Press `Esc`, `Ctrl-C` or `q` to stop running.\n\
-                Press left and right to increment and decrement the counter respectively.\n\
-                Counter: {}",
-            self.counter
+            "This is a Simple CountDown Timer.\n\
+                Press `Esc`, `Ctrl-C` or `q` to stop the application.\n\
+                Press `Space` or `p` to pause the timer.\n\
+                Press `r` to reset the timer.\n\
+                Press left / right to rollback / fastforward the timer by {:?} seconds.\n\
+                Time Remaining: {:?}",
+            timer::FF_RB_DURATION, self.timer.get_remaining_duration()
         );
 
         let paragraph = Paragraph::new(text)
