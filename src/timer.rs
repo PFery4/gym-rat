@@ -53,7 +53,7 @@ impl SimpleCountDownTimer {
     }
 
     fn fast_forward(&mut self, d: Duration) {
-        self.elapsed_duration += d;
+        self.elapsed_duration = (self.elapsed_duration + d).min(self.total_duration);        
         self.set_start_time_from_elapsed_duration();
     }
 
@@ -62,7 +62,7 @@ impl SimpleCountDownTimer {
         self.set_start_time_from_elapsed_duration();
     }
 
-    fn is_over(&self) -> bool {self.elapsed_duration > self.total_duration}
+    fn is_over(&self) -> bool {self.elapsed_duration >= self.total_duration}
 
     fn set_start_time_from_elapsed_duration(&mut self) {
         self.start_time = Instant::now() - self.elapsed_duration;
@@ -74,7 +74,10 @@ impl SimpleCountDownTimer {
 
     pub fn update(&mut self) {
         if !self.is_over() {
-            if !self.is_paused() {self.set_elapsed_duration_from_start_time();}
+            if !self.is_paused() {
+                self.set_elapsed_duration_from_start_time();
+                self.elapsed_duration = self.elapsed_duration.min(self.total_duration);
+            }
         } else {
             self.pause();
         }
