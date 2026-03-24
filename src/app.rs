@@ -1,6 +1,7 @@
-use crate::{event::{AppEvent, Event, EventHandler}, timer::{self, SimpleCountDownTimer, TimerEvent}};
+use crate::{event::{AppEvent, Event, EventHandler}, scheduler::{Scheduler, Set}, timer::{self, SimpleCountDownTimer, TimerEvent}};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
+use tokio::time::Duration;
 
 /// Application.
 #[derive(Debug)]
@@ -9,16 +10,30 @@ pub struct App {
     pub running: bool,
     /// Event handler.
     pub events: EventHandler,
+    /// Scheduler.
+    pub scheduler: Scheduler,
     /// Timer.
     pub timer: SimpleCountDownTimer,
 }
 
 impl Default for App {
     fn default() -> Self {
+
+        let sets = vec![
+            Set::new("Work #1".to_string(), Duration::from_secs(3)),
+            Set::new("Rest #2".to_string(), Duration::from_secs(2)),
+            Set::new("Work #1".to_string(), Duration::from_secs(3)),
+            Set::new("Rest #2".to_string(), Duration::from_secs(2)),
+        ];
+
+        let scheduler = Scheduler::new(sets);
+        let timer_duration = scheduler.get_total_duration();
+
         Self {
             running: true,
             events: EventHandler::new(),
-            timer: SimpleCountDownTimer::new(60),
+            scheduler: scheduler,
+            timer: SimpleCountDownTimer::new(timer_duration),
         }
     }
 }
