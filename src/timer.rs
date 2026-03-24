@@ -24,7 +24,7 @@ impl SimpleCountDownTimer {
     // fn get_start_time(&self) -> Instant {self.start_time}
     // fn get_end_time(&self) -> Instant {self.start_time + self.total_duration}
     // fn get_total_duration(&self) -> Duration {self.total_duration}
-    // fn get_elapsed_duration(&self) -> Duration {self.elapsed_duration}
+    pub fn get_elapsed_duration(&self) -> Duration {self.elapsed_duration}
     pub fn get_remaining_duration(&self) -> Duration {
         self.total_duration.saturating_sub(self.elapsed_duration)
     }
