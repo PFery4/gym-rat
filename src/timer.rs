@@ -73,7 +73,11 @@ impl SimpleCountDownTimer {
     }
 
     pub fn update(&mut self) {
-        if !self.is_paused() & !self.is_over() {self.set_elapsed_duration_from_start_time();}
+        if !self.is_over() {
+            if !self.is_paused() {self.set_elapsed_duration_from_start_time();}
+        } else {
+            self.pause();
+        }
     }
 
     pub fn handle_event(&mut self, timer_event: TimerEvent) {
