@@ -2,8 +2,8 @@ use crate::app::App;
 
 pub mod app;
 pub mod event;
-pub mod timer;
 pub mod scheduler;
+pub mod timer;
 pub mod ui;
 
 #[tokio::main]
