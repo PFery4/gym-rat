@@ -1,7 +1,6 @@
-use crate::{event::{AppEvent, Event, EventHandler}, scheduler::{Scheduler, Set}, timer::{self, SimpleCountDownTimer, TimerEvent}};
+use crate::{event::{AppEvent, Event, EventHandler}, parse, scheduler::Scheduler, timer::{self, SimpleCountDownTimer, TimerEvent}};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
-use tokio::time::Duration;
 
 /// Application.
 #[derive(Debug)]
@@ -19,12 +18,9 @@ pub struct App {
 impl Default for App {
     fn default() -> Self {
 
-        let sets = vec![
-            Set::new("Work #1".to_string(), Duration::from_secs(3)),
-            Set::new("Rest #2".to_string(), Duration::from_secs(2)),
-            Set::new("Work #1".to_string(), Duration::from_secs(3)),
-            Set::new("Rest #2".to_string(), Duration::from_secs(2)),
-        ];
+        // not sure whether to parse command line arguments from within here...
+        // probably more appropriate to do this within the main function instead.
+        let sets = parse::parse_command_line_args();
 
         let scheduler = Scheduler::new(sets);
         let timer_duration = scheduler.get_total_duration();
