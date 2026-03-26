@@ -2,6 +2,7 @@ use crate::app::App;
 
 pub mod app;
 pub mod event;
+pub mod parse;
 pub mod scheduler;
 pub mod timer;
 pub mod ui;

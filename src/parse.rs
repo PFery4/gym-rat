@@ -1,0 +1,83 @@
+use toml::{self, Table, Value, value::Array};
+use tokio::time::Duration;
+use std::{env, error::Error, fs};
+
+use crate::scheduler::Set;
+
+fn set_from_table_entry(table: Table) -> Set {
+    if table.len() != 1 {
+        panic!(
+            "Table containing Set information should have 1 and only 1 entry:\n\
+            {:?}", &table
+        );
+    } else {
+
+        let (name, duration) = table.iter().next().unwrap();
+        let duration = Duration::from_secs(duration.as_integer().unwrap() as u64);
+
+        Set::new(name.clone(), duration)
+    }
+}
+
+fn recursively_process_sets_array(mut arr: Array) -> Array {
+    let mut out_arr = Array::new();
+
+    let repeat: i64;
+    if let Value::Integer(x) = arr[0] {
+        repeat = x;
+        arr.remove(0);
+    } else {
+        repeat = 1;
+    }
+
+    for _ in 0..repeat {
+        for elem in &arr {
+            match elem {
+                Value::Array(_) => {
+                    let elem = elem.as_array().unwrap().clone();
+                    out_arr.extend(recursively_process_sets_array(elem));
+                },
+                Value::Table(_) => {out_arr.push(elem.clone());},
+                _ => {panic!(
+                    "Incorrect Array structure.\n\
+                    This Array should only contain Tables and/or nested Arrays:\n\
+                    {:?}", &arr
+                );}
+            }
+        }
+    }
+
+    out_arr
+}
+
+pub fn sets_from_schedule_file(file: &str) -> Result<Vec<Set>, Box<dyn Error>> {
+    let contents = fs::read_to_string(file)?;
+    let mut toml_table = contents.parse::<Table>()?;
+    let mut sets = Vec::new();
+    let Some(Value::Array(mut arr)) = toml_table.remove("sets") else {
+        panic!(
+            "Incorrect schedule .toml file structure:\n\
+            {} should contain with a `sets` Array at the root.", &file
+        );
+    };
+
+    arr = recursively_process_sets_array(arr);
+
+    for elem in arr {
+        let elem = elem.as_table().expect(
+            "all the elements in arr should be of type Table"
+        );
+        sets.push(set_from_table_entry(elem.clone()));
+    }
+
+    Ok(sets)
+}
+
+pub fn parse_command_line_args() -> Vec<Set> {
+    let args: Vec<String> = env::args().collect();
+    let file = &args[1];
+
+    let sets = sets_from_schedule_file(file).unwrap();
+
+    sets
+}
