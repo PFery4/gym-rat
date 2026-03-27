@@ -4,6 +4,7 @@ pub mod app;
 pub mod event;
 pub mod parse;
 pub mod scheduler;
+pub mod sounds;
 pub mod timer;
 pub mod ui;
 
