@@ -73,11 +73,11 @@ pub fn parse_schedule(schedule_str: &str) -> Result<Scheduler, Box<dyn Error>> {
     Ok(Scheduler::new(sets))
 }
 
-pub fn parse_command_line_args() -> Vec<Set> {
+pub fn parse_command_line_args() -> Scheduler {
     let args: Vec<String> = env::args().collect();
     let file = &args[1];
 
-    let sets = sets_from_schedule_file(file).unwrap();
+    let contents = fs::read_to_string(file).unwrap();
 
-    sets
+    parse_schedule(&contents).unwrap()
 }
