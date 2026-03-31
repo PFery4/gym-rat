@@ -1,4 +1,4 @@
-use crate::{event::{AppEvent, Event, EventHandler}, parse, scheduler::Scheduler, timer::{self, SimpleCountDownTimer, TimerEvent}};
+use crate::{config, event::{AppEvent, Event, EventHandler}, parse, scheduler::Scheduler, timer::{self, SimpleCountDownTimer, TimerEvent}};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
 
@@ -18,11 +18,8 @@ pub struct App {
 impl Default for App {
     fn default() -> Self {
 
-        // not sure whether to parse command line arguments from within here...
-        // probably more appropriate to do this within the main function instead.
-        let sets = parse::parse_command_line_args();
-
-        let scheduler = Scheduler::new(sets);
+        let scheduler = parse::parse_schedule(config::DEFAULT_SCHEDULE)
+            .expect("hardcoded default schedule should never fail.");
         let timer_duration = scheduler.get_total_duration();
 
         Self {
