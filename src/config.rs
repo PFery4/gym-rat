@@ -10,9 +10,9 @@ pub const DEFAULT_SCHEDULE: &str = "
 sets = [
   {Warmup = 180},
   [
-    20,
-    {WORK = 30},
-    {Rest = 30},
+    8,
+    {WORK = 20},
+    {Rest = 10},
   ],
   {CoolDown = 180},
 ]
