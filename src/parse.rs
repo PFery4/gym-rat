@@ -2,7 +2,7 @@ use toml::{self, Table, Value, value::Array};
 use tokio::time::Duration;
 use std::{env, error::Error, fs};
 
-use crate::scheduler::Set;
+use crate::scheduler::{Scheduler, Set};
 
 fn set_from_table_entry(table: Table) -> Set {
     if table.len() != 1 {
@@ -50,14 +50,14 @@ fn recursively_process_sets_array(mut arr: Array) -> Array {
     out_arr
 }
 
-pub fn sets_from_schedule_file(file: &str) -> Result<Vec<Set>, Box<dyn Error>> {
-    let contents = fs::read_to_string(file)?;
-    let mut toml_table = contents.parse::<Table>()?;
+pub fn parse_schedule(schedule_str: &str) -> Result<Scheduler, Box<dyn Error>> {
+    let mut toml_table = schedule_str.parse::<Table>()?;
     let mut sets = Vec::new();
     let Some(Value::Array(mut arr)) = toml_table.remove("sets") else {
         panic!(
-            "Incorrect schedule .toml file structure:\n\
-            {} should contain with a `sets` Array at the root.", &file
+            "Incorrect schedule structure:\n\
+            {}\n\n\
+            This schedule should contain a `sets` Array at the root.", &schedule_str
         );
     };
 
@@ -70,7 +70,7 @@ pub fn sets_from_schedule_file(file: &str) -> Result<Vec<Set>, Box<dyn Error>> {
         sets.push(set_from_table_entry(elem.clone()));
     }
 
-    Ok(sets)
+    Ok(Scheduler::new(sets))
 }
 
 pub fn parse_command_line_args() -> Vec<Set> {
