@@ -4,7 +4,7 @@ use futures::{FutureExt, StreamExt};
 use std::time::Duration;
 use tokio::sync::mpsc;
 
-use crate::timer::TimerEvent;
+use crate::{sounds::AudioEvent, timer::TimerEvent};
 
 /// The frequency at which tick events are emitted.
 const TICK_FPS: f64 = 30.0;
@@ -37,6 +37,8 @@ pub enum AppEvent {
     Quit,
     /// Timer related events.
     TimerEvent(TimerEvent),
+    /// Audio related events.
+    AudioEvent(AudioEvent),
 }
 
 /// Terminal event handler.
