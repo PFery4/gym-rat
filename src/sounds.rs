@@ -10,6 +10,7 @@ mod default_tick_sound {
     pub const DURATION: Duration = Duration::from_millis(750);
 }
 
+#[derive(Debug)]
 pub struct TickSound {
     frequency: f32,
     amplification: f32,
@@ -27,7 +28,6 @@ impl Default for TickSound {
 }
 
 impl TickSound {
-
     fn new() -> Self {
         Self::default()
     }
