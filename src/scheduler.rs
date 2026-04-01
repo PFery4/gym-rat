@@ -14,12 +14,13 @@ impl Set {
 
 #[derive(Debug)]
 pub struct Scheduler {
-    sets: Vec<Set>
+    sets: Vec<Set>,
+    elapsed_duration: Duration,
 }
 
 impl Scheduler {
     pub fn new(sets: Vec<Set>) -> Self {
-        Self { sets }
+        Self { sets, elapsed_duration: Duration::ZERO }
     }
 
     pub fn get_total_duration(&self) -> Duration {
@@ -37,17 +38,26 @@ impl Scheduler {
         })
     }
 
-    pub fn get_active_set_index(&self, d: Duration) -> Option<usize> {
+    fn get_set_index(&self, d: Duration) -> Option<usize> {
         self.get_cumulative_set_durations_iterator().position(|x| x > d)
     }
 
-    pub fn get_remaining_duration_until_next_set(&self, d: Duration) -> Option<Duration> {
-        Some(self.get_cumulative_set_durations_iterator().nth(
-            self.get_active_set_index(d)?
-        )?.saturating_sub(d))
+    pub fn get_active_set_index(&self) -> Option<usize> {
+        self.get_set_index(self.elapsed_duration)
     }
 
-    pub fn get_active_set_name(&self, d: Duration) -> Option<&str> {
-        Some(&self.sets[self.get_active_set_index(d)?].name)
+    pub fn get_remaining_duration_until_next_set(&self) -> Option<Duration> {
+        Some(self.get_cumulative_set_durations_iterator().nth(
+            self.get_active_set_index()?
+        )?.saturating_sub(self.elapsed_duration))
     }
+
+    pub fn get_active_set_name(&self) -> Option<&str> {
+        Some(&self.sets[self.get_active_set_index()?].name)
+    }
+
+    pub fn update(&mut self, duration: Duration) {
+        self.elapsed_duration = duration;
+    }
+
 }

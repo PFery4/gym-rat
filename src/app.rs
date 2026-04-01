@@ -89,6 +89,7 @@ impl App {
     /// needs to be updated at a fixed frame rate. E.g. polling a server, updating an animation.
     pub fn tick(&mut self) {
         self.timer.update();
+        self.scheduler.update(self.timer.get_elapsed_duration());
     }
 
     /// Set running to false to quit the application.
