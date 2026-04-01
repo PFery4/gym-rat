@@ -1,4 +1,11 @@
-use crate::{config, event::{AppEvent, Event, EventHandler}, parse, scheduler::Scheduler, timer::{self, SimpleCountDownTimer, TimerEvent}};
+use crate::{
+    config,
+    event::{AppEvent, Event, EventHandler},
+    parse,
+    scheduler::Scheduler,
+    sounds::{AudioEvent, AudioPlayer},
+    timer::{self, SimpleCountDownTimer, TimerEvent},
+};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
 
