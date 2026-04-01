@@ -38,3 +38,9 @@ impl TickSound {
         .amplify(self.amplification)
     }
 }
+
+#[derive(Clone, Debug)]
+pub enum AudioEvent {
+    PlaySound
+}
+
