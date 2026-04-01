@@ -20,6 +20,8 @@ pub struct App {
     pub scheduler: Scheduler,
     /// Timer.
     pub timer: SimpleCountDownTimer,
+    /// Audio Player.
+    pub audio_player: AudioPlayer,
 }
 
 impl Default for App {
@@ -34,6 +36,7 @@ impl Default for App {
             events: EventHandler::new(),
             scheduler: scheduler,
             timer: SimpleCountDownTimer::new(timer_duration),
+            audio_player: AudioPlayer::new(),
         }
     }
 }
@@ -61,6 +64,7 @@ impl App {
                 Event::App(app_event) => match app_event {
                     AppEvent::Quit => self.quit(),
                     AppEvent::TimerEvent(timer_event) => self.timer.handle_event(timer_event),
+                    AppEvent::AudioEvent(audio_event) => self.audio_player.handle_event(audio_event),
                 },
             }
         }
@@ -96,7 +100,13 @@ impl App {
     /// needs to be updated at a fixed frame rate. E.g. polling a server, updating an animation.
     pub fn tick(&mut self) {
         self.timer.update();
-        self.scheduler.update(self.timer.get_elapsed_duration());
+        let scheduler_changes_sets = self.scheduler.update(self.timer.get_elapsed_duration());
+
+        if scheduler_changes_sets {
+            let audio_event = AppEvent::AudioEvent(AudioEvent::PlaySound);
+            self.events.send(audio_event);
+        }
+
     }
 
     /// Set running to false to quit the application.
