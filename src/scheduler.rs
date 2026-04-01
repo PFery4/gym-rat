@@ -56,8 +56,14 @@ impl Scheduler {
         Some(&self.sets[self.get_active_set_index()?].name)
     }
 
-    pub fn update(&mut self, duration: Duration) {
+    pub fn update(&mut self, duration: Duration) -> bool {
+        // returns a bool, which specifies whether the duration update causes the scheduler
+        // to have a new active set.
+        
+        let is_moving_to_a_new_set = self.get_set_index(duration) != self.get_active_set_index();
         self.elapsed_duration = duration;
+
+        is_moving_to_a_new_set
     }
 
 }
