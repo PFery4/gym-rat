@@ -1,7 +1,5 @@
 use tokio::time::{Duration, Instant};
 
-pub const FF_RB_DURATION: Duration = Duration::from_secs(3);
-
 #[derive(Clone, Debug)]
 pub enum TimerEvent {
     /// Timer related events.
