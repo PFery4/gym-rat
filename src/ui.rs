@@ -6,7 +6,7 @@ use ratatui::{
 };
 use tokio::time::Duration;
 
-use crate::{app::App, timer};
+use crate::{app::App, config::defaults};
 
 impl Widget for &App {
     /// Renders the user interface widgets.
@@ -30,8 +30,10 @@ impl Widget for &App {
                 Current Set: {}\n\
                 Round: {}/{}\n\
                 Time Remaining for this Set: {:?}\n\
-                Time since beginning / Time remaining until end / Total session time: {:?} / {:?} / {:?}",
-            timer::FF_RB_DURATION, 
+                Time since beginning: {:?}\n\
+                Time remaining until end: {:?}\n\
+                Total session time: {:?}",
+            defaults::timer::FF_RB_DURATION, 
             self.scheduler.get_active_set_name().unwrap_or("END"),
             self.scheduler.get_active_set_index().unwrap_or(self.scheduler.get_total_amount_of_sets() - 1) + 1,
             self.scheduler.get_total_amount_of_sets(),
