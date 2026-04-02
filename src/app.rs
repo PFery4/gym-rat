@@ -1,10 +1,10 @@
 use crate::{
-    config,
+    config::defaults,
     event::{AppEvent, Event, EventHandler},
     parse,
     scheduler::Scheduler,
     sounds::{AudioEvent, AudioPlayer},
-    timer::{self, SimpleCountDownTimer, TimerEvent},
+    timer::{SimpleCountDownTimer, TimerEvent},
 };
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
@@ -27,7 +27,7 @@ pub struct App {
 impl Default for App {
     fn default() -> Self {
 
-        let scheduler = parse::parse_schedule(config::DEFAULT_SCHEDULE)
+        let scheduler = parse::parse_schedule(defaults::scheduler::DEFAULT_SCHEDULE)
             .expect("hardcoded default schedule should never fail.");
         let timer_duration = scheduler.get_total_duration();
 
@@ -78,8 +78,8 @@ impl App {
             KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 self.events.send(AppEvent::Quit)
             }
-            KeyCode::Right => self.events.send(AppEvent::TimerEvent(TimerEvent::FastForward(timer::FF_RB_DURATION))),
-            KeyCode::Left => self.events.send(AppEvent::TimerEvent(TimerEvent::RollBack(timer::FF_RB_DURATION))),
+            KeyCode::Right => self.events.send(AppEvent::TimerEvent(TimerEvent::FastForward(defaults::timer::FF_RB_DURATION))),
+            KeyCode::Left => self.events.send(AppEvent::TimerEvent(TimerEvent::RollBack(defaults::timer::FF_RB_DURATION))),
             KeyCode::Char(' ' | 'p') => {
                 let event = if self.timer.is_paused() { 
                     AppEvent::TimerEvent(TimerEvent::Resume) 
