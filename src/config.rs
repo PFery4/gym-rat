@@ -6,17 +6,38 @@ const PROJECT_QUALIFIER: &str = "";
 const PROJECT_ORGANIZATION: &str = "";
 const APPLICATION_NAME: &str = "hiit-tui-project";
 const SCHEDULES_DIR_NAME: &str = "schedules";
-pub const DEFAULT_SCHEDULE: &str = "
-sets = [
-  {Warmup = 180},
-  [
-    8,
-    {WORK = 20},
-    {Rest = 10},
-  ],
-  {CoolDown = 180},
-]
-";
+
+pub mod defaults {
+    pub mod event {
+        /// The frequency at which tick events are emitted.
+        pub const TICK_FPS: f64 = 30.0;
+    }
+    pub mod scheduler {
+        pub const DEFAULT_SCHEDULE: &str = "
+        sets = [
+        {Warmup = 180},
+        [
+            8,
+            {WORK = 20},
+            {Rest = 10},
+        ],
+        {CoolDown = 180},
+        ]
+        ";
+    }
+    pub mod sounds {
+        use tokio::time::Duration;
+
+        pub const FREQUENCY: f32 = 800.;
+        pub const AMPLIFICATION: f32 = 0.25;
+        pub const DURATION: Duration = Duration::from_millis(750);
+    }
+    pub mod timer {
+        use tokio::time::Duration;
+
+        pub const FF_RB_DURATION: Duration = Duration::from_secs(3);
+    }
+}
 
 pub fn project_dirs() -> Option<ProjectDirs> {
     ProjectDirs::from(&PROJECT_QUALIFIER, &PROJECT_ORGANIZATION, &APPLICATION_NAME)
