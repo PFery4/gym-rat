@@ -1,15 +1,7 @@
 use std::fmt::Debug;
 use rodio::{MixerDeviceSink, Player, source::{Amplify, SineWave, Source, TakeDuration}};
 use tokio::time::Duration;
-
-
-mod default_tick_sound {
-    use tokio::time::Duration;
-
-    pub const FREQUENCY: f32 = 800.;
-    pub const AMPLIFICATION: f32 = 0.25;
-    pub const DURATION: Duration = Duration::from_millis(750);
-}
+use crate::config::defaults;
 
 #[derive(Debug)]
 pub struct TickSound {
@@ -21,9 +13,9 @@ pub struct TickSound {
 impl Default for TickSound {
     fn default() -> Self {
         TickSound { 
-            frequency: default_tick_sound::FREQUENCY, 
-            amplification: default_tick_sound::AMPLIFICATION, 
-            duration: default_tick_sound::DURATION
+            frequency: defaults::sounds::FREQUENCY, 
+            amplification: defaults::sounds::AMPLIFICATION, 
+            duration: defaults::sounds::DURATION
         }
     }
 }
