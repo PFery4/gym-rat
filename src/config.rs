@@ -59,20 +59,21 @@ pub fn create_dir_if_non_existent(path: &Path) -> io::Result<()> {
 }
 
 pub fn mkdir_project_config_directory() {
+    let Some(proj_dir) = project_dirs() else {
+        panic!(
+            "No valid home directory path could be retrieved from the operating system."
+        )
+    };
 
-    if let Some(proj_dir) = project_dirs() {
-        // create config base directory
-        create_dir_if_non_existent(proj_dir.config_dir())
-            .expect("config directory should exist.");
-        // verifying the directory was properly created
-        assert!(proj_dir.config_dir().exists());
+    // create config base directory
+    create_dir_if_non_existent(proj_dir.config_dir())
+        .expect("config directory should exist.");
+    // verifying the directory was properly created
+    assert!(proj_dir.config_dir().exists());
 
-        // create schedules subdirectory        
-        create_dir_if_non_existent(&schedules_dir().unwrap())
-            .expect("schedules subdirectory of the config directory should exist.");
-        // verifying the directory was properly created
-        assert!(schedules_dir().unwrap().exists());
-
-    }
-
+    // create schedules subdirectory        
+    create_dir_if_non_existent(&schedules_dir().unwrap())
+        .expect("schedules subdirectory of the config directory should exist.");
+    // verifying the directory was properly created
+    assert!(schedules_dir().unwrap().exists());
 }
