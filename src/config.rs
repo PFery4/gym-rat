@@ -1,11 +1,50 @@
 use directories::{self, ProjectDirs};
+use serde::Deserialize;
 use std::{fs, io, path::{Path, PathBuf}};
-
+use tokio::time::Duration;
 
 const PROJECT_QUALIFIER: &str = "";
 const PROJECT_ORGANIZATION: &str = "";
 const APPLICATION_NAME: &str = "hiit-tui-project";
 const SCHEDULES_DIR_NAME: &str = "schedules";
+const CONFIG_FILE_NAME: &str = "config.toml";
+
+#[derive(Debug, Deserialize)]
+#[serde(default)]
+pub struct AppConfig {
+    pub tick_fps: f64,
+    pub ff_rb_duration: Duration,
+    pub schedule: String,
+    pub sound_config: SoundConfig,
+}
+
+impl Default for AppConfig {
+    fn default() -> Self {
+        Self { 
+            tick_fps: defaults::event::TICK_FPS,
+            ff_rb_duration: defaults::timer::FF_RB_DURATION,
+            schedule: defaults::scheduler::DEFAULT_SCHEDULE.to_string(),
+            sound_config: SoundConfig::default(),
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SoundConfig {
+    pub frequency: f32,
+    pub amplitude: f32,
+    pub duration: Duration,
+}
+
+impl Default for SoundConfig {
+    fn default() -> Self {
+        Self { 
+            frequency: defaults::sounds::FREQUENCY,
+            amplitude: defaults::sounds::AMPLIFICATION,
+            duration: defaults::sounds::DURATION,
+        }
+    }
+}
 
 pub mod defaults {
     pub mod event {
@@ -76,4 +115,12 @@ pub fn mkdir_project_config_directory() {
         .expect("schedules subdirectory of the config directory should exist.");
     // verifying the directory was properly created
     assert!(schedules_dir().unwrap().exists());
+}
+
+pub fn parse_config_file() -> AppConfig {
+    let file_path = project_dirs().unwrap().config_dir().join(CONFIG_FILE_NAME);
+
+    let file_contents = fs::read_to_string(file_path).unwrap();
+
+    toml::from_str(&file_contents).unwrap()
 }
