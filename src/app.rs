@@ -1,5 +1,5 @@
 use crate::{
-    config::defaults,
+    config::{self, AppConfig},
     event::{AppEvent, Event, EventHandler},
     parse,
     scheduler::Scheduler,
@@ -14,6 +14,8 @@ use ratatui::DefaultTerminal;
 pub struct App {
     /// Is the application running?
     pub running: bool,
+    /// Configurations.
+    pub config: AppConfig,
     /// Event handler.
     pub events: EventHandler,
     /// Scheduler.
@@ -26,13 +28,14 @@ pub struct App {
 
 impl Default for App {
     fn default() -> Self {
-
-        let scheduler = parse::parse_schedule(defaults::scheduler::DEFAULT_SCHEDULE)
+        let config = AppConfig::default();
+        let scheduler = parse::parse_schedule(&config.schedule)
             .expect("hardcoded default schedule should never fail.");
         let timer_duration = scheduler.get_total_duration();
 
         Self {
             running: true,
+            config: config,
             events: EventHandler::new(),
             scheduler: scheduler,
             timer: SimpleCountDownTimer::new(timer_duration),
@@ -44,7 +47,19 @@ impl Default for App {
 impl App {
     /// Constructs a new instance of [`App`].
     pub fn new() -> Self {
-        Self::default()
+        let config = config::parse_config_file();
+        let scheduler = parse::parse_schedule(&config.schedule)
+            .expect("we should get a valid schedule.");
+        let timer_duration = scheduler.get_total_duration();
+
+        Self {
+            running: true,
+            config: config,
+            events: EventHandler::new(),
+            scheduler: scheduler,
+            timer: SimpleCountDownTimer::new(timer_duration),
+            audio_player: AudioPlayer::new(),
+        }
     }
 
     /// Run the application's main loop.
@@ -78,8 +93,8 @@ impl App {
             KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 self.events.send(AppEvent::Quit)
             }
-            KeyCode::Right => self.events.send(AppEvent::TimerEvent(TimerEvent::FastForward(defaults::timer::FF_RB_DURATION))),
-            KeyCode::Left => self.events.send(AppEvent::TimerEvent(TimerEvent::RollBack(defaults::timer::FF_RB_DURATION))),
+            KeyCode::Right => self.events.send(AppEvent::TimerEvent(TimerEvent::FastForward(self.config.ff_rb_duration))),
+            KeyCode::Left => self.events.send(AppEvent::TimerEvent(TimerEvent::RollBack(self.config.ff_rb_duration))),
             KeyCode::Char(' ' | 'p') => {
                 let event = if self.timer.is_paused() { 
                     AppEvent::TimerEvent(TimerEvent::Resume) 
