@@ -790,6 +790,7 @@ dependencies = [
  "futures",
  "ratatui",
  "rodio",
+ "serde",
  "tokio",
  "toml",
 ]
