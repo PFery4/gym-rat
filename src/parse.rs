@@ -54,29 +54,29 @@ pub fn parse_schedule(schedule_str: &str) -> Result<Scheduler, Box<dyn Error>> {
     let mut toml_table = schedule_str.parse::<Table>()?;
     let mut sets = Vec::new();
     let Some(Value::Array(mut arr)) = toml_table.remove("sets") else {
-        panic!(
-            "Incorrect schedule structure:\n\
-            {}\n\n\
-            This schedule should contain a `sets` Array at the root.", &schedule_str
-        );
+        return Err(
+            "Incorrect schedule structure: the schedule `toml` file should \
+            contain a `sets` Array at the root.".into()
+        )
     };
 
     let init_delay = match toml_table.remove("initial_delay") {
         Some(Value::Boolean(d)) => {d},
         None => {false},
-        _ => {panic!(
-            "Incorrect schedule structure:\n\
-            {}\n\n\
-            This schedule should either have an `initial_delay` boolean at the root, \
-            or no `initial_delay` entry.", &schedule_str
-        )},
+        _ => {
+            return Err(
+                "Incorrect schedule structure: the schedule `toml` file should \
+                either have an `initial_delay` boolean at the root, \
+                or no `initial_delay` entry.".into()
+            )
+        },
     };
 
     arr = recursively_process_sets_array(arr);
 
     for elem in arr {
         let elem = elem.as_table().expect(
-            "all the elements in arr should be of type Table"
+            "all the elements in arr should be of type Table."
         );
         sets.push(set_from_table_entry(elem.clone()));
     }
