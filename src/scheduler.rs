@@ -1,5 +1,7 @@
 use tokio::time::Duration;
 
+use crate::config::defaults;
+
 #[derive(Debug)]
 pub struct Set {
     name: String,
@@ -19,7 +21,10 @@ pub struct Scheduler {
 }
 
 impl Scheduler {
-    pub fn new(sets: Vec<Set>) -> Self {
+    pub fn new(mut sets: Vec<Set>, initial_delay: bool) -> Self {
+        if initial_delay {
+            sets.insert(0, Set::new("Start", defaults::scheduler::INITIAL_DELAY));
+        }
         Self { sets, elapsed_duration: Duration::ZERO }
     }
 
