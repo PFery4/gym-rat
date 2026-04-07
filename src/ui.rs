@@ -33,7 +33,7 @@ impl Widget for &App {
                 Time since beginning: {:?}\n\
                 Time remaining until end: {:?}\n\
                 Total session time: {:?}",
-            defaults::timer::FF_RB_DURATION, 
+            defaults::timer::FF_RB_DURATION,
             self.scheduler.get_active_set_name().unwrap_or("END"),
             self.scheduler.get_active_set_index().unwrap_or(self.scheduler.get_total_amount_of_sets() - 1) + 1,
             self.scheduler.get_total_amount_of_sets(),
