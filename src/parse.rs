@@ -19,7 +19,7 @@ fn set_from_table_entry(table: Table) -> Result<Set, String> {
     }
 }
 
-fn recursively_process_sets_array(mut arr: Array) -> Array {
+fn recursively_process_sets_array(mut arr: Array) -> Result<Array, String> {
     let mut out_arr = Array::new();
 
     let repeat: i64;
@@ -35,19 +35,20 @@ fn recursively_process_sets_array(mut arr: Array) -> Array {
             match elem {
                 Value::Array(_) => {
                     let elem = elem.as_array().unwrap().clone();
-                    out_arr.extend(recursively_process_sets_array(elem));
+                    out_arr.extend(recursively_process_sets_array(elem)?);
                 },
                 Value::Table(_) => {out_arr.push(elem.clone());},
-                _ => {panic!(
-                    "Incorrect Array structure.\n\
-                    This Array should only contain Tables and/or nested Arrays:\n\
-                    {:?}", &arr
-                );}
+                _ => {
+                    return Err(
+                        "Incorrect Array structure: arrays in schedule strings should \
+                        only contain Tables and/or nested Arrays.".into()
+                    );
+                }
             }
         }
     }
 
-    out_arr
+    Ok(out_arr)
 }
 
 pub fn parse_schedule(schedule_str: &str) -> Result<Scheduler, Box<dyn Error>> {
@@ -72,7 +73,7 @@ pub fn parse_schedule(schedule_str: &str) -> Result<Scheduler, Box<dyn Error>> {
         },
     };
 
-    arr = recursively_process_sets_array(arr);
+    arr = recursively_process_sets_array(arr)?;
 
     for elem in arr {
         let elem = elem.as_table().expect(
