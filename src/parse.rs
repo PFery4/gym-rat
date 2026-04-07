@@ -61,6 +61,17 @@ pub fn parse_schedule(schedule_str: &str) -> Result<Scheduler, Box<dyn Error>> {
         );
     };
 
+    let init_delay = match toml_table.remove("initial_delay") {
+        Some(Value::Boolean(d)) => {d},
+        None => {false},
+        _ => {panic!(
+            "Incorrect schedule structure:\n\
+            {}\n\n\
+            This schedule should either have an `initial_delay` boolean at the root, \
+            or no `initial_delay` entry.", &schedule_str
+        )},
+    };
+
     arr = recursively_process_sets_array(arr);
 
     for elem in arr {
@@ -70,7 +81,7 @@ pub fn parse_schedule(schedule_str: &str) -> Result<Scheduler, Box<dyn Error>> {
         sets.push(set_from_table_entry(elem.clone()));
     }
 
-    Ok(Scheduler::new(sets))
+    Ok(Scheduler::new(sets, init_delay))
 }
 
 pub fn parse_command_line_args() -> Scheduler {
