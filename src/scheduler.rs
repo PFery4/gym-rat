@@ -7,8 +7,8 @@ pub struct Set {
 }
 
 impl Set {
-    pub fn new(name: String, duration: Duration) -> Self {
-        Self { name, duration }
+    pub fn new(name: &str, duration: Duration) -> Self {
+        Self { name: name.to_string(), duration }
     }
 }
 

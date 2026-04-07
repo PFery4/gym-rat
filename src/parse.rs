@@ -15,7 +15,7 @@ fn set_from_table_entry(table: Table) -> Set {
         let (name, duration) = table.iter().next().unwrap();
         let duration = Duration::from_secs(duration.as_integer().unwrap() as u64);
 
-        Set::new(name.clone(), duration)
+        Set::new(&name, duration)
     }
 }
 
