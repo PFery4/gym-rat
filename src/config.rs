@@ -14,6 +14,7 @@ const CONFIG_FILE_NAME: &str = "config.toml";
 pub struct AppConfig {
     pub tick_fps: f64,
     pub ff_rb_duration: Duration,
+    pub init_delay_duration: Duration,
     pub schedule: String,
     pub sound_config: SoundConfig,
 }
@@ -23,6 +24,7 @@ impl Default for AppConfig {
         Self { 
             tick_fps: defaults::event::TICK_FPS,
             ff_rb_duration: defaults::timer::FF_RB_DURATION,
+            init_delay_duration: defaults::scheduler::INITIAL_DELAY,
             schedule: defaults::scheduler::DEFAULT_SCHEDULE.to_string(),
             sound_config: SoundConfig::default(),
         }
@@ -52,7 +54,11 @@ pub mod defaults {
         pub const TICK_FPS: f64 = 30.0;
     }
     pub mod scheduler {
+        use tokio::time::Duration;
+
+        pub const INITIAL_DELAY: Duration = Duration::from_secs(5);
         pub const DEFAULT_SCHEDULE: &str = "
+        initial_delay = true
         sets = [
         {Warmup = 180},
         [
