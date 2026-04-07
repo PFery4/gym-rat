@@ -4,18 +4,18 @@ use std::{env, error::Error, fs};
 
 use crate::scheduler::{Scheduler, Set};
 
-fn set_from_table_entry(table: Table) -> Set {
+fn set_from_table_entry(table: Table) -> Result<Set, String> {
     if table.len() != 1 {
-        panic!(
-            "Table containing Set information should have 1 and only 1 entry:\n\
+        return Err(format!(
+            "Table containing Set information should have 1 and only 1 entry: \
             {:?}", &table
-        );
+        ));
     } else {
 
         let (name, duration) = table.iter().next().unwrap();
         let duration = Duration::from_secs(duration.as_integer().unwrap() as u64);
 
-        Set::new(&name, duration)
+        Ok(Set::new(&name, duration))
     }
 }
 
@@ -78,7 +78,11 @@ pub fn parse_schedule(schedule_str: &str) -> Result<Scheduler, Box<dyn Error>> {
         let elem = elem.as_table().expect(
             "all the elements in arr should be of type Table."
         );
-        sets.push(set_from_table_entry(elem.clone()));
+        sets.push(
+            set_from_table_entry(elem.clone()).expect(
+                "all tables within arr should have 1 single entry."
+            )
+        );
     }
 
     Ok(Scheduler::new(sets, init_delay))
