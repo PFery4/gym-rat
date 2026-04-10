@@ -9,6 +9,14 @@ use crate::{
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
 
+/// Application Screens.
+#[derive(Clone, Debug)]
+pub enum CurrentScreen {
+    MainMenu,
+    ScheduleSelection,
+    Timer,
+}
+
 /// Application.
 #[derive(Debug)]
 pub struct App {
