@@ -1,12 +1,7 @@
 use crate::{
-    config::{self, AppConfig},
-    event::{AppEvent, Event, EventHandler},
-    parse,
-    scheduler::Scheduler,
-    sounds::{AudioEvent, AudioPlayer},
-    timer::{SimpleCountDownTimer, TimerEvent},
+    config::{self, AppConfig}, event::{AppEvent, Event, EventHandler}, parse, scheduler::Scheduler, sounds::{AudioEvent, AudioPlayer}, timer::SimpleCountDownTimer, ui::main_menu::MainMenu
 };
-use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crossterm::event::KeyEvent;
 use ratatui::DefaultTerminal;
 
 /// Application Screens.
@@ -26,6 +21,8 @@ pub struct App {
     pub config: AppConfig,
     /// Current Screen.
     pub current_screen: CurrentScreen,
+    /// Main Menu Screen.
+    pub main_menu: MainMenu,
     /// Event handler.
     pub events: EventHandler,
     /// Scheduler.
@@ -47,6 +44,7 @@ impl Default for App {
             running: true,
             config: config,
             current_screen: CurrentScreen::MainMenu,
+            main_menu: MainMenu::new(),
             events: EventHandler::new(),
             scheduler: scheduler,
             timer: SimpleCountDownTimer::new(timer_duration),
@@ -67,6 +65,7 @@ impl App {
             running: true,
             config: config,
             current_screen: CurrentScreen::MainMenu,
+            main_menu: MainMenu::new(),
             events: EventHandler::new(),
             scheduler: scheduler,
             timer: SimpleCountDownTimer::new(timer_duration),
@@ -101,23 +100,12 @@ impl App {
 
     /// Handles the key events and updates the state of [`App`].
     pub fn handle_key_events(&mut self, key_event: KeyEvent) -> color_eyre::Result<()> {
-        match key_event.code {
-            KeyCode::Esc | KeyCode::Char('q') => self.events.send(AppEvent::Quit),
-            KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
-                self.events.send(AppEvent::Quit)
-            }
-            KeyCode::Right => self.events.send(AppEvent::TimerEvent(TimerEvent::FastForward(self.config.ff_rb_duration))),
-            KeyCode::Left => self.events.send(AppEvent::TimerEvent(TimerEvent::RollBack(self.config.ff_rb_duration))),
-            KeyCode::Char(' ' | 'p') => {
-                let event = if self.timer.is_paused() { 
-                    AppEvent::TimerEvent(TimerEvent::Resume) 
-                } else {
-                    AppEvent::TimerEvent(TimerEvent::Pause)
-                };
-                self.events.send(event);
-            }
-            KeyCode::Char('r') => {self.events.send(AppEvent::TimerEvent(TimerEvent::Reset));}
-            _ => {}
+        if let Some(app_event) = match self.current_screen {
+            CurrentScreen::MainMenu => {self.main_menu.handle_events(key_event)},
+            CurrentScreen::ScheduleSelection => {todo!();},
+            CurrentScreen::Timer => {self.handle_timer_screen_events(key_event)},
+        } {
+            self.events.send(app_event);
         }
         Ok(())
     }
