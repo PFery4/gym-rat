@@ -1,6 +1,7 @@
 use crate::{
     config::{self, AppConfig}, event::{AppEvent, Event, EventHandler}, parse, scheduler::Scheduler, sounds::{AudioEvent, AudioPlayer}, timer::SimpleCountDownTimer, ui::main_menu::MainMenu
 };
+use color_eyre::eyre;
 use crossterm::event::KeyEvent;
 use ratatui::DefaultTerminal;
 
@@ -55,13 +56,12 @@ impl Default for App {
 
 impl App {
     /// Constructs a new instance of [`App`].
-    pub fn new() -> Self {
-        let config = config::parse_config_file();
-        let scheduler = parse::parse_schedule(&config.schedule)
-            .expect("we should get a valid schedule.");
+    pub fn new() -> eyre::Result<Self> {
+        let config = config::parse_config_file()?;
+        let scheduler = parse::parse_schedule(&config.schedule)?;
         let timer_duration = scheduler.get_total_duration();
 
-        Self {
+        Ok(Self {
             running: true,
             config: config,
             current_screen: CurrentScreen::MainMenu,
@@ -70,7 +70,7 @@ impl App {
             scheduler: scheduler,
             timer: SimpleCountDownTimer::new(timer_duration),
             audio_player: AudioPlayer::new(),
-        }
+        })
     }
 
     /// Run the application's main loop.

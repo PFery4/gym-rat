@@ -12,10 +12,10 @@ pub mod ui;
 
 #[tokio::main]
 async fn main() -> color_eyre::Result<()> {
-    config::mkdir_project_config_directory();
+    config::mkdir_project_config_directory()?;
     color_eyre::install()?;
     let terminal = ratatui::init();
-    let result = App::new().run(terminal).await;
+    let result = App::new()?.run(terminal).await;
     ratatui::restore();
     result
 }

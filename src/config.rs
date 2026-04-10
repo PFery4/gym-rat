@@ -1,12 +1,14 @@
 use directories::{self, ProjectDirs};
+use color_eyre::eyre;
 use serde::Deserialize;
-use std::{fs, io, path::{Path, PathBuf}};
+use std::{fs, path::{Path, PathBuf}};
 use tokio::time::Duration;
 
+const ENV_DATA_DIR: &str = "HIIT_TUI_DATA_DIR";
+const ENV_CONFIG_DIR: &str = "HIIT_TUI_CONFIG_DIR";
 const PROJECT_QUALIFIER: &str = "";
 const PROJECT_ORGANIZATION: &str = "";
 const APPLICATION_NAME: &str = "hiit-tui-project";
-const SCHEDULES_DIR_NAME: &str = "schedules";
 const CONFIG_FILE_NAME: &str = "config.toml";
 
 #[derive(Debug, Deserialize)]
@@ -84,49 +86,53 @@ pub mod defaults {
     }
 }
 
-pub fn project_dirs() -> Option<ProjectDirs> {
-    ProjectDirs::from(&PROJECT_QUALIFIER, &PROJECT_ORGANIZATION, &APPLICATION_NAME)
+pub fn get_data_dir() -> eyre::Result<PathBuf> {
+    let directory = if let Ok(s) = std::env::var(ENV_DATA_DIR) {
+        PathBuf::from(s)
+    } else if let Some(proj_dirs) = ProjectDirs::from(PROJECT_QUALIFIER, PROJECT_ORGANIZATION, APPLICATION_NAME) {
+        proj_dirs.data_local_dir().to_path_buf()
+    } else {
+        return Err(eyre::eyre!("Unable to find data directory for {}", APPLICATION_NAME));
+    };
+    Ok(directory)
 }
 
-pub fn schedules_dir() -> Option<PathBuf> {
-    Some(project_dirs()?.config_dir().join(SCHEDULES_DIR_NAME))
+pub fn get_config_dir() -> eyre::Result<PathBuf> {
+    let directory = if let Ok(s) = std::env::var(ENV_CONFIG_DIR) {
+        PathBuf::from(s)
+    } else if let Some(proj_dirs) = ProjectDirs::from(PROJECT_QUALIFIER, PROJECT_ORGANIZATION, APPLICATION_NAME) {
+        proj_dirs.config_local_dir().to_path_buf()
+    } else {
+        return Err(eyre::eyre!("Unable to find config directory for {}", APPLICATION_NAME));
+    };
+    Ok(directory)
 }
 
-pub fn create_dir_if_non_existent(path: &Path) -> io::Result<()> {
+pub fn create_dir_if_non_existent(path: &Path) -> eyre::Result<()> {
     if path.exists() {
         eprintln!("Directory exists already:\n{:?}", path.to_str()
             .expect("Path should be valid unicode."));
         Ok(())
     } else {
         eprintln!("Creating directory:\n{:?}", path.to_str());
-        fs::create_dir(path)
+        fs::create_dir(path)?;
+        Ok(())
     }
 }
 
-pub fn mkdir_project_config_directory() {
-    let Some(proj_dir) = project_dirs() else {
-        panic!(
-            "No valid home directory path could be retrieved from the operating system."
-        )
-    };
+pub fn mkdir_project_config_directory() -> eyre::Result<()> {
+    let config_dir = get_config_dir()?;
+    create_dir_if_non_existent(&config_dir)?;
 
-    // create config base directory
-    create_dir_if_non_existent(proj_dir.config_dir())
-        .expect("config directory should exist.");
-    // verifying the directory was properly created
-    assert!(proj_dir.config_dir().exists());
+    let data_dir = get_data_dir()?;
+    create_dir_if_non_existent(&data_dir)?;
 
-    // create schedules subdirectory        
-    create_dir_if_non_existent(&schedules_dir().unwrap())
-        .expect("schedules subdirectory of the config directory should exist.");
-    // verifying the directory was properly created
-    assert!(schedules_dir().unwrap().exists());
+    Ok(())
 }
 
-pub fn parse_config_file() -> AppConfig {
-    let file_path = project_dirs().unwrap().config_dir().join(CONFIG_FILE_NAME);
-
-    let file_contents = fs::read_to_string(file_path).unwrap();
-
-    toml::from_str(&file_contents).unwrap()
+pub fn parse_config_file() -> eyre::Result<AppConfig> {
+    let file_path = get_config_dir()?.join(CONFIG_FILE_NAME);
+    let file_contents = fs::read_to_string(file_path)?;
+    let config = toml::from_str(&file_contents)?;
+    Ok(config)
 }

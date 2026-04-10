@@ -1,17 +1,16 @@
+use color_eyre::eyre;
 use toml::{self, Table, Value, value::Array};
 use tokio::time::Duration;
-use std::{env, error::Error, fs};
+use std::{env, fs};
 
 use crate::scheduler::{Scheduler, Set};
 
-fn set_from_table_entry(table: Table) -> Result<Set, String> {
+fn set_from_table_entry(table: Table) -> eyre::Result<Set> {
     if table.len() != 1 {
-        return Err(format!(
-            "Table containing Set information should have 1 and only 1 entry: \
-            {:?}", &table
+        return Err(eyre::eyre!(
+            "Table containing Set information should have 1 and only 1 entry: {:?}", table
         ));
     } else {
-
         let (name, duration) = table.iter().next().unwrap();
         let duration = Duration::from_secs(duration.as_integer().unwrap() as u64);
 
@@ -19,7 +18,7 @@ fn set_from_table_entry(table: Table) -> Result<Set, String> {
     }
 }
 
-fn recursively_process_sets_array(mut arr: Array) -> Result<Array, String> {
+fn recursively_process_sets_array(mut arr: Array) -> eyre::Result<Array> {
     let mut out_arr = Array::new();
 
     let repeat: i64;
@@ -39,10 +38,10 @@ fn recursively_process_sets_array(mut arr: Array) -> Result<Array, String> {
                 },
                 Value::Table(_) => {out_arr.push(elem.clone());},
                 _ => {
-                    return Err(
+                    return Err(eyre::eyre!(
                         "Incorrect Array structure: arrays in schedule strings should \
-                        only contain Tables and/or nested Arrays.".into()
-                    );
+                        only contain Tables and/or nested Arrays."
+                    ));
                 }
             }
         }
@@ -51,49 +50,46 @@ fn recursively_process_sets_array(mut arr: Array) -> Result<Array, String> {
     Ok(out_arr)
 }
 
-pub fn parse_schedule(schedule_str: &str) -> Result<Scheduler, Box<dyn Error>> {
+pub fn parse_schedule(schedule_str: &str) -> eyre::Result<Scheduler> {
     let mut toml_table = schedule_str.parse::<Table>()?;
     let mut sets = Vec::new();
     let Some(Value::Array(mut arr)) = toml_table.remove("sets") else {
-        return Err(
+        return Err(eyre::eyre!(
             "Incorrect schedule structure: the schedule `toml` file should \
-            contain a `sets` Array at the root.".into()
-        )
+            contain a `sets` Array at the root."
+        ));
     };
 
     let init_delay = match toml_table.remove("initial_delay") {
         Some(Value::Boolean(d)) => {d},
         None => {false},
         _ => {
-            return Err(
+            return Err(eyre::eyre!(
                 "Incorrect schedule structure: the schedule `toml` file should \
                 either have an `initial_delay` boolean at the root, \
-                or no `initial_delay` entry.".into()
-            )
+                or no `initial_delay` entry."
+            ));
         },
     };
 
     arr = recursively_process_sets_array(arr)?;
 
     for elem in arr {
-        let elem = elem.as_table().expect(
-            "all the elements in arr should be of type Table."
-        );
+        let elem = elem.as_table().ok_or(
+            eyre::eyre!("all the elements in arr should be of type Table.")
+        )?;
         sets.push(
-            set_from_table_entry(elem.clone()).expect(
-                "all tables within arr should have 1 single entry."
-            )
+            set_from_table_entry(elem.clone())?
         );
     }
 
     Ok(Scheduler::new(sets, init_delay))
 }
 
-pub fn parse_command_line_args() -> Scheduler {
+pub fn parse_command_line_args() -> eyre::Result<Scheduler> {
     let args: Vec<String> = env::args().collect();
     let file = &args[1];
+    let contents = fs::read_to_string(file)?;
 
-    let contents = fs::read_to_string(file).unwrap();
-
-    parse_schedule(&contents).unwrap()
+    parse_schedule(&contents)
 }
