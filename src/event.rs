@@ -4,7 +4,7 @@ use futures::{FutureExt, StreamExt};
 use std::time::Duration;
 use tokio::sync::mpsc;
 
-use crate::{config::defaults, sounds::AudioEvent, timer::TimerEvent};
+use crate::{app::CurrentScreen, config::defaults, sounds::AudioEvent, timer::TimerEvent};
 
 /// Representation of all possible events.
 #[derive(Clone, Debug)]
@@ -36,6 +36,8 @@ pub enum AppEvent {
     TimerEvent(TimerEvent),
     /// Audio related events.
     AudioEvent(AudioEvent),
+    /// Switch screens.
+    SwitchScreenEvent(CurrentScreen),
 }
 
 /// Terminal event handler.
