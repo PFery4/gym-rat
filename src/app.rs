@@ -24,6 +24,8 @@ pub struct App {
     pub running: bool,
     /// Configurations.
     pub config: AppConfig,
+    /// Current Screen.
+    pub current_screen: CurrentScreen,
     /// Event handler.
     pub events: EventHandler,
     /// Scheduler.
@@ -44,6 +46,7 @@ impl Default for App {
         Self {
             running: true,
             config: config,
+            current_screen: CurrentScreen::MainMenu,
             events: EventHandler::new(),
             scheduler: scheduler,
             timer: SimpleCountDownTimer::new(timer_duration),
@@ -63,6 +66,7 @@ impl App {
         Self {
             running: true,
             config: config,
+            current_screen: CurrentScreen::MainMenu,
             events: EventHandler::new(),
             scheduler: scheduler,
             timer: SimpleCountDownTimer::new(timer_duration),
@@ -88,6 +92,7 @@ impl App {
                     AppEvent::Quit => self.quit(),
                     AppEvent::TimerEvent(timer_event) => self.timer.handle_event(timer_event),
                     AppEvent::AudioEvent(audio_event) => self.audio_player.handle_event(audio_event),
+                    AppEvent::SwitchScreenEvent(switch_screen_event) => {self.current_screen = switch_screen_event},
                 },
             }
         }
