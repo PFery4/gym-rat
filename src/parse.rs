@@ -1,9 +1,12 @@
 use color_eyre::eyre;
-use std::{env, fs};
+use std::{env, fs, path::PathBuf};
 use tokio::time::Duration;
 use toml::{self, Table, Value, value::Array};
 
-use crate::scheduler::{Scheduler, Set};
+use crate::{
+    config,
+    scheduler::{Scheduler, Set},
+};
 
 fn set_from_table_entry(table: Table) -> eyre::Result<Set> {
     if table.len() != 1 {
@@ -92,6 +95,27 @@ pub fn parse_schedule(schedule_str: &str) -> eyre::Result<Scheduler> {
     }
 
     Ok(Scheduler::new(sets, init_delay))
+}
+
+pub fn list_valid_schedule_files() -> eyre::Result<Vec<PathBuf>> {
+    // list all the valid schedule files that are present under the data directory.
+    let mut schedule_files = Vec::new();
+    let data_dir = config::get_data_dir()?;
+
+    for entry in fs::read_dir(data_dir)? {
+        let entry = entry?;
+        if entry.file_type()?.is_file() {
+            let file_path = entry.path();
+            if file_path.ends_with("toml") {
+                let file_contents = fs::read_to_string(&file_path)?;
+                if let Ok(_) = parse_schedule(&file_contents) {
+                    schedule_files.push(file_path);
+                };
+            }
+        }
+    }
+
+    Ok(schedule_files)
 }
 
 pub fn parse_command_line_args() -> eyre::Result<Scheduler> {
