@@ -1,5 +1,11 @@
 use crate::{
-    config::{self, AppConfig}, event::{AppEvent, Event, EventHandler}, parse, scheduler::Scheduler, sounds::{AudioEvent, AudioPlayer}, timer::SimpleCountDownTimer, ui::main_menu::MainMenu
+    config::{self, AppConfig},
+    event::{AppEvent, Event, EventHandler},
+    parse,
+    scheduler::Scheduler,
+    sounds::{AudioEvent, AudioPlayer},
+    timer::SimpleCountDownTimer,
+    ui::main_menu::MainMenu,
 };
 use color_eyre::eyre;
 use crossterm::event::KeyEvent;
@@ -90,8 +96,12 @@ impl App {
                 Event::App(app_event) => match app_event {
                     AppEvent::Quit => self.quit(),
                     AppEvent::TimerEvent(timer_event) => self.timer.handle_event(timer_event),
-                    AppEvent::AudioEvent(audio_event) => self.audio_player.handle_event(audio_event),
-                    AppEvent::SwitchScreenEvent(switch_screen_event) => {self.current_screen = switch_screen_event},
+                    AppEvent::AudioEvent(audio_event) => {
+                        self.audio_player.handle_event(audio_event)
+                    }
+                    AppEvent::SwitchScreenEvent(switch_screen_event) => {
+                        self.current_screen = switch_screen_event
+                    }
                 },
             }
         }
@@ -101,9 +111,11 @@ impl App {
     /// Handles the key events and updates the state of [`App`].
     pub fn handle_key_events(&mut self, key_event: KeyEvent) -> color_eyre::Result<()> {
         if let Some(app_event) = match self.current_screen {
-            CurrentScreen::MainMenu => {self.main_menu.handle_events(key_event)},
-            CurrentScreen::ScheduleSelection => {todo!();},
-            CurrentScreen::Timer => {self.handle_timer_screen_events(key_event)},
+            CurrentScreen::MainMenu => self.main_menu.handle_events(key_event),
+            CurrentScreen::ScheduleSelection => {
+                todo!();
+            }
+            CurrentScreen::Timer => self.handle_timer_screen_events(key_event),
         } {
             self.events.send(app_event);
         }
@@ -122,7 +134,6 @@ impl App {
             let audio_event = AppEvent::AudioEvent(AudioEvent::PlaySound);
             self.events.send(audio_event);
         }
-
     }
 
     /// Set running to false to quit the application.

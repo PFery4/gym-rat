@@ -1,7 +1,10 @@
-use std::fmt::Debug;
-use rodio::{MixerDeviceSink, Player, source::{Amplify, SineWave, Source, TakeDuration}};
-use tokio::time::Duration;
 use crate::config::defaults;
+use rodio::{
+    MixerDeviceSink, Player,
+    source::{Amplify, SineWave, Source, TakeDuration},
+};
+use std::fmt::Debug;
+use tokio::time::Duration;
 
 #[derive(Debug)]
 pub struct TickSound {
@@ -12,10 +15,10 @@ pub struct TickSound {
 
 impl Default for TickSound {
     fn default() -> Self {
-        TickSound { 
-            frequency: defaults::sounds::FREQUENCY, 
-            amplification: defaults::sounds::AMPLIFICATION, 
-            duration: defaults::sounds::DURATION
+        TickSound {
+            frequency: defaults::sounds::FREQUENCY,
+            amplification: defaults::sounds::AMPLIFICATION,
+            duration: defaults::sounds::DURATION,
         }
     }
 }
@@ -26,15 +29,15 @@ impl TickSound {
     }
 
     fn sound_source(&self) -> Amplify<TakeDuration<SineWave>> {
-    SineWave::new(self.frequency)
-        .take_duration(self.duration)
-        .amplify(self.amplification)
+        SineWave::new(self.frequency)
+            .take_duration(self.duration)
+            .amplify(self.amplification)
     }
 }
 
 #[derive(Clone, Debug)]
 pub enum AudioEvent {
-    PlaySound
+    PlaySound,
 }
 
 pub struct AudioPlayer {
@@ -55,8 +58,8 @@ impl Debug for AudioPlayer {
 impl AudioPlayer {
     pub fn new() -> Self {
         // _stream must live as long as the sink
-        let handle = rodio::DeviceSinkBuilder::open_default_sink()
-                .expect("open default audio stream");
+        let handle =
+            rodio::DeviceSinkBuilder::open_default_sink().expect("open default audio stream");
         let player = rodio::Player::connect_new(&handle.mixer());
 
         Self {
@@ -67,18 +70,18 @@ impl AudioPlayer {
     }
 
     fn play_sound(&self) {
-
         self.player.append(self.tick_sound.sound_source());
 
         // // The sound plays in a separate thread. This call will block the current thread until the
         // // player has finished playing all its queued sounds.
         // player.sleep_until_end();
-
     }
 
     pub fn handle_event(&self, audio_event: AudioEvent) {
         match audio_event {
-            AudioEvent::PlaySound => {self.play_sound();}
+            AudioEvent::PlaySound => {
+                self.play_sound();
+            }
         }
     }
 }

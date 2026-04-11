@@ -5,8 +5,8 @@ pub mod config;
 pub mod event;
 pub mod parse;
 pub mod scheduler;
-pub mod sounds;
 pub mod screen_events;
+pub mod sounds;
 pub mod timer;
 pub mod ui;
 

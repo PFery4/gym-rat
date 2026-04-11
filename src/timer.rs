@@ -22,23 +22,29 @@ impl SimpleCountDownTimer {
     // fn get_start_time(&self) -> Instant {self.start_time}
     // fn get_end_time(&self) -> Instant {self.start_time + self.total_duration}
     // fn get_total_duration(&self) -> Duration {self.total_duration}
-    pub fn get_elapsed_duration(&self) -> Duration {self.elapsed_duration}
+    pub fn get_elapsed_duration(&self) -> Duration {
+        self.elapsed_duration
+    }
     pub fn get_remaining_duration(&self) -> Duration {
         self.total_duration.saturating_sub(self.elapsed_duration)
     }
 
     pub fn new(total_duration: Duration) -> Self {
-        Self { 
-            start_time: Instant::now(), 
-            total_duration: total_duration, 
-            elapsed_duration: Duration::ZERO, 
-            is_paused: true 
+        Self {
+            start_time: Instant::now(),
+            total_duration: total_duration,
+            elapsed_duration: Duration::ZERO,
+            is_paused: true,
         }
     }
 
-    pub fn is_paused(&self) -> bool {self.is_paused}
+    pub fn is_paused(&self) -> bool {
+        self.is_paused
+    }
 
-    fn pause(&mut self) {self.is_paused = true;}
+    fn pause(&mut self) {
+        self.is_paused = true;
+    }
 
     fn resume(&mut self) {
         self.is_paused = false;
@@ -51,7 +57,7 @@ impl SimpleCountDownTimer {
     }
 
     fn fast_forward(&mut self, d: Duration) {
-        self.elapsed_duration = (self.elapsed_duration + d).min(self.total_duration);        
+        self.elapsed_duration = (self.elapsed_duration + d).min(self.total_duration);
         self.set_start_time_from_elapsed_duration();
     }
 
@@ -60,7 +66,9 @@ impl SimpleCountDownTimer {
         self.set_start_time_from_elapsed_duration();
     }
 
-    fn is_over(&self) -> bool {self.elapsed_duration >= self.total_duration}
+    fn is_over(&self) -> bool {
+        self.elapsed_duration >= self.total_duration
+    }
 
     fn set_start_time_from_elapsed_duration(&mut self) {
         self.start_time = Instant::now() - self.elapsed_duration;
@@ -83,11 +91,21 @@ impl SimpleCountDownTimer {
 
     pub fn handle_event(&mut self, timer_event: TimerEvent) {
         match timer_event {
-            TimerEvent::Pause => {self.pause();},
-            TimerEvent::Resume => {self.resume();},
-            TimerEvent::Reset => {self.reset();},
-            TimerEvent::FastForward(d) => {self.fast_forward(d);},
-            TimerEvent::RollBack(d) => {self.roll_back(d);},
+            TimerEvent::Pause => {
+                self.pause();
+            }
+            TimerEvent::Resume => {
+                self.resume();
+            }
+            TimerEvent::Reset => {
+                self.reset();
+            }
+            TimerEvent::FastForward(d) => {
+                self.fast_forward(d);
+            }
+            TimerEvent::RollBack(d) => {
+                self.roll_back(d);
+            }
         }
     }
 }

@@ -1,14 +1,19 @@
 use ratatui::{
-    buffer::Buffer, 
-    layout::{Alignment, Rect}, 
-    style::{Color, Stylize}, 
-    widgets::{Block, BorderType, Paragraph, Widget}
+    buffer::Buffer,
+    layout::{Alignment, Rect},
+    style::{Color, Stylize},
+    widgets::{Block, BorderType, Paragraph, Widget},
 };
 use tokio::time::Duration;
 
 use crate::{config::defaults, scheduler::Scheduler, timer::SimpleCountDownTimer};
 
-pub fn render_timer_screen(area: Rect, buf: &mut Buffer, scheduler: &Scheduler, timer: &SimpleCountDownTimer) {
+pub fn render_timer_screen(
+    area: Rect,
+    buf: &mut Buffer,
+    scheduler: &Scheduler,
+    timer: &SimpleCountDownTimer,
+) {
     let block = Block::bordered()
         .title("Simple HIIT timer")
         .title_alignment(Alignment::Center)
@@ -28,9 +33,14 @@ pub fn render_timer_screen(area: Rect, buf: &mut Buffer, scheduler: &Scheduler, 
             Total session time: {:?}",
         defaults::timer::FF_RB_DURATION,
         scheduler.get_active_set_name().unwrap_or("END"),
-        scheduler.get_active_set_index().unwrap_or(scheduler.get_total_amount_of_sets() - 1) + 1,
+        scheduler
+            .get_active_set_index()
+            .unwrap_or(scheduler.get_total_amount_of_sets() - 1)
+            + 1,
         scheduler.get_total_amount_of_sets(),
-        scheduler.get_remaining_duration_until_next_set().unwrap_or(Duration::ZERO),
+        scheduler
+            .get_remaining_duration_until_next_set()
+            .unwrap_or(Duration::ZERO),
         timer.get_elapsed_duration(),
         timer.get_remaining_duration(),
         scheduler.get_total_duration(),

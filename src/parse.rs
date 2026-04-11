@@ -1,14 +1,15 @@
 use color_eyre::eyre;
-use toml::{self, Table, Value, value::Array};
-use tokio::time::Duration;
 use std::{env, fs};
+use tokio::time::Duration;
+use toml::{self, Table, Value, value::Array};
 
 use crate::scheduler::{Scheduler, Set};
 
 fn set_from_table_entry(table: Table) -> eyre::Result<Set> {
     if table.len() != 1 {
         return Err(eyre::eyre!(
-            "Table containing Set information should have 1 and only 1 entry: {:?}", table
+            "Table containing Set information should have 1 and only 1 entry: {:?}",
+            table
         ));
     } else {
         let (name, duration) = table.iter().next().unwrap();
@@ -35,8 +36,10 @@ fn recursively_process_sets_array(mut arr: Array) -> eyre::Result<Array> {
                 Value::Array(_) => {
                     let elem = elem.as_array().unwrap().clone();
                     out_arr.extend(recursively_process_sets_array(elem)?);
-                },
-                Value::Table(_) => {out_arr.push(elem.clone());},
+                }
+                Value::Table(_) => {
+                    out_arr.push(elem.clone());
+                }
                 _ => {
                     return Err(eyre::eyre!(
                         "Incorrect Array structure: arrays in schedule strings should \
@@ -61,26 +64,24 @@ pub fn parse_schedule(schedule_str: &str) -> eyre::Result<Scheduler> {
     };
 
     let init_delay = match toml_table.remove("initial_delay") {
-        Some(Value::Boolean(d)) => {d},
-        None => {false},
+        Some(Value::Boolean(d)) => d,
+        None => false,
         _ => {
             return Err(eyre::eyre!(
                 "Incorrect schedule structure: the schedule `toml` file should \
                 either have an `initial_delay` boolean at the root, \
                 or no `initial_delay` entry."
             ));
-        },
+        }
     };
 
     arr = recursively_process_sets_array(arr)?;
 
     for elem in arr {
-        let elem = elem.as_table().ok_or(
-            eyre::eyre!("all the elements in arr should be of type Table.")
-        )?;
-        sets.push(
-            set_from_table_entry(elem.clone())?
-        );
+        let elem = elem.as_table().ok_or(eyre::eyre!(
+            "all the elements in arr should be of type Table."
+        ))?;
+        sets.push(set_from_table_entry(elem.clone())?);
     }
 
     Ok(Scheduler::new(sets, init_delay))

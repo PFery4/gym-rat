@@ -10,7 +10,10 @@ pub struct Set {
 
 impl Set {
     pub fn new(name: &str, duration: Duration) -> Self {
-        Self { name: name.to_string(), duration }
+        Self {
+            name: name.to_string(),
+            duration,
+        }
     }
 }
 
@@ -25,7 +28,10 @@ impl Scheduler {
         if initial_delay {
             sets.insert(0, Set::new("Start", defaults::scheduler::INITIAL_DELAY));
         }
-        Self { sets, elapsed_duration: Duration::ZERO }
+        Self {
+            sets,
+            elapsed_duration: Duration::ZERO,
+        }
     }
 
     pub fn get_total_duration(&self) -> Duration {
@@ -44,7 +50,8 @@ impl Scheduler {
     }
 
     fn get_set_index(&self, d: Duration) -> Option<usize> {
-        self.get_cumulative_set_durations_iterator().position(|x| x > d)
+        self.get_cumulative_set_durations_iterator()
+            .position(|x| x > d)
     }
 
     pub fn get_active_set_index(&self) -> Option<usize> {
@@ -52,9 +59,11 @@ impl Scheduler {
     }
 
     pub fn get_remaining_duration_until_next_set(&self) -> Option<Duration> {
-        Some(self.get_cumulative_set_durations_iterator().nth(
-            self.get_active_set_index()?
-        )?.saturating_sub(self.elapsed_duration))
+        Some(
+            self.get_cumulative_set_durations_iterator()
+                .nth(self.get_active_set_index()?)?
+                .saturating_sub(self.elapsed_duration),
+        )
     }
 
     pub fn get_active_set_name(&self) -> Option<&str> {
@@ -64,11 +73,10 @@ impl Scheduler {
     pub fn update(&mut self, duration: Duration) -> bool {
         // returns a bool, which specifies whether the duration update causes the scheduler
         // to have a new active set.
-        
+
         let is_moving_to_a_new_set = self.get_set_index(duration) != self.get_active_set_index();
         self.elapsed_duration = duration;
 
         is_moving_to_a_new_set
     }
-
 }

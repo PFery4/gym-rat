@@ -1,7 +1,10 @@
-use directories::{self, ProjectDirs};
 use color_eyre::eyre;
+use directories::{self, ProjectDirs};
 use serde::Deserialize;
-use std::{fs, path::{Path, PathBuf}};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 use tokio::time::Duration;
 
 pub mod defaults;
@@ -25,7 +28,7 @@ pub struct AppConfig {
 
 impl Default for AppConfig {
     fn default() -> Self {
-        Self { 
+        Self {
             tick_fps: defaults::event::TICK_FPS,
             ff_rb_duration: defaults::timer::FF_RB_DURATION,
             init_delay_duration: defaults::scheduler::INITIAL_DELAY,
@@ -44,7 +47,7 @@ pub struct SoundConfig {
 
 impl Default for SoundConfig {
     fn default() -> Self {
-        Self { 
+        Self {
             frequency: defaults::sounds::FREQUENCY,
             amplitude: defaults::sounds::AMPLIFICATION,
             duration: defaults::sounds::DURATION,
@@ -55,10 +58,15 @@ impl Default for SoundConfig {
 pub fn get_data_dir() -> eyre::Result<PathBuf> {
     let directory = if let Ok(s) = std::env::var(ENV_DATA_DIR) {
         PathBuf::from(s)
-    } else if let Some(proj_dirs) = ProjectDirs::from(PROJECT_QUALIFIER, PROJECT_ORGANIZATION, APPLICATION_NAME) {
+    } else if let Some(proj_dirs) =
+        ProjectDirs::from(PROJECT_QUALIFIER, PROJECT_ORGANIZATION, APPLICATION_NAME)
+    {
         proj_dirs.data_local_dir().to_path_buf()
     } else {
-        return Err(eyre::eyre!("Unable to find data directory for {}", APPLICATION_NAME));
+        return Err(eyre::eyre!(
+            "Unable to find data directory for {}",
+            APPLICATION_NAME
+        ));
     };
     Ok(directory)
 }
@@ -66,18 +74,25 @@ pub fn get_data_dir() -> eyre::Result<PathBuf> {
 pub fn get_config_dir() -> eyre::Result<PathBuf> {
     let directory = if let Ok(s) = std::env::var(ENV_CONFIG_DIR) {
         PathBuf::from(s)
-    } else if let Some(proj_dirs) = ProjectDirs::from(PROJECT_QUALIFIER, PROJECT_ORGANIZATION, APPLICATION_NAME) {
+    } else if let Some(proj_dirs) =
+        ProjectDirs::from(PROJECT_QUALIFIER, PROJECT_ORGANIZATION, APPLICATION_NAME)
+    {
         proj_dirs.config_local_dir().to_path_buf()
     } else {
-        return Err(eyre::eyre!("Unable to find config directory for {}", APPLICATION_NAME));
+        return Err(eyre::eyre!(
+            "Unable to find config directory for {}",
+            APPLICATION_NAME
+        ));
     };
     Ok(directory)
 }
 
 pub fn create_dir_if_non_existent(path: &Path) -> eyre::Result<()> {
     if path.exists() {
-        eprintln!("Directory exists already:\n{:?}", path.to_str()
-            .expect("Path should be valid unicode."));
+        eprintln!(
+            "Directory exists already:\n{:?}",
+            path.to_str().expect("Path should be valid unicode.")
+        );
         Ok(())
     } else {
         eprintln!("Creating directory:\n{:?}", path.to_str());

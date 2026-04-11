@@ -10,13 +10,17 @@ impl App {
                 return Some(AppEvent::Quit);
             }
             KeyCode::Right => {
-                return Some(AppEvent::TimerEvent(TimerEvent::FastForward(self.config.ff_rb_duration)));
-            },
+                return Some(AppEvent::TimerEvent(TimerEvent::FastForward(
+                    self.config.ff_rb_duration,
+                )));
+            }
             KeyCode::Left => {
-                return Some(AppEvent::TimerEvent(TimerEvent::RollBack(self.config.ff_rb_duration)));
-            },
+                return Some(AppEvent::TimerEvent(TimerEvent::RollBack(
+                    self.config.ff_rb_duration,
+                )));
+            }
             KeyCode::Char(' ' | 'p') => {
-                if self.timer.is_paused() { 
+                if self.timer.is_paused() {
                     return Some(AppEvent::TimerEvent(TimerEvent::Resume));
                 } else {
                     return Some(AppEvent::TimerEvent(TimerEvent::Pause));
