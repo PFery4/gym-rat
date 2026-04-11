@@ -7,6 +7,7 @@ pub mod scheduler {
 
     pub const INITIAL_DELAY: Duration = Duration::from_secs(5);
     pub const DEFAULT_SCHEDULE: &str = "
+    [schedule]
     initial_delay = true
     sets = [
     {Warmup = 180},

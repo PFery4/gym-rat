@@ -54,23 +54,30 @@ fn recursively_process_sets_array(mut arr: Array) -> eyre::Result<Array> {
 }
 
 pub fn parse_schedule(schedule_str: &str) -> eyre::Result<Scheduler> {
-    let mut toml_table = schedule_str.parse::<Table>()?;
+    let mut file_table = schedule_str.parse::<Table>()?;
     let mut sets = Vec::new();
-    let Some(Value::Array(mut arr)) = toml_table.remove("sets") else {
+
+    let Some(Value::Table(mut contents_table)) = file_table.remove("schedule") else {
         return Err(eyre::eyre!(
             "Incorrect schedule structure: the schedule `toml` file should \
-            contain a `sets` Array at the root."
+            contain a Table named `schedule` at the root."
         ));
     };
 
-    let init_delay = match toml_table.remove("initial_delay") {
+    let Some(Value::Array(mut arr)) = contents_table.remove("sets") else {
+        return Err(eyre::eyre!(
+            "Incorrect schedule structure: the 'schedule' Table stored within the `toml` file should \
+            contain an Array named `sets`."
+        ));
+    };
+
+    let init_delay = match contents_table.remove("initial_delay") {
         Some(Value::Boolean(d)) => d,
         None => false,
         _ => {
             return Err(eyre::eyre!(
-                "Incorrect schedule structure: the schedule `toml` file should \
-                either have an `initial_delay` boolean at the root, \
-                or no `initial_delay` entry."
+                "Incorrect schedule structure: the 'initial_delay' entry of the 'schedule' Table stored within the `toml` file should \
+                be of type Boolean, or there should be no 'initial_delay' entry at all."
             ));
         }
     };
