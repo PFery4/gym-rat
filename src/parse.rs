@@ -115,6 +115,7 @@ pub fn list_valid_schedule_files() -> eyre::Result<Vec<PathBuf>> {
         }
     }
 
+    schedule_files.sort();
     Ok(schedule_files)
 }
 
