@@ -106,11 +106,13 @@ pub fn list_valid_schedule_files() -> eyre::Result<Vec<PathBuf>> {
         let entry = entry?;
         if entry.file_type()?.is_file() {
             let file_path = entry.path();
-            if file_path.ends_with("toml") {
-                let file_contents = fs::read_to_string(&file_path)?;
-                if let Ok(_) = parse_schedule(&file_contents) {
-                    schedule_files.push(file_path);
-                };
+            if let Some(ext) = file_path.extension() {
+                if ext == "toml" {
+                    let file_contents = fs::read_to_string(&file_path)?;
+                    if let Ok(_) = parse_schedule(&file_contents) {
+                        schedule_files.push(file_path);
+                    };
+                }
             }
         }
     }
