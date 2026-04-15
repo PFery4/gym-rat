@@ -16,16 +16,14 @@ const TITLE: &str = "
 const TITLE_COLOR: Color = Color::White;
 const BANNER_COLOR: Color = Color::Rgb(149, 6, 6);
 const BUTTON_LABELS: [&str; 4] = [
-    // "Select a HIIT Schedule",
-    "Go!",
+    "Select a HIIT Schedule",
     "Edit HIIT Schedules",
     "Options",
     "Quit",
 ];
 
 pub enum SubMenuOption {
-    // ScheduleSelection,
-    Timer,
+    ScheduleSelection,
     ScheduleEditor,
     Options,
     Quit,
