@@ -5,7 +5,7 @@ use crate::{
     scheduler::Scheduler,
     sounds::{AudioEvent, AudioPlayer},
     timer::SimpleCountDownTimer,
-    ui::{main_menu::MainMenu, schedule_selection::ScheduleSelectionScreen},
+    ui::{main_menu::MainMenuScreen, schedule_selection::ScheduleSelectionScreen},
 };
 use color_eyre::eyre;
 use crossterm::event::KeyEvent;
@@ -29,7 +29,7 @@ pub struct App {
     /// Current Screen.
     pub current_screen: CurrentScreen,
     /// Main Menu Screen.
-    pub main_menu: MainMenu,
+    pub main_menu: MainMenuScreen,
     /// Schedule Selection Screen.
     pub schedule_select_screen: ScheduleSelectionScreen,
     /// Event handler.
@@ -54,7 +54,7 @@ impl App {
             running: true,
             config: config,
             current_screen: CurrentScreen::MainMenu,
-            main_menu: MainMenu::new(),
+            main_menu: MainMenuScreen::new(),
             schedule_select_screen: ScheduleSelectionScreen::new(schedule_files),
             events: EventHandler::new(),
             scheduler: scheduler,

@@ -101,12 +101,12 @@ impl Widget for &MainMenuButton<'_> {
 }
 
 #[derive(Debug)]
-pub struct MainMenu {
+pub struct MainMenuScreen {
     button_states: [State; BUTTON_LABELS.len()],
     pub active_index: usize,
 }
 
-impl MainMenu {
+impl MainMenuScreen {
     pub fn new() -> Self {
         let mut button_states = [State::Inactive; BUTTON_LABELS.len()];
         let active_index = 0;
@@ -146,7 +146,7 @@ impl MainMenu {
     }
 }
 
-impl Widget for &MainMenu {
+impl Widget for &MainMenuScreen {
     fn render(self, area: Rect, buf: &mut Buffer)
     where
         Self: Sized,
