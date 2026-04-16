@@ -81,12 +81,11 @@ impl StatefulWidget for &ScheduleSelectionScreen {
             .style(Style::default());
         let selected_file = &self.schedule_files[self.list_state.selected().unwrap()];
         let schedule_contents = fs::read_to_string(selected_file).unwrap();
-        let schedule_info = Paragraph::new(
-            Text::styled(schedule_contents, Style::default())
-        ).block(schedule_info_block)
+        let schedule_info = Paragraph::new(Text::styled(schedule_contents, Style::default()))
+            .block(schedule_info_block)
             .fg(Color::White)
             .bg(Color::DarkGray);
-        
+
         title.render(sections[0], buf);
         StatefulWidget::render(schedule_list, body_sections[0], buf, state);
         schedule_info.render(body_sections[1], buf);
