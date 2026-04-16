@@ -4,7 +4,7 @@ use futures::{FutureExt, StreamExt};
 use std::time::Duration;
 use tokio::sync::mpsc;
 
-use crate::{app::CurrentScreen, config::defaults, sounds::AudioEvent, timer::TimerEvent};
+use crate::{app::CurrentScreen, config::defaults, sounds::AudioEvent};
 
 /// Representation of all possible events.
 #[derive(Clone, Debug)]
@@ -32,8 +32,6 @@ pub enum Event {
 pub enum AppEvent {
     /// Quit the application.
     Quit,
-    /// Timer related events.
-    TimerEvent(TimerEvent),
     /// Audio related events.
     AudioEvent(AudioEvent),
     /// Switch screens.

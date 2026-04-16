@@ -79,7 +79,6 @@ impl App {
                 },
                 Event::App(app_event) => match app_event {
                     AppEvent::Quit => self.quit(),
-                    AppEvent::TimerEvent(timer_event) => self.timer.handle_event(timer_event),
                     AppEvent::AudioEvent(audio_event) => {
                         self.audio_player.handle_event(audio_event)
                     }
