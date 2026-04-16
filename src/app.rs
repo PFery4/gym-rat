@@ -5,7 +5,7 @@ use crate::{
     scheduler::Scheduler,
     sounds::{AudioEvent, AudioPlayer},
     timer::SimpleCountDownTimer,
-    ui::main_menu::MainMenu,
+    ui::{main_menu::MainMenu, schedule_selection::ScheduleSelectionScreen},
 };
 use color_eyre::eyre;
 use crossterm::event::KeyEvent;
@@ -30,6 +30,8 @@ pub struct App {
     pub current_screen: CurrentScreen,
     /// Main Menu Screen.
     pub main_menu: MainMenu,
+    /// Schedule Selection Screen.
+    pub schedule_select_screen: ScheduleSelectionScreen,
     /// Event handler.
     pub events: EventHandler,
     /// Scheduler.
@@ -44,7 +46,8 @@ impl App {
     /// Constructs a new instance of [`App`].
     pub fn new() -> eyre::Result<Self> {
         let config = config::parse_config_file()?;
-        let scheduler = parse::parse_schedule(&config.schedule)?;
+        let schedule_files = parse::list_valid_schedule_files()?;
+        let scheduler = parse::parse_schedule(&config.schedule)?;           // This will need to be removed eventually.
         let timer_duration = scheduler.get_total_duration();
 
         Ok(Self {
@@ -52,6 +55,7 @@ impl App {
             config: config,
             current_screen: CurrentScreen::MainMenu,
             main_menu: MainMenu::new(),
+            schedule_select_screen: ScheduleSelectionScreen::new(schedule_files),
             events: EventHandler::new(),
             scheduler: scheduler,
             timer: SimpleCountDownTimer::new(timer_duration),
@@ -93,7 +97,7 @@ impl App {
         if let Some(app_event) = match self.current_screen {
             CurrentScreen::MainMenu => self.main_menu.handle_events(key_event),
             CurrentScreen::ScheduleSelection => {
-                todo!();
+                self.schedule_select_screen.handle_events(key_event)
             }
             CurrentScreen::Timer => self.handle_timer_screen_events(key_event),
         } {
