@@ -1,4 +1,8 @@
-use ratatui::{buffer::Buffer, layout::Rect, widgets::Widget};
+use ratatui::{
+    buffer::Buffer,
+    layout::Rect,
+    widgets::{StatefulWidget, Widget},
+};
 
 use crate::app::{App, CurrentScreen};
 
@@ -19,7 +23,9 @@ impl Widget for &App {
                 self.main_menu.render(area, buf);
             }
             CurrentScreen::ScheduleSelection => {
-                todo!();
+                let mut list_state = self.schedule_select_screen.list_state;
+                self.schedule_select_screen
+                    .render(area, buf, &mut list_state);
             }
             CurrentScreen::Timer => {
                 timer::render_timer_screen(area, buf, &self.scheduler, &self.timer);
