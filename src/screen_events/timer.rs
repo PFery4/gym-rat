@@ -1,33 +1,31 @@
-use crate::app::App;
 use crate::event::AppEvent;
 use crate::timer::TimerEvent;
+use crate::ui::timer::CountDownTimerScreen;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-impl App {
-    pub fn handle_timer_screen_events(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
+impl CountDownTimerScreen {
+    pub fn handle_events(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
         match key_event.code {
             KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 return Some(AppEvent::Quit);
             }
             KeyCode::Right => {
-                return Some(AppEvent::TimerEvent(TimerEvent::FastForward(
-                    self.config.ff_rb_duration,
-                )));
+                self.timer
+                    .handle_event(TimerEvent::FastForward(self.ff_rb_duration));
             }
             KeyCode::Left => {
-                return Some(AppEvent::TimerEvent(TimerEvent::RollBack(
-                    self.config.ff_rb_duration,
-                )));
+                self.timer
+                    .handle_event(TimerEvent::RollBack(self.ff_rb_duration));
             }
             KeyCode::Char(' ' | 'p') => {
                 if self.timer.is_paused() {
-                    return Some(AppEvent::TimerEvent(TimerEvent::Resume));
+                    self.timer.handle_event(TimerEvent::Resume);
                 } else {
-                    return Some(AppEvent::TimerEvent(TimerEvent::Pause));
+                    self.timer.handle_event(TimerEvent::Pause);
                 };
             }
             KeyCode::Char('r') => {
-                return Some(AppEvent::TimerEvent(TimerEvent::Reset));
+                self.timer.handle_event(TimerEvent::Reset);
             }
             _ => {}
         }
