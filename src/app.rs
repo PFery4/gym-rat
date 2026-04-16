@@ -40,26 +40,6 @@ pub struct App {
     pub audio_player: AudioPlayer,
 }
 
-impl Default for App {
-    fn default() -> Self {
-        let config = AppConfig::default();
-        let scheduler = parse::parse_schedule(&config.schedule)
-            .expect("hardcoded default schedule should never fail.");
-        let timer_duration = scheduler.get_total_duration();
-
-        Self {
-            running: true,
-            config: config,
-            current_screen: CurrentScreen::MainMenu,
-            main_menu: MainMenu::new(),
-            events: EventHandler::new(),
-            scheduler: scheduler,
-            timer: SimpleCountDownTimer::new(timer_duration),
-            audio_player: AudioPlayer::new(),
-        }
-    }
-}
-
 impl App {
     /// Constructs a new instance of [`App`].
     pub fn new() -> eyre::Result<Self> {
