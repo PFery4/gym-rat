@@ -1,5 +1,5 @@
 use color_eyre::eyre;
-use std::{env, fs, path::PathBuf};
+use std::{fs, path::PathBuf};
 use tokio::time::Duration;
 use toml::{self, Table, Value, value::Array};
 
@@ -119,12 +119,4 @@ pub fn list_valid_schedule_files() -> eyre::Result<Vec<PathBuf>> {
 
     schedule_files.sort();
     Ok(schedule_files)
-}
-
-pub fn parse_command_line_args() -> eyre::Result<Session> {
-    let args: Vec<String> = env::args().collect();
-    let file = &args[1];
-    let contents = fs::read_to_string(file)?;
-
-    parse_schedule(&contents)
 }
