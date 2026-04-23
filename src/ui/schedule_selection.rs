@@ -66,7 +66,8 @@ impl StatefulWidget for &ScheduleSelectionScreen {
             .split(sections[1]);
 
         // list of schedules.
-        let schedule_items: Vec<&str> = self.schedule_files
+        let schedule_items: Vec<&str> = self
+            .schedule_files
             .iter()
             .map(|item| item.to_str().unwrap())
             .collect();
