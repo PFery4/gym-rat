@@ -20,7 +20,7 @@ impl Widget for &App {
     fn render(self, area: Rect, buf: &mut Buffer) {
         match self.current_screen {
             CurrentScreen::MainMenu => {
-                self.main_menu.render(area, buf);
+                self.main_menu_screen.render(area, buf);
             }
             CurrentScreen::ScheduleSelection => {
                 let mut list_state = self.schedule_select_screen.list_state;

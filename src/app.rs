@@ -29,7 +29,7 @@ pub struct App {
     /// Current Screen.
     pub current_screen: CurrentScreen,
     /// Main Menu Screen.
-    pub main_menu: MainMenuScreen,
+    pub main_menu_screen: MainMenuScreen,
     /// Schedule Selection Screen.
     pub schedule_select_screen: ScheduleSelectionScreen,
     /// Event handler.
@@ -54,7 +54,7 @@ impl App {
             running: true,
             config: config,
             current_screen: CurrentScreen::MainMenu,
-            main_menu: MainMenuScreen::new(),
+            main_menu_screen: MainMenuScreen::new(),
             schedule_select_screen: ScheduleSelectionScreen::new(schedule_files),
             events: EventHandler::new(),
             scheduler: scheduler,
@@ -94,7 +94,7 @@ impl App {
     /// Handles the key events and updates the state of [`App`].
     pub fn handle_key_events(&mut self, key_event: KeyEvent) -> color_eyre::Result<()> {
         if let Some(app_event) = match self.current_screen {
-            CurrentScreen::MainMenu => self.main_menu.handle_events(key_event),
+            CurrentScreen::MainMenu => self.main_menu_screen.handle_events(key_event),
             CurrentScreen::ScheduleSelection => {
                 self.schedule_select_screen.handle_events(key_event)
             }
