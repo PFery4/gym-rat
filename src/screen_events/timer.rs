@@ -9,6 +9,9 @@ impl CountDownTimerScreen {
             KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 return Some(AppEvent::Quit);
             }
+            KeyCode::Backspace | KeyCode::Esc | KeyCode::Char('q') => {
+                return Some(AppEvent::SetupScheduleEvent(None));
+            }
             KeyCode::Right => {
                 self.timer
                     .handle_event(TimerEvent::FastForward(self.ff_rb_duration));
