@@ -5,7 +5,7 @@ use toml::{self, Table, Value, value::Array};
 
 use crate::{
     config,
-    scheduler::{Scheduler, Set},
+    session::{Session, Set},
 };
 
 fn set_from_table_entry(table: Table) -> eyre::Result<Set> {
@@ -56,7 +56,7 @@ fn recursively_process_sets_array(mut arr: Array) -> eyre::Result<Array> {
     Ok(out_arr)
 }
 
-pub fn parse_schedule(schedule_str: &str) -> eyre::Result<Scheduler> {
+pub fn parse_schedule(schedule_str: &str) -> eyre::Result<Session> {
     let mut file_table = schedule_str.parse::<Table>()?;
     let mut sets = Vec::new();
 
@@ -94,7 +94,7 @@ pub fn parse_schedule(schedule_str: &str) -> eyre::Result<Scheduler> {
         sets.push(set_from_table_entry(elem.clone())?);
     }
 
-    Ok(Scheduler::new(sets, init_delay))
+    Ok(Session::new(sets, init_delay))
 }
 
 pub fn list_valid_schedule_files() -> eyre::Result<Vec<PathBuf>> {
@@ -121,7 +121,7 @@ pub fn list_valid_schedule_files() -> eyre::Result<Vec<PathBuf>> {
     Ok(schedule_files)
 }
 
-pub fn parse_command_line_args() -> eyre::Result<Scheduler> {
+pub fn parse_command_line_args() -> eyre::Result<Session> {
     let args: Vec<String> = env::args().collect();
     let file = &args[1];
     let contents = fs::read_to_string(file)?;

@@ -4,7 +4,7 @@ pub mod app;
 pub mod config;
 pub mod event;
 pub mod parse;
-pub mod scheduler;
+pub mod session;
 pub mod screen_events;
 pub mod sounds;
 pub mod timer;

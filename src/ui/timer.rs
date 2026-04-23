@@ -6,17 +6,17 @@ use ratatui::{
 };
 use tokio::time::Duration;
 
-use crate::{scheduler::Scheduler, timer::SimpleCountDownTimer};
+use crate::{session::Session, timer::SimpleCountDownTimer};
 
 #[derive(Debug)]
 pub struct CountDownTimerScreen {
-    pub scheduler: Scheduler,
+    pub scheduler: Session,
     pub timer: SimpleCountDownTimer,
     pub ff_rb_duration: Duration,
 }
 
 impl CountDownTimerScreen {
-    pub fn new(scheduler: Scheduler, ff_rb_duration: Duration) -> Self {
+    pub fn new(scheduler: Session, ff_rb_duration: Duration) -> Self {
         let timer = SimpleCountDownTimer::new(scheduler.get_total_duration());
         Self {
             scheduler,

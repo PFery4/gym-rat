@@ -18,12 +18,12 @@ impl Set {
 }
 
 #[derive(Debug)]
-pub struct Scheduler {
+pub struct Session {
     sets: Vec<Set>,
     elapsed_duration: Duration,
 }
 
-impl Scheduler {
+impl Session {
     pub fn new(mut sets: Vec<Set>, initial_delay: bool) -> Self {
         if initial_delay {
             sets.insert(0, Set::new("Start", defaults::scheduler::INITIAL_DELAY));
