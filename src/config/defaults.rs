@@ -6,19 +6,6 @@ pub mod scheduler {
     use tokio::time::Duration;
 
     pub const INITIAL_DELAY: Duration = Duration::from_secs(5);
-    pub const DEFAULT_SCHEDULE: &str = "
-    [schedule]
-    initial_delay = true
-    sets = [
-    {Warmup = 180},
-    [
-        8,
-        {WORK = 20},
-        {Rest = 10},
-    ],
-    {CoolDown = 180},
-    ]
-    ";
 }
 pub mod sounds {
     use tokio::time::Duration;

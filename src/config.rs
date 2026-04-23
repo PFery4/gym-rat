@@ -22,7 +22,6 @@ pub struct AppConfig {
     pub tick_fps: f64,
     pub ff_rb_duration: Duration,
     pub init_delay_duration: Duration,
-    pub schedule: String,
     pub sound_config: SoundConfig,
 }
 
@@ -32,7 +31,6 @@ impl Default for AppConfig {
             tick_fps: defaults::event::TICK_FPS,
             ff_rb_duration: defaults::timer::FF_RB_DURATION,
             init_delay_duration: defaults::scheduler::INITIAL_DELAY,
-            schedule: defaults::scheduler::DEFAULT_SCHEDULE.to_string(),
             sound_config: SoundConfig::default(),
         }
     }
