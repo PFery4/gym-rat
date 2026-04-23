@@ -1,7 +1,5 @@
 use tokio::time::Duration;
 
-use crate::config::defaults;
-
 pub mod parse;
 
 #[derive(Debug)]
@@ -26,10 +24,7 @@ pub struct Session {
 }
 
 impl Session {
-    pub fn new(mut sets: Vec<Set>, initial_delay: bool) -> Self {
-        if initial_delay {
-            sets.insert(0, Set::new("Start", defaults::scheduler::INITIAL_DELAY));
-        }
+    pub fn new(sets: Vec<Set>) -> Self {
         Self {
             sets,
             elapsed_duration: Duration::ZERO,

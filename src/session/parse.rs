@@ -74,17 +74,6 @@ pub fn parse_schedule(schedule_str: &str) -> eyre::Result<Session> {
         ));
     };
 
-    let init_delay = match contents_table.remove("initial_delay") {
-        Some(Value::Boolean(d)) => d,
-        None => false,
-        _ => {
-            return Err(eyre::eyre!(
-                "Incorrect schedule structure: the 'initial_delay' entry of the 'schedule' Table stored within the `toml` file should \
-                be of type Boolean, or there should be no 'initial_delay' entry at all."
-            ));
-        }
-    };
-
     arr = recursively_process_sets_array(arr)?;
 
     for elem in arr {
@@ -94,7 +83,7 @@ pub fn parse_schedule(schedule_str: &str) -> eyre::Result<Session> {
         sets.push(set_from_table_entry(elem.clone())?);
     }
 
-    Ok(Session::new(sets, init_delay))
+    Ok(Session::new(sets))
 }
 
 pub fn list_valid_schedule_files() -> eyre::Result<Vec<PathBuf>> {
