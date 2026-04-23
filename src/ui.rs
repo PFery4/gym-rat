@@ -27,8 +27,11 @@ impl Widget for &App {
                 self.schedule_select_screen
                     .render(area, buf, &mut list_state);
             }
-            CurrentScreen::Timer => {
-                timer::render_timer_screen(area, buf, &self.scheduler, &self.timer);
+            CurrentScreen::CountDownTimer => {
+                self.countdown_timer_screen
+                    .as_ref()
+                    .expect("Uninstantiated self.countdown_timer_screen!")
+                    .render(area, buf);
             }
         }
     }
