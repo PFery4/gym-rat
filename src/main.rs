@@ -3,7 +3,6 @@ use crate::app::App;
 pub mod app;
 pub mod config;
 pub mod event;
-pub mod parse;
 pub mod session;
 pub mod screen_events;
 pub mod sounds;

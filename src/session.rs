@@ -2,6 +2,8 @@ use tokio::time::Duration;
 
 use crate::config::defaults;
 
+pub mod parse;
+
 #[derive(Debug)]
 pub struct Set {
     name: String,

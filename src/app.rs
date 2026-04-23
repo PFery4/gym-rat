@@ -1,7 +1,7 @@
 use crate::{
     config::{self, AppConfig},
     event::{AppEvent, Event, EventHandler},
-    parse,
+    session,
     sounds::{AudioEvent, AudioPlayer},
     ui::{
         main_menu::MainMenuScreen,
@@ -47,7 +47,7 @@ impl App {
     /// Constructs a new instance of [`App`].
     pub fn new() -> eyre::Result<Self> {
         let config = config::parse_config_file()?;
-        let schedule_files = parse::list_valid_schedule_files()?;
+        let schedule_files = session::parse::list_valid_schedule_files()?;
 
         Ok(Self {
             running: true,
@@ -86,7 +86,7 @@ impl App {
                     AppEvent::SetupScheduleEvent(schedule_option) => match schedule_option {
                         Some(schedule_file) => {
                             let schedule_str = fs::read_to_string(schedule_file)?;
-                            let scheduler = parse::parse_schedule(&schedule_str)?;
+                            let scheduler = session::parse::parse_schedule(&schedule_str)?;
                             let countdowntimerscreen =
                                 CountDownTimerScreen::new(scheduler, self.config.ff_rb_duration);
 
