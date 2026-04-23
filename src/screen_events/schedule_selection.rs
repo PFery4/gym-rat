@@ -17,8 +17,8 @@ impl ScheduleSelectionScreen {
                 self.list_state.select_next();
             }
             KeyCode::Char(' ') | KeyCode::Enter => {
-                // extract the selected schedule file, parse it, then set up the timer with that.
-                todo!()
+                let schedule_file = &self.schedule_files[self.list_state.selected()?];
+                return Some(AppEvent::SetupScheduleEvent(Some(schedule_file.clone())));
             }
             _ => {}
         }
