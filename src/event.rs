@@ -1,7 +1,7 @@
 use color_eyre::eyre::OptionExt;
 use crossterm::event::Event as CrosstermEvent;
 use futures::{FutureExt, StreamExt};
-use std::time::Duration;
+use std::{path::PathBuf, time::Duration};
 use tokio::sync::mpsc;
 
 use crate::{app::CurrentScreen, config::defaults, sounds::AudioEvent};
@@ -36,6 +36,8 @@ pub enum AppEvent {
     AudioEvent(AudioEvent),
     /// Switch screens.
     SwitchScreenEvent(CurrentScreen),
+    /// An event for instantiating a HIIT schedule.
+    SetupScheduleEvent(Option<PathBuf>),
 }
 
 /// Terminal event handler.
