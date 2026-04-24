@@ -4,8 +4,7 @@ use crate::{
     session,
     sounds::{AudioEvent, AudioPlayer},
     ui::{
-        main_menu::MainMenuScreen,
-        schedule_selection::ScheduleSelectionScreen,
+        main_menu::MainMenuScreen, schedule_selection::ScheduleSelectionScreen,
         timer::CountDownTimerScreen,
     },
 };
