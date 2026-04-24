@@ -4,10 +4,10 @@ use toml::{self, Table, Value, value::Array};
 
 use crate::{
     config,
-    session::{Session, Set},
+    session::Session,
 };
 
-fn recursively_process_sets_array(mut arr: Array) -> eyre::Result<Array> {
+pub fn recursively_process_sets_array(mut arr: Array) -> eyre::Result<Array> {
     let mut out_arr = Array::new();
 
     let repeat: i64;
@@ -41,36 +41,6 @@ fn recursively_process_sets_array(mut arr: Array) -> eyre::Result<Array> {
     Ok(out_arr)
 }
 
-pub fn parse_schedule(schedule_str: &str) -> eyre::Result<Session> {
-    let mut file_table = schedule_str.parse::<Table>()?;
-    let mut sets = Vec::new();
-
-    let Some(Value::Table(mut contents_table)) = file_table.remove("schedule") else {
-        return Err(eyre::eyre!(
-            "Incorrect schedule structure: the schedule `toml` file should \
-            contain a Table named `schedule` at the root."
-        ));
-    };
-
-    let Some(Value::Array(mut arr)) = contents_table.remove("sets") else {
-        return Err(eyre::eyre!(
-            "Incorrect schedule structure: the 'schedule' Table stored within the `toml` file should \
-            contain an Array named `sets`."
-        ));
-    };
-
-    arr = recursively_process_sets_array(arr)?;
-
-    for elem in arr {
-        let elem = elem.as_table().ok_or(eyre::eyre!(
-            "all the elements in arr should be of type Table."
-        ))?;
-        sets.push(Set::try_from(elem.clone())?);
-    }
-
-    Ok(Session::new(sets))
-}
-
 pub fn list_valid_schedule_files() -> eyre::Result<Vec<PathBuf>> {
     // list all the valid schedule files that are present under the data directory.
     let mut schedule_files = Vec::new();
@@ -83,7 +53,8 @@ pub fn list_valid_schedule_files() -> eyre::Result<Vec<PathBuf>> {
             if let Some(ext) = file_path.extension() {
                 if ext == "toml" {
                     let file_contents = fs::read_to_string(&file_path)?;
-                    if let Ok(_) = parse_schedule(&file_contents) {
+                    let mut file_table = file_contents.parse::<Table>()?;
+                    if let Ok(_) = Session::try_from(&mut file_table) {
                         schedule_files.push(file_path);
                     };
                 }

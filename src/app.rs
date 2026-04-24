@@ -1,7 +1,7 @@
 use crate::{
     config::{self, AppConfig},
     event::{AppEvent, Event, EventHandler},
-    session,
+    session::{self, Session},
     sounds::{AudioEvent, AudioPlayer},
     ui::{
         main_menu::MainMenuScreen, schedule_selection::ScheduleSelectionScreen,
@@ -12,6 +12,7 @@ use color_eyre::eyre;
 use crossterm::event::KeyEvent;
 use ratatui::DefaultTerminal;
 use std::fs;
+use toml;
 
 /// Application Screens.
 #[derive(Clone, Debug)]
@@ -85,7 +86,8 @@ impl App {
                     AppEvent::SetupScheduleEvent(schedule_option) => match schedule_option {
                         Some(schedule_file) => {
                             let schedule_str = fs::read_to_string(schedule_file)?;
-                            let scheduler = session::parse::parse_schedule(&schedule_str)?;
+                            let mut schedule_table = schedule_str.parse::<toml::Table>()?;
+                            let scheduler = Session::try_from(&mut schedule_table)?;
                             let countdowntimerscreen =
                                 CountDownTimerScreen::new(scheduler, self.config.ff_rb_duration);
 

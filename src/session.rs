@@ -1,6 +1,6 @@
 use color_eyre::eyre;
 use tokio::time::Duration;
-use toml::Table;
+use toml;
 
 pub mod parse;
 
@@ -10,10 +10,10 @@ pub struct Set {
     duration: Duration,
 }
 
-impl TryFrom<Table> for Set {
+impl TryFrom<toml::Table> for Set {
     type Error = eyre::Report;
 
-    fn try_from(value: Table) -> Result<Self, Self::Error> {
+    fn try_from(value: toml::Table) -> Result<Self, Self::Error> {
         if value.len() != 1 {
             return Err(eyre::eyre!(
                 "Table containing Set information should have 1 and only 1 entry: {value:?}"
@@ -45,6 +45,39 @@ impl Set {
 pub struct Session {
     sets: Vec<Set>,
     elapsed_duration: Duration,
+}
+
+impl TryFrom<&mut toml::Table> for Session {
+    type Error = eyre::Report;
+
+    fn try_from(value: &mut toml::Table) -> Result<Self, Self::Error> {
+        let mut sets = Vec::new();
+
+        let Some(toml::Value::Table(mut contents_table)) = value.remove("session") else {
+            return Err(eyre::eyre!(
+                "Incorrect file structure: the session `toml` file should \
+                contain a Table named `session` at the root.\n\n{value:?}"
+            ));
+        };
+
+        let Some(toml::Value::Array(mut arr)) = contents_table.remove("sets") else {
+            return Err(eyre::eyre!(
+                "Incorrect file structure: the `session` Table stored within the `toml` file should \
+                contain an Array named `sets`.\n\n{contents_table:?}"
+            ));
+        };
+
+        arr = parse::recursively_process_sets_array(arr)?;
+
+        for elem in arr {
+            let elem = elem.as_table().ok_or(eyre::eyre!(
+                "all the elements in arr should be of type Table."
+            ))?;
+            sets.push(Set::try_from(elem.clone())?);
+        }
+
+        Ok(Session::new(sets))
+    }
 }
 
 impl Session {
