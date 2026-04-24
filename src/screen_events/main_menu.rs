@@ -24,9 +24,6 @@ impl MainMenuScreen {
                         CurrentScreen::ScheduleSelection,
                     ));
                 }
-                val if val == SubMenuOption::ScheduleEditor as usize => {
-                    todo!();
-                }
                 val if val == SubMenuOption::Options as usize => {
                     todo!();
                 }

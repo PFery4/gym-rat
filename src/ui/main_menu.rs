@@ -15,16 +15,14 @@ const TITLE: &str = "
 ";
 const TITLE_COLOR: Color = Color::White;
 const BANNER_COLOR: Color = Color::Rgb(149, 6, 6);
-const BUTTON_LABELS: [&str; 4] = [
+const BUTTON_LABELS: [&str; 3] = [
     "Select a HIIT Schedule",
-    "Edit HIIT Schedules",
     "Options",
     "Quit",
 ];
 
 pub enum SubMenuOption {
     ScheduleSelection,
-    ScheduleEditor,
     Options,
     Quit,
 }
@@ -113,7 +111,7 @@ impl MainMenuScreen {
         button_states[active_index] = State::Active;
 
         // placeholder here, just to check UNAVAILABLE behaviour
-        button_states[2] = State::Unavailable;
+        button_states[1] = State::Unavailable;
 
         Self {
             button_states,
