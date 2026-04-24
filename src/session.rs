@@ -1,4 +1,6 @@
+use color_eyre::eyre;
 use tokio::time::Duration;
+use toml::Table;
 
 pub mod parse;
 
@@ -6,6 +8,28 @@ pub mod parse;
 pub struct Set {
     name: String,
     duration: Duration,
+}
+
+impl TryFrom<Table> for Set {
+    type Error = eyre::Report;
+
+    fn try_from(value: Table) -> Result<Self, Self::Error> {
+        if value.len() != 1 {
+            return Err(eyre::eyre!(
+                "Table containing Set information should have 1 and only 1 entry: {value:?}"
+            ));
+        } else {
+            let (name, duration) = value.iter().next().expect("Table has 1 and only 1 entry.");
+            let duration = Duration::from_secs(
+                duration
+                    .as_integer()
+                    .ok_or(eyre::eyre!("Table value is not an integer: {value:?}"))?
+                    as u64,
+            );
+
+            Ok(Self::new(name, duration))
+        }
+    }
 }
 
 impl Set {

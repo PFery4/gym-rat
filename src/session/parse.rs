@@ -1,26 +1,11 @@
 use color_eyre::eyre;
 use std::{fs, path::PathBuf};
-use tokio::time::Duration;
 use toml::{self, Table, Value, value::Array};
 
 use crate::{
     config,
     session::{Session, Set},
 };
-
-fn set_from_table_entry(table: Table) -> eyre::Result<Set> {
-    if table.len() != 1 {
-        return Err(eyre::eyre!(
-            "Table containing Set information should have 1 and only 1 entry: {:?}",
-            table
-        ));
-    } else {
-        let (name, duration) = table.iter().next().unwrap();
-        let duration = Duration::from_secs(duration.as_integer().unwrap() as u64);
-
-        Ok(Set::new(&name, duration))
-    }
-}
 
 fn recursively_process_sets_array(mut arr: Array) -> eyre::Result<Array> {
     let mut out_arr = Array::new();
@@ -80,7 +65,7 @@ pub fn parse_schedule(schedule_str: &str) -> eyre::Result<Session> {
         let elem = elem.as_table().ok_or(eyre::eyre!(
             "all the elements in arr should be of type Table."
         ))?;
-        sets.push(set_from_table_entry(elem.clone())?);
+        sets.push(Set::try_from(elem.clone())?);
     }
 
     Ok(Session::new(sets))
