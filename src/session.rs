@@ -47,6 +47,40 @@ pub struct Session {
     elapsed_duration: Duration,
 }
 
+fn recursively_process_sets_array(mut arr: toml::value::Array) -> eyre::Result<toml::value::Array> {
+    let mut out_arr = toml::value::Array::new();
+
+    let repeat: i64;
+    if let toml::Value::Integer(x) = arr[0] {
+        repeat = x;
+        arr.remove(0);
+    } else {
+        repeat = 1;
+    }
+
+    for _ in 0..repeat {
+        for elem in &arr {
+            match elem {
+                toml::Value::Array(_) => {
+                    let elem = elem.as_array().unwrap().clone();
+                    out_arr.extend(recursively_process_sets_array(elem)?);
+                }
+                toml::Value::Table(_) => {
+                    out_arr.push(elem.clone());
+                }
+                _ => {
+                    return Err(eyre::eyre!(
+                        "Incorrect Array structure: arrays in schedule strings should \
+                        only contain Tables and/or nested Arrays."
+                    ));
+                }
+            }
+        }
+    }
+
+    Ok(out_arr)
+}
+
 impl TryFrom<&mut toml::Table> for Session {
     type Error = eyre::Report;
 
@@ -67,7 +101,7 @@ impl TryFrom<&mut toml::Table> for Session {
             ));
         };
 
-        arr = parse::recursively_process_sets_array(arr)?;
+        arr = recursively_process_sets_array(arr)?;
 
         for elem in arr {
             let elem = elem.as_table().ok_or(eyre::eyre!(
