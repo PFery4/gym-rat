@@ -15,11 +15,7 @@ const TITLE: &str = "
 ";
 const TITLE_COLOR: Color = Color::White;
 const BANNER_COLOR: Color = Color::Rgb(149, 6, 6);
-const BUTTON_LABELS: [&str; 3] = [
-    "Select a HIIT Schedule",
-    "Options",
-    "Quit",
-];
+const BUTTON_LABELS: [&str; 3] = ["Select a HIIT Schedule", "Options", "Quit"];
 
 pub enum SubMenuOption {
     ScheduleSelection,
@@ -31,7 +27,6 @@ pub enum SubMenuOption {
 enum State {
     Inactive,
     Active,
-    Unavailable,
 }
 
 #[derive(Debug, Clone)]
@@ -39,6 +34,7 @@ pub struct Theme {
     fg: Color,
     bg: Color,
 }
+
 pub mod themes {
     use super::*;
 
@@ -49,10 +45,6 @@ pub mod themes {
     pub const ACTIVE: Theme = Theme {
         fg: Color::White,
         bg: Color::Red,
-    };
-    pub const UNAVAILABLE: Theme = Theme {
-        fg: Color::White,
-        bg: Color::DarkGray,
     };
 }
 
@@ -76,7 +68,6 @@ impl MainMenuButton<'_> {
         self.theme = match state {
             State::Inactive => themes::INACTIVE,
             State::Active => themes::ACTIVE,
-            State::Unavailable => themes::UNAVAILABLE,
         }
     }
 }
@@ -110,9 +101,6 @@ impl MainMenuScreen {
         let active_index = 0;
         button_states[active_index] = State::Active;
 
-        // placeholder here, just to check UNAVAILABLE behaviour
-        button_states[1] = State::Unavailable;
-
         Self {
             button_states,
             active_index,
@@ -121,25 +109,14 @@ impl MainMenuScreen {
 
     pub fn move_down(&mut self) {
         self.button_states[self.active_index] = State::Inactive;
-
         self.active_index = (self.active_index + 1) % self.button_states.len();
-        while let State::Unavailable = self.button_states[self.active_index] {
-            self.active_index = (self.active_index + 1) % self.button_states.len();
-        }
-
         self.button_states[self.active_index] = State::Active;
     }
 
     pub fn move_up(&mut self) {
         self.button_states[self.active_index] = State::Inactive;
-
         self.active_index =
             (self.active_index + self.button_states.len() - 1) % self.button_states.len();
-        while let State::Unavailable = self.button_states[self.active_index] {
-            self.active_index =
-                (self.active_index + self.button_states.len() - 1) % self.button_states.len();
-        }
-
         self.button_states[self.active_index] = State::Active;
     }
 }
