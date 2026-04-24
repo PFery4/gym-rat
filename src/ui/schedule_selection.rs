@@ -1,11 +1,11 @@
-use std::{fs, path::PathBuf};
-
+use color_eyre::eyre;
 use ratatui::{
     layout::{Constraint, Direction, Flex, Layout},
     style::{Color, Modifier, Style, Stylize},
     text::Text,
     widgets::{Block, Borders, List, ListState, Paragraph, StatefulWidget, Widget},
 };
+use std::{fs, path::PathBuf};
 
 const TITLE: &str = "
 ⣴⣿⣿⣿⣿⣿⣿⣦⠀⣴⣿⣿⣿⣿⣿⣿⡟⠀⣴⣿⠀⠀⠀⠀⠀⠀⠀⣴⣿⣿⣿⣿⣿⣿⡟⠀⣴⣿⣿⣿⣿⣿⣿⣦⠀⢻⣿⣿⣿⣿⣿⣿⡟
@@ -82,13 +82,70 @@ impl StatefulWidget for &ScheduleSelectionScreen {
             .style(Style::default());
         let selected_file = &self.schedule_files[self.list_state.selected().unwrap()];
         let schedule_contents = fs::read_to_string(selected_file).unwrap();
-        let schedule_info = Paragraph::new(Text::styled(schedule_contents, Style::default()))
-            .block(schedule_info_block)
-            .fg(Color::White)
-            .bg(Color::DarkGray);
+        let schedule_table = schedule_contents.parse::<toml::Table>().unwrap();
+        let schedule_info = Paragraph::new(Text::styled(
+            display_session(schedule_table).unwrap(),
+            Style::default(),
+        ))
+        .block(schedule_info_block)
+        .fg(Color::White)
+        .bg(Color::DarkGray);
 
         title.render(sections[0], buf);
         StatefulWidget::render(schedule_list, body_sections[0], buf, state);
         schedule_info.render(body_sections[1], buf);
     }
+}
+
+fn display_session(session_table: toml::Table) -> eyre::Result<String> {
+    let mut session_display = String::new();
+    let Some(toml::Value::Table(contents_table)) = session_table.get("session") else {
+        return Err(eyre::eyre!(
+            "Incorrect file structure: the session `toml` file should \
+            contain a Table named `session` at the root.\n\n{session_table:?}"
+        ));
+    };
+    let Some(toml::Value::Array(arr)) = contents_table.get("sets") else {
+        return Err(eyre::eyre!(
+            "Incorrect file structure: the `session` Table stored within the `toml` file should \
+            contain an Array named `sets`.\n\n{contents_table:?}"
+        ));
+    };
+
+    fn recursively_build_session_display<'display, 'array>(
+        session_display: &'display mut String,
+        session_array: &'array toml::value::Array,
+        mut tabs: usize,
+    ) -> (&'display mut String, &'array toml::value::Array, usize) {
+        for elem in session_array {
+            match elem {
+                toml::Value::Table(table) => {
+                    let (name, duration) = table.iter().next().unwrap();
+                    let duration = duration.as_integer().unwrap();
+                    let line = format!("- {name:pad$}: {duration} s\n", pad = 30 - 4 * tabs);
+                    session_display.push_str(&"    ".repeat(tabs));
+                    session_display.push_str(&line);
+                }
+                toml::Value::Integer(int) => {
+                    let line = format!("- {int}x:\n");
+                    session_display.push_str(&"    ".repeat(tabs));
+                    session_display.push_str(&line);
+                    tabs += 1;
+                }
+                toml::Value::Array(array) => {
+                    recursively_build_session_display(session_display, array, tabs);
+                }
+                _ => {
+                    panic!();
+                }
+            }
+        }
+        tabs = tabs.saturating_sub(1);
+
+        (session_display, session_array, tabs)
+    }
+
+    recursively_build_session_display(&mut session_display, arr, 0);
+
+    Ok(session_display)
 }
