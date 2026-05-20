@@ -7,9 +7,10 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 impl MainMenuScreen {
     pub fn handle_events(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
         match key_event.code {
-            KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('c' | 'C')
-                if key_event.modifiers == KeyModifiers::CONTROL =>
-            {
+            KeyCode::Esc | KeyCode::Char('q') => {
+                return Some(AppEvent::Quit);
+            }
+            KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 return Some(AppEvent::Quit);
             }
             KeyCode::Char('k') | KeyCode::Up => {
