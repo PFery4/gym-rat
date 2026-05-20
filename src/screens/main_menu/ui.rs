@@ -1,3 +1,4 @@
+use crate::screens::main_menu::{MainMenuScreen, State};
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Direction, Flex, Layout, Rect},
@@ -16,18 +17,6 @@ const TITLE: &str = "
 const TITLE_COLOR: Color = Color::White;
 const BANNER_COLOR: Color = Color::Rgb(149, 6, 6);
 const BUTTON_LABELS: [&str; 3] = ["Select a HIIT Schedule", "Options", "Quit"];
-
-pub enum SubMenuOption {
-    ScheduleSelection,
-    Options,
-    Quit,
-}
-
-#[derive(Debug, Clone, Copy)]
-enum State {
-    Inactive,
-    Active,
-}
 
 #[derive(Debug, Clone)]
 pub struct Theme {
@@ -86,38 +75,6 @@ impl Widget for &MainMenuButton<'_> {
             &self.label,
             area.width,
         );
-    }
-}
-
-#[derive(Debug)]
-pub struct MainMenuScreen {
-    button_states: [State; BUTTON_LABELS.len()],
-    pub active_index: usize,
-}
-
-impl MainMenuScreen {
-    pub fn new() -> Self {
-        let mut button_states = [State::Inactive; BUTTON_LABELS.len()];
-        let active_index = 0;
-        button_states[active_index] = State::Active;
-
-        Self {
-            button_states,
-            active_index,
-        }
-    }
-
-    pub fn move_down(&mut self) {
-        self.button_states[self.active_index] = State::Inactive;
-        self.active_index = (self.active_index + 1) % self.button_states.len();
-        self.button_states[self.active_index] = State::Active;
-    }
-
-    pub fn move_up(&mut self) {
-        self.button_states[self.active_index] = State::Inactive;
-        self.active_index =
-            (self.active_index + self.button_states.len() - 1) % self.button_states.len();
-        self.button_states[self.active_index] = State::Active;
     }
 }
 

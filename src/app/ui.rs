@@ -1,14 +1,9 @@
+use crate::app::{App, CurrentScreen};
 use ratatui::{
     buffer::Buffer,
     layout::Rect,
     widgets::{StatefulWidget, Widget},
 };
-
-use crate::app::{App, CurrentScreen};
-
-pub mod main_menu;
-pub mod schedule_selection;
-pub mod timer;
 
 impl Widget for &App {
     /// Renders the user interface widgets.

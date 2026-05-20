@@ -3,11 +3,10 @@ use crate::app::App;
 pub mod app;
 pub mod config;
 pub mod event;
-pub mod screen_events;
+pub mod screens;
 pub mod session;
 pub mod sounds;
 pub mod timer;
-pub mod ui;
 
 #[tokio::main]
 async fn main() -> color_eyre::Result<()> {

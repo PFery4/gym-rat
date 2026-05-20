@@ -1,3 +1,4 @@
+use crate::screens::session_select::ScheduleSelectionScreen;
 use color_eyre::eyre;
 use ratatui::{
     layout::{Constraint, Direction, Flex, Layout},
@@ -5,7 +6,7 @@ use ratatui::{
     text::Text,
     widgets::{Block, Borders, List, ListState, Paragraph, StatefulWidget, Widget},
 };
-use std::{fs, path::PathBuf};
+use std::fs;
 
 const TITLE: &str = "
 ⣴⣿⣿⣿⣿⣿⣿⣦⠀⣴⣿⣿⣿⣿⣿⣿⡟⠀⣴⣿⠀⠀⠀⠀⠀⠀⠀⣴⣿⣿⣿⣿⣿⣿⡟⠀⣴⣿⣿⣿⣿⣿⣿⣦⠀⢻⣿⣿⣿⣿⣿⣿⡟
@@ -15,21 +16,6 @@ const TITLE: &str = "
 ";
 const TITLE_COLOR: Color = Color::White;
 const BANNER_COLOR: Color = Color::Rgb(149, 6, 6);
-
-#[derive(Debug)]
-pub struct ScheduleSelectionScreen {
-    pub schedule_files: Vec<PathBuf>,
-    pub list_state: ListState,
-}
-
-impl ScheduleSelectionScreen {
-    pub fn new(schedule_files: Vec<PathBuf>) -> Self {
-        Self {
-            schedule_files,
-            list_state: ListState::default().with_selected(Some(0)),
-        }
-    }
-}
 
 impl StatefulWidget for &ScheduleSelectionScreen {
     type State = ListState;

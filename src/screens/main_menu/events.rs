@@ -1,7 +1,6 @@
 use crate::app::CurrentScreen;
 use crate::event::AppEvent;
-use crate::ui::main_menu::MainMenuScreen;
-use crate::ui::main_menu::SubMenuOption;
+use crate::screens::main_menu::{MainMenuScreen, SubMenuOption};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 impl MainMenuScreen {

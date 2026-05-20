@@ -1,18 +1,20 @@
 use crate::{
     config::{self, AppConfig},
     event::{AppEvent, Event, EventHandler},
-    session::{self, Session},
-    sounds::{AudioEvent, AudioPlayer},
-    ui::{
-        main_menu::MainMenuScreen, schedule_selection::ScheduleSelectionScreen,
+    screens::{
+        main_menu::MainMenuScreen, session_select::ScheduleSelectionScreen,
         timer::CountDownTimerScreen,
     },
+    session::{self, Session},
+    sounds::{AudioEvent, AudioPlayer},
 };
 use color_eyre::eyre;
 use crossterm::event::KeyEvent;
 use ratatui::DefaultTerminal;
 use std::fs;
 use toml;
+
+pub mod ui;
 
 /// Application Screens.
 #[derive(Clone, Debug)]

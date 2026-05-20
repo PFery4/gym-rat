@@ -1,4 +1,6 @@
-use crate::{app::CurrentScreen, event::AppEvent, ui::schedule_selection::ScheduleSelectionScreen};
+use crate::{
+    app::CurrentScreen, event::AppEvent, screens::session_select::ScheduleSelectionScreen,
+};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 impl ScheduleSelectionScreen {
