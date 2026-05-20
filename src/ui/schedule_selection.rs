@@ -69,7 +69,7 @@ impl StatefulWidget for &ScheduleSelectionScreen {
         let schedule_items: Vec<&str> = self
             .schedule_files
             .iter()
-            .map(|item| item.to_str().unwrap())
+            .map(|item| item.file_stem().unwrap().to_str().unwrap())
             .collect();
         let schedule_list = List::new(schedule_items)
             .style(Color::White)
