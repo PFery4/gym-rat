@@ -16,7 +16,7 @@ const TITLE: &str = "
 ";
 const TITLE_COLOR: Color = Color::White;
 const BANNER_COLOR: Color = Color::Rgb(149, 6, 6);
-const BUTTON_LABELS: [&str; 3] = ["Select a HIIT Schedule", "Options", "Quit"];
+const BUTTON_LABELS: [&str; 3] = ["Select a HIIT Session", "Options", "Quit"];
 
 #[derive(Debug, Clone)]
 pub struct Theme {

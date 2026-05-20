@@ -19,9 +19,9 @@ impl MainMenuScreen {
                 self.move_down();
             }
             KeyCode::Char(' ') | KeyCode::Enter => match self.active_index {
-                val if val == SubMenuOption::ScheduleSelection as usize => {
+                val if val == SubMenuOption::SessionSelect as usize => {
                     return Some(AppEvent::SwitchScreenEvent(
-                        CurrentScreen::ScheduleSelection,
+                        CurrentScreen::SessionSelect,
                     ));
                 }
                 val if val == SubMenuOption::Options as usize => {

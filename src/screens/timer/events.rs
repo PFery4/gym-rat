@@ -10,7 +10,7 @@ impl CountDownTimerScreen {
                 return Some(AppEvent::Quit);
             }
             KeyCode::Backspace | KeyCode::Esc | KeyCode::Char('q') => {
-                return Some(AppEvent::SetupScheduleEvent(None));
+                return Some(AppEvent::SetupSessionEvent(None));
             }
             KeyCode::Right => {
                 self.timer

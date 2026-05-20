@@ -30,7 +30,7 @@ impl Default for AppConfig {
         Self {
             tick_fps: defaults::event::TICK_FPS,
             ff_rb_duration: defaults::timer::FF_RB_DURATION,
-            init_delay_duration: defaults::scheduler::INITIAL_DELAY,
+            init_delay_duration: defaults::session::INITIAL_DELAY,
             sound_config: SoundConfig::default(),
         }
     }

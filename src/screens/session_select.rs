@@ -5,15 +5,15 @@ pub mod events;
 pub mod ui;
 
 #[derive(Debug)]
-pub struct ScheduleSelectionScreen {
-    pub schedule_files: Vec<PathBuf>,
+pub struct SessionSelectScreen {
+    pub session_files: Vec<PathBuf>,
     pub list_state: ListState,
 }
 
-impl ScheduleSelectionScreen {
-    pub fn new(schedule_files: Vec<PathBuf>) -> Self {
+impl SessionSelectScreen {
+    pub fn new(session_files: Vec<PathBuf>) -> Self {
         Self {
-            schedule_files,
+            session_files,
             list_state: ListState::default().with_selected(Some(0)),
         }
     }

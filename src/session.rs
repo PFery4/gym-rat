@@ -70,7 +70,7 @@ fn recursively_process_sets_array(mut arr: toml::value::Array) -> eyre::Result<t
                 }
                 _ => {
                     return Err(eyre::eyre!(
-                        "Incorrect Array structure: arrays in schedule strings should \
+                        "Incorrect Array structure: arrays in session strings should \
                         only contain Tables and/or nested Arrays."
                     ));
                 }
@@ -159,7 +159,7 @@ impl Session {
     }
 
     pub fn update(&mut self, duration: Duration) -> bool {
-        // returns a bool, which specifies whether the duration update causes the scheduler
+        // returns a bool, which specifies whether the duration update causes the session
         // to have a new active set.
 
         let is_moving_to_a_new_set = self.get_set_index(duration) != self.get_active_set_index();

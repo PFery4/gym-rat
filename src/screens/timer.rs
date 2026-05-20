@@ -6,24 +6,24 @@ pub mod ui;
 
 #[derive(Debug)]
 pub struct CountDownTimerScreen {
-    pub scheduler: Session,
+    pub session: Session,
     pub timer: SimpleCountDownTimer,
     pub ff_rb_duration: Duration,
 }
 
 impl CountDownTimerScreen {
-    pub fn new(scheduler: Session, ff_rb_duration: Duration) -> Self {
-        let timer = SimpleCountDownTimer::new(scheduler.get_total_duration());
+    pub fn new(session: Session, ff_rb_duration: Duration) -> Self {
+        let timer = SimpleCountDownTimer::new(session.get_total_duration());
         Self {
-            scheduler,
+            session,
             timer,
             ff_rb_duration,
         }
     }
 
     pub fn tick(&mut self) -> bool {
-        // returns true when the timer update causes the scheduler to change to a new active set.
+        // returns true when the timer update causes the session to change to a new active set.
         self.timer.update();
-        self.scheduler.update(self.timer.get_elapsed_duration())
+        self.session.update(self.timer.get_elapsed_duration())
     }
 }

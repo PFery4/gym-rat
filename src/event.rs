@@ -36,8 +36,8 @@ pub enum AppEvent {
     AudioEvent(AudioEvent),
     /// Switch screens.
     SwitchScreenEvent(CurrentScreen),
-    /// An event for instantiating a HIIT schedule.
-    SetupScheduleEvent(Option<PathBuf>),
+    /// An event for instantiating a HIIT session.
+    SetupSessionEvent(Option<PathBuf>),
 }
 
 /// Terminal event handler.

@@ -30,18 +30,18 @@ impl Widget for &CountDownTimerScreen {
                 Time remaining until end: {:?}\n\
                 Total session time: {:?}",
             self.ff_rb_duration,
-            self.scheduler.get_active_set_name().unwrap_or("END"),
-            self.scheduler
+            self.session.get_active_set_name().unwrap_or("END"),
+            self.session
                 .get_active_set_index()
-                .unwrap_or(self.scheduler.get_total_amount_of_sets() - 1)
+                .unwrap_or(self.session.get_total_amount_of_sets() - 1)
                 + 1,
-            self.scheduler.get_total_amount_of_sets(),
-            self.scheduler
+            self.session.get_total_amount_of_sets(),
+            self.session
                 .get_remaining_duration_until_next_set()
                 .unwrap_or(Duration::ZERO),
             self.timer.get_elapsed_duration(),
             self.timer.get_remaining_duration(),
-            self.scheduler.get_total_duration(),
+            self.session.get_total_duration(),
         );
 
         let paragraph = Paragraph::new(text)

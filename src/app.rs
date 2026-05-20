@@ -2,7 +2,7 @@ use crate::{
     config::{self, AppConfig},
     event::{AppEvent, Event, EventHandler},
     screens::{
-        main_menu::MainMenuScreen, session_select::ScheduleSelectionScreen,
+        main_menu::MainMenuScreen, session_select::SessionSelectScreen,
         timer::CountDownTimerScreen,
     },
     session::{self, Session},
@@ -20,7 +20,7 @@ pub mod ui;
 #[derive(Clone, Debug)]
 pub enum CurrentScreen {
     MainMenu,
-    ScheduleSelection,
+    SessionSelect,
     CountDownTimer,
 }
 
@@ -35,8 +35,8 @@ pub struct App {
     pub current_screen: CurrentScreen,
     /// Main Menu Screen.
     pub main_menu_screen: MainMenuScreen,
-    /// Schedule Selection Screen.
-    pub schedule_select_screen: ScheduleSelectionScreen,
+    /// Session Selection Screen.
+    pub session_select_screen: SessionSelectScreen,
     /// CountDown Timer Screen.
     pub countdown_timer_screen: Option<CountDownTimerScreen>,
     /// Event handler.
@@ -49,14 +49,14 @@ impl App {
     /// Constructs a new instance of [`App`].
     pub fn new() -> eyre::Result<Self> {
         let config = config::parse_config_file()?;
-        let schedule_files = session::parse::list_valid_schedule_files()?;
+        let session_files = session::parse::list_valid_session_files()?;
 
         Ok(Self {
             running: true,
             config: config,
             current_screen: CurrentScreen::MainMenu,
             main_menu_screen: MainMenuScreen::new(),
-            schedule_select_screen: ScheduleSelectionScreen::new(schedule_files),
+            session_select_screen: SessionSelectScreen::new(session_files),
             countdown_timer_screen: None,
             events: EventHandler::new(),
             audio_player: AudioPlayer::new(),
@@ -85,13 +85,13 @@ impl App {
                     AppEvent::SwitchScreenEvent(switch_screen_event) => {
                         self.current_screen = switch_screen_event
                     }
-                    AppEvent::SetupScheduleEvent(schedule_option) => match schedule_option {
-                        Some(schedule_file) => {
-                            let schedule_str = fs::read_to_string(schedule_file)?;
-                            let mut schedule_table = schedule_str.parse::<toml::Table>()?;
-                            let scheduler = Session::try_from(&mut schedule_table)?;
+                    AppEvent::SetupSessionEvent(session_option) => match session_option {
+                        Some(session_file) => {
+                            let session_str = fs::read_to_string(session_file)?;
+                            let mut session_table = session_str.parse::<toml::Table>()?;
+                            let session = Session::try_from(&mut session_table)?;
                             let countdowntimerscreen =
-                                CountDownTimerScreen::new(scheduler, self.config.ff_rb_duration);
+                                CountDownTimerScreen::new(session, self.config.ff_rb_duration);
 
                             self.countdown_timer_screen = Some(countdowntimerscreen);
                             self.current_screen = CurrentScreen::CountDownTimer;
@@ -111,8 +111,8 @@ impl App {
     pub fn handle_key_events(&mut self, key_event: KeyEvent) -> color_eyre::Result<()> {
         if let Some(app_event) = match self.current_screen {
             CurrentScreen::MainMenu => self.main_menu_screen.handle_events(key_event),
-            CurrentScreen::ScheduleSelection => {
-                self.schedule_select_screen.handle_events(key_event)
+            CurrentScreen::SessionSelect => {
+                self.session_select_screen.handle_events(key_event)
             }
             CurrentScreen::CountDownTimer => self
                 .countdown_timer_screen
@@ -131,9 +131,9 @@ impl App {
     /// needs to be updated at a fixed frame rate. E.g. polling a server, updating an animation.
     pub fn tick(&mut self) {
         if let Some(countdowntimerscreen) = &mut self.countdown_timer_screen {
-            let scheduler_changes_sets = countdowntimerscreen.tick();
+            let session_changes_sets = countdowntimerscreen.tick();
 
-            if scheduler_changes_sets {
+            if session_changes_sets {
                 let audio_event = AppEvent::AudioEvent(AudioEvent::PlaySound);
                 self.events.send(audio_event);
             }

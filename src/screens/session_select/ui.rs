@@ -1,4 +1,4 @@
-use crate::screens::session_select::ScheduleSelectionScreen;
+use crate::screens::session_select::SessionSelectScreen;
 use color_eyre::eyre;
 use ratatui::{
     layout::{Constraint, Direction, Flex, Layout},
@@ -17,7 +17,7 @@ const TITLE: &str = "
 const TITLE_COLOR: Color = Color::White;
 const BANNER_COLOR: Color = Color::Rgb(149, 6, 6);
 
-impl StatefulWidget for &ScheduleSelectionScreen {
+impl StatefulWidget for &SessionSelectScreen {
     type State = ListState;
 
     fn render(
@@ -51,35 +51,35 @@ impl StatefulWidget for &ScheduleSelectionScreen {
             .flex(Flex::SpaceAround)
             .split(sections[1]);
 
-        // list of schedules.
-        let schedule_items: Vec<&str> = self
-            .schedule_files
+        // list of sessions.
+        let session_items: Vec<&str> = self
+            .session_files
             .iter()
             .map(|item| item.file_stem().unwrap().to_str().unwrap())
             .collect();
-        let schedule_list = List::new(schedule_items)
+        let session_list = List::new(session_items)
             .style(Color::White)
             .highlight_style(Modifier::REVERSED)
             .highlight_symbol("> ");
 
-        // displayed schedule.
-        let schedule_info_block = Block::default()
+        // displayed session.
+        let session_info_block = Block::default()
             .borders(Borders::NONE)
             .style(Style::default());
-        let selected_file = &self.schedule_files[self.list_state.selected().unwrap()];
-        let schedule_contents = fs::read_to_string(selected_file).unwrap();
-        let schedule_table = schedule_contents.parse::<toml::Table>().unwrap();
-        let schedule_info = Paragraph::new(Text::styled(
-            display_session(schedule_table).unwrap(),
+        let selected_file = &self.session_files[self.list_state.selected().unwrap()];
+        let session_contents = fs::read_to_string(selected_file).unwrap();
+        let session_table = session_contents.parse::<toml::Table>().unwrap();
+        let session_info = Paragraph::new(Text::styled(
+            display_session(session_table).unwrap(),
             Style::default(),
         ))
-        .block(schedule_info_block)
+        .block(session_info_block)
         .fg(Color::White)
         .bg(Color::DarkGray);
 
         title.render(sections[0], buf);
-        StatefulWidget::render(schedule_list, body_sections[0], buf, state);
-        schedule_info.render(body_sections[1], buf);
+        StatefulWidget::render(session_list, body_sections[0], buf, state);
+        session_info.render(body_sections[1], buf);
     }
 }
 

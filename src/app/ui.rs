@@ -17,9 +17,9 @@ impl Widget for &App {
             CurrentScreen::MainMenu => {
                 self.main_menu_screen.render(area, buf);
             }
-            CurrentScreen::ScheduleSelection => {
-                let mut list_state = self.schedule_select_screen.list_state;
-                self.schedule_select_screen
+            CurrentScreen::SessionSelect => {
+                let mut list_state = self.session_select_screen.list_state;
+                self.session_select_screen
                     .render(area, buf, &mut list_state);
             }
             CurrentScreen::CountDownTimer => {

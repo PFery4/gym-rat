@@ -3,7 +3,7 @@ pub mod ui;
 
 const SUB_MENU_OPTIONS: usize = 3;
 pub enum SubMenuOption {
-    ScheduleSelection,
+    SessionSelect,
     Options,
     Quit,
 }

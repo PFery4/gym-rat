@@ -4,7 +4,7 @@ pub mod event {
     /// The frequency at which tick events are emitted.
     pub const TICK_FPS: f64 = 30.0;
 }
-pub mod scheduler {
+pub mod session {
     use super::*;
 
     pub const INITIAL_DELAY: Duration = Duration::from_secs(5);

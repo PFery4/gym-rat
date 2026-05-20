@@ -4,9 +4,9 @@ use toml::{self, Table};
 
 use crate::{config, session::Session};
 
-pub fn list_valid_schedule_files() -> eyre::Result<Vec<PathBuf>> {
-    // list all the valid schedule files that are present under the data directory.
-    let mut schedule_files = Vec::new();
+pub fn list_valid_session_files() -> eyre::Result<Vec<PathBuf>> {
+    // list all the valid session files that are present under the data directory.
+    let mut session_files = Vec::new();
     let data_dir = config::get_data_dir()?;
 
     for entry in fs::read_dir(data_dir)? {
@@ -18,13 +18,13 @@ pub fn list_valid_schedule_files() -> eyre::Result<Vec<PathBuf>> {
                     let file_contents = fs::read_to_string(&file_path)?;
                     let mut file_table = file_contents.parse::<Table>()?;
                     if let Ok(_) = Session::try_from(&mut file_table) {
-                        schedule_files.push(file_path);
+                        session_files.push(file_path);
                     };
                 }
             }
         }
     }
 
-    schedule_files.sort();
-    Ok(schedule_files)
+    session_files.sort();
+    Ok(session_files)
 }
