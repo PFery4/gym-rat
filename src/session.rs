@@ -39,6 +39,14 @@ impl Set {
             duration,
         }
     }
+
+    pub fn get_name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn get_duration(&self) -> &Duration {
+        &self.duration
+    }
 }
 
 #[derive(Debug)]
@@ -120,6 +128,18 @@ impl Session {
             sets,
             elapsed_duration: Duration::ZERO,
         }
+    }
+
+    pub fn get_sets(&self) -> &Vec<Set> {
+        &self.sets
+    }
+
+    pub fn get_set(&self, idx: usize) -> Option<&Set> {
+        self.sets.get(idx)
+    }
+
+    pub fn get_elapsed_duration(&self) -> &Duration {
+        &self.elapsed_duration
     }
 
     pub fn get_total_duration(&self) -> Duration {
