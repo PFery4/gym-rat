@@ -20,9 +20,7 @@ impl MainMenuScreen {
             }
             KeyCode::Char(' ') | KeyCode::Enter => match self.active_index {
                 val if val == SubMenuOption::SessionSelect as usize => {
-                    return Some(AppEvent::SwitchScreenEvent(
-                        CurrentScreen::SessionSelect,
-                    ));
+                    return Some(AppEvent::SwitchScreenEvent(CurrentScreen::SessionSelect));
                 }
                 val if val == SubMenuOption::Options as usize => {
                     todo!();
