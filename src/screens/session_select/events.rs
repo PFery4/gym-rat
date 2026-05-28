@@ -1,6 +1,4 @@
-use crate::{
-    app::CurrentScreen, event::AppEvent, screens::session_select::SessionSelectScreen,
-};
+use crate::{app::CurrentScreen, event::AppEvent, screens::session_select::SessionSelectScreen};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 impl SessionSelectScreen {
