@@ -1,5 +1,14 @@
 use tokio::time::{Duration, Instant};
 
+pub fn get_hh_mm_ss(duration: Duration) -> [u64; 3] {
+    if duration >= Duration::from_hours(100) {
+        panic!("Can't handle durations longer than 100 hours.")
+    }
+    let secs = duration.as_secs();
+    let (hh, mm, ss) = (secs / 3600, (secs / 60) % 60, secs % 60);
+    [hh, mm, ss]
+}
+
 #[derive(Clone, Debug)]
 pub enum TimerEvent {
     /// Timer related events.

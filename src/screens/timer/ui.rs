@@ -1,4 +1,4 @@
-use crate::screens::timer::{CountDownTimerScreen, seven_segment_display};
+use crate::{screens::timer::{CountDownTimerScreen, seven_segment_display}, timer::get_hh_mm_ss};
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Direction, Flex, Layout, Rect},
@@ -110,12 +110,8 @@ impl Widget for &CountDownTimerScreen {
 }
 
 fn get_display_digits(duration: Duration) -> [u64; 4] {
-    if duration >= Duration::from_hours(1) {
-        panic!("Can't handle durations longer than 1 hour!");
-    }
-    let secs = duration.as_secs();
-    let (mins, secs) = (secs / 60, secs % 60);
-    [mins / 10, mins % 10, secs / 10, secs % 10]
+    let [_, mm, ss] = get_hh_mm_ss(duration);
+    [mm / 10, mm % 10, ss / 10, ss % 10]
 }
 
 fn readable_duration(duration: Duration) -> String {
