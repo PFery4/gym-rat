@@ -2,8 +2,7 @@ use crate::{
     config::{self, AppConfig},
     event::{AppEvent, Event, EventHandler},
     screens::{
-        main_menu::MainMenuScreen, session_select::SessionSelectScreen,
-        timer::CountDownTimerScreen,
+        main_menu::MainMenuScreen, session_select::SessionSelectScreen, timer::CountDownTimerScreen,
     },
     session::{self, Session},
     sounds::{AudioEvent, AudioPlayer},
@@ -111,9 +110,7 @@ impl App {
     pub fn handle_key_events(&mut self, key_event: KeyEvent) -> color_eyre::Result<()> {
         if let Some(app_event) = match self.current_screen {
             CurrentScreen::MainMenu => self.main_menu_screen.handle_events(key_event),
-            CurrentScreen::SessionSelect => {
-                self.session_select_screen.handle_events(key_event)
-            }
+            CurrentScreen::SessionSelect => self.session_select_screen.handle_events(key_event),
             CurrentScreen::CountDownTimer => self
                 .countdown_timer_screen
                 .as_mut()
