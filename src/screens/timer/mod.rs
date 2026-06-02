@@ -1,7 +1,7 @@
 use crate::{session::Session, timer::SimpleCountDownTimer};
 use tokio::time::Duration;
 
-pub mod events;
+pub mod event_handling;
 pub mod seven_segment_display;
 pub mod ui;
 

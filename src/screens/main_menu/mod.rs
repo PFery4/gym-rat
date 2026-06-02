@@ -1,4 +1,4 @@
-pub mod events;
+pub mod event_handling;
 pub mod ui;
 
 const SUB_MENU_OPTIONS: usize = 3;

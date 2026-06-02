@@ -1,10 +1,10 @@
 use crate::app::CurrentScreen;
 use crate::event::AppEvent;
-use crate::screens::main_menu::{MainMenuScreen, SubMenuOption};
+use crate::screens::{event_handling::EventHandler, main_menu::{MainMenuScreen, SubMenuOption}};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-impl MainMenuScreen {
-    pub fn handle_events(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
+impl EventHandler for MainMenuScreen {
+    fn handle_events(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
         match key_event.code {
             KeyCode::Esc | KeyCode::Char('q') => {
                 return Some(AppEvent::Quit);

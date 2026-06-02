@@ -1,8 +1,8 @@
-use crate::{app::CurrentScreen, event::AppEvent, screens::session_select::SessionSelectScreen};
+use crate::{app::CurrentScreen, event::AppEvent, screens::{event_handling::EventHandler, session_select::SessionSelectScreen}};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-impl SessionSelectScreen {
-    pub fn handle_events(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
+impl EventHandler for SessionSelectScreen {
+    fn handle_events(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
         match key_event.code {
             KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 return Some(AppEvent::Quit);

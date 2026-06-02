@@ -1,7 +1,7 @@
 use ratatui::widgets::ListState;
 use std::path::PathBuf;
 
-pub mod events;
+pub mod event_handling;
 pub mod ui;
 
 #[derive(Debug)]

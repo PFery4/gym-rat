@@ -1,10 +1,10 @@
 use crate::event::AppEvent;
-use crate::screens::timer::CountDownTimerScreen;
+use crate::screens::{event_handling::EventHandler, timer::CountDownTimerScreen};
 use crate::timer::TimerEvent;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-impl CountDownTimerScreen {
-    pub fn handle_events(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
+impl EventHandler for CountDownTimerScreen {
+    fn handle_events(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
         match key_event.code {
             KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 return Some(AppEvent::Quit);
