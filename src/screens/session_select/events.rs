@@ -11,10 +11,10 @@ impl SessionSelectScreen {
                 return Some(AppEvent::SwitchScreenEvent(CurrentScreen::MainMenu));
             }
             KeyCode::Char('k') | KeyCode::Up => {
-                self.list_state.select_previous();
+                self.select_previous();
             }
             KeyCode::Char('j') | KeyCode::Down => {
-                self.list_state.select_next();
+                self.select_next();
             }
             KeyCode::Char('d') | KeyCode::Delete => {
                 // ask the user whether they want to delete the session.
