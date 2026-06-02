@@ -1,4 +1,8 @@
-use crate::{app::CurrentScreen, event::AppEvent, screens::{event_handling::EventHandler, session_select::SessionSelectScreen}};
+use crate::{
+    app::CurrentScreen,
+    event::AppEvent,
+    screens::{event_handling::EventHandler, session_select::SessionSelectScreen},
+};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 impl EventHandler for SessionSelectScreen {
