@@ -1,4 +1,7 @@
-use crate::{screens::timer::{CountDownTimerScreen, seven_segment_display}, timer::get_hh_mm_ss};
+use crate::{
+    screens::timer::{CountDownTimerScreen, seven_segment_display},
+    timer::get_hh_mm_ss,
+};
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Direction, Flex, Layout, Rect},
