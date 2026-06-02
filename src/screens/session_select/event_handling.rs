@@ -3,14 +3,11 @@ use crate::{
     event::AppEvent,
     screens::{event_handling::EventHandler, session_select::SessionSelectScreen},
 };
-use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+use crossterm::event::{KeyCode, KeyEvent};
 
 impl EventHandler for SessionSelectScreen {
     fn handle_events(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
         match key_event.code {
-            KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
-                return Some(AppEvent::Quit);
-            }
             KeyCode::Backspace | KeyCode::Esc => {
                 return Some(AppEvent::SwitchScreenEvent(CurrentScreen::MainMenu));
             }

@@ -9,7 +9,7 @@ use crate::{
     sounds::{AudioEvent, AudioPlayer},
 };
 use color_eyre::eyre;
-use crossterm::event::KeyEvent;
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
 use std::fs;
 use toml;
@@ -109,22 +109,30 @@ impl App {
 
     /// Handles the key events and updates the state of [`App`].
     pub fn handle_key_events(&mut self, key_event: KeyEvent) -> color_eyre::Result<()> {
-        if let Some(app_event) = match self.current_screen {
-            CurrentScreen::MainMenu => {
-                event_handling::EventHandler::handle_events(&mut self.main_menu_screen, key_event)
+        match key_event.code {
+            KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
+                self.events.send(AppEvent::Quit);
             }
-            CurrentScreen::SessionSelect => event_handling::EventHandler::handle_events(
-                &mut self.session_select_screen,
-                key_event,
-            ),
-            CurrentScreen::CountDownTimer => event_handling::EventHandler::handle_events(
-                self.countdown_timer_screen
-                    .as_mut()
-                    .expect("Uninstantiated countdown_timer_screen!"),
-                key_event,
-            ),
-        } {
-            self.events.send(app_event);
+            _ => {
+                if let Some(app_event) = match self.current_screen {
+                    CurrentScreen::MainMenu => event_handling::EventHandler::handle_events(
+                        &mut self.main_menu_screen,
+                        key_event,
+                    ),
+                    CurrentScreen::SessionSelect => event_handling::EventHandler::handle_events(
+                        &mut self.session_select_screen,
+                        key_event,
+                    ),
+                    CurrentScreen::CountDownTimer => event_handling::EventHandler::handle_events(
+                        self.countdown_timer_screen
+                            .as_mut()
+                            .expect("Uninstantiated countdown_timer_screen!"),
+                        key_event,
+                    ),
+                } {
+                    self.events.send(app_event);
+                }
+            }
         }
         Ok(())
     }
