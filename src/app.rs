@@ -29,6 +29,8 @@ pub enum CurrentScreen {
 pub struct App {
     /// Is the application running?
     pub running: bool,
+    /// Should command hints be displayed?
+    pub show_hints: bool,
     /// Configurations.
     pub config: AppConfig,
     /// Current Screen.
@@ -53,6 +55,7 @@ impl App {
 
         Ok(Self {
             running: true,
+            show_hints: false,
             config: config,
             current_screen: CurrentScreen::MainMenu,
             main_menu_screen: MainMenuScreen::new(),
@@ -112,6 +115,9 @@ impl App {
         match key_event.code {
             KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 self.events.send(AppEvent::Quit);
+            }
+            KeyCode::Char('h') => {
+                self.show_hints = !self.show_hints;
             }
             _ => {
                 if let Some(app_event) = match self.current_screen {
