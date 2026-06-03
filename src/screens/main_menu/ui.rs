@@ -8,12 +8,7 @@ use ratatui::{
 };
 use std::{array, iter::zip};
 
-const TITLE: &str = "
-⢻⣿⡄⠀⠀⠀⢻⣿⡄⢻⣿⣿⣿⣿⣿⡄⢻⣿⣿⣿⣿⣿⡄⢻⣿⣿⣿⣿⣿⣿⣿⡄⠀⠀⠀⠀⢻⣿⣿⣿⣿⣿⣿⡟⠀⣿⣿⠀⠀⠀⠀⣿⣿⠀⢻⣿⣿⣿⣿⡟
-⠘⣿⣧⣤⣤⣤⣼⣿⣧⠀⠀⠘⣿⣧⠀⠀⠀⠀⠘⣿⣧⠀⠀⠀⠀⠀⠘⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⠀⠀⠀⠀⣿⣿⠀⠀⠀⠀⣿⣿⠀⠀⠀⣿⣿⠀⠀
-⠀⢻⣿⡟⠛⠛⠛⢻⣿⡄⠀⠀⢻⣿⡄⠀⠀⠀⠀⢻⣿⡄⠀⠀⠀⠀⠀⢻⣿⡄⠀⠀⠻⠿⠿⠷⠀⠀⠀⣿⣿⠀⠀⠀⠀⣿⣿⠀⠀⠀⠀⣿⣿⠀⠀⠀⣿⣿⠀⠀
-⠀⠘⣿⣧⠀⠀⠀⠘⣿⣧⠘⣿⣿⣿⣿⣿⣧⠘⣿⣿⣿⣿⣿⣧⠀⠀⠀⠘⣿⣧⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⣿⠀⠀⠀⠀⠻⣿⣿⣿⣿⣿⣿⠟⠀⣼⣿⣿⣿⣿⣧
-";
+const TITLE: &str = include_str!("../../../data/ascii/main_menu_title.txt");
 const TITLE_COLOR: Color = Color::White;
 const BANNER_COLOR: Color = Color::Rgb(149, 6, 6);
 const BUTTON_LABELS: [&str; 3] = ["Select a HIIT Session", "Options", "Quit"];
@@ -87,7 +82,7 @@ impl Widget for &MainMenuScreen {
         let sections = Layout::default()
             .direction(Direction::Vertical)
             .constraints([
-                Constraint::Length(6),
+                Constraint::Length(4),
                 Constraint::Length((BUTTON_LABELS.len() * 4) as u16),
             ])
             .flex(Flex::SpaceAround)
