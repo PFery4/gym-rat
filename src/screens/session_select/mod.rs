@@ -1,5 +1,8 @@
+use color_eyre::eyre;
 use ratatui::widgets::ListState;
 use std::path::PathBuf;
+
+use crate::session::parse::list_valid_session_files;
 
 pub mod event_handling;
 pub mod ui;
@@ -16,6 +19,11 @@ impl SessionSelectScreen {
             session_files,
             list_state: ListState::default().with_selected(Some(0)),
         }
+    }
+
+    pub fn update_session_files(&mut self) -> eyre::Result<()> {
+        self.session_files = list_valid_session_files()?;
+        Ok(())
     }
 
     pub fn select_next(&mut self) -> () {
