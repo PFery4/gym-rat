@@ -1,4 +1,7 @@
-use crate::{app::{App, CurrentScreen}, screens::command_hints};
+use crate::{
+    app::{App, CurrentScreen},
+    screens::command_hints,
+};
 use ratatui::{
     buffer::Buffer,
     layout::Rect,
@@ -33,11 +36,12 @@ impl Widget for &App {
         if self.show_hints {
             let command_hint_block = Block::default();
             let hint_text = match self.current_screen {
-                CurrentScreen::MainMenu => {command_hints::MAIN_MENU_HINT},
-                CurrentScreen::SessionSelect => {command_hints::SESSION_SELECT_HINT},
-                CurrentScreen::CountDownTimer => {command_hints::TIMER_HINT},
+                CurrentScreen::MainMenu => command_hints::MAIN_MENU_HINT,
+                CurrentScreen::SessionSelect => command_hints::SESSION_SELECT_HINT,
+                CurrentScreen::CountDownTimer => command_hints::TIMER_HINT,
             };
-            let text_height = hint_text.as_bytes().iter().filter(|&&c| c == b'\n').count() as u16 + 1;
+            let text_height =
+                hint_text.as_bytes().iter().filter(|&&c| c == b'\n').count() as u16 + 1;
             let bottom_area = Rect::new(0, area.height - text_height, area.width, text_height);
 
             Clear.render(bottom_area, buf);
