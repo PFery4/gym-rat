@@ -51,6 +51,10 @@ impl SimpleCountDownTimer {
         self.is_paused
     }
 
+    pub fn is_over(&self) -> bool {
+        self.elapsed_duration >= self.total_duration
+    }
+
     fn pause(&mut self) {
         self.is_paused = true;
     }
@@ -73,10 +77,6 @@ impl SimpleCountDownTimer {
     fn roll_back(&mut self, d: Duration) {
         self.elapsed_duration = self.elapsed_duration.saturating_sub(d);
         self.set_start_time_from_elapsed_duration();
-    }
-
-    fn is_over(&self) -> bool {
-        self.elapsed_duration >= self.total_duration
     }
 
     fn set_start_time_from_elapsed_duration(&mut self) {
