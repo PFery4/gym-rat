@@ -49,12 +49,6 @@ impl Set {
     }
 }
 
-#[derive(Debug)]
-pub struct Session {
-    sets: Vec<Set>,
-    elapsed_duration: Duration,
-}
-
 fn recursively_process_sets_array(mut arr: toml::value::Array) -> eyre::Result<toml::value::Array> {
     let mut out_arr = toml::value::Array::new();
 
@@ -89,35 +83,46 @@ fn recursively_process_sets_array(mut arr: toml::value::Array) -> eyre::Result<t
     Ok(out_arr)
 }
 
+pub fn get_sets(value: &mut toml::Table) -> eyre::Result<Vec<Set>> {
+    let mut sets = Vec::new();
+
+    let Some(toml::Value::Table(mut contents_table)) = value.remove("session") else {
+        return Err(eyre::eyre!(
+            "Incorrect file structure: the session `toml` file should \
+            contain a Table named `session` at the root.\n\n{value:?}"
+        ));
+    };
+
+    let Some(toml::Value::Array(mut arr)) = contents_table.remove("sets") else {
+        return Err(eyre::eyre!(
+            "Incorrect file structure: the `session` Table stored within the `toml` file should \
+            contain an Array named `sets`.\n\n{contents_table:?}"
+        ));
+    };
+
+    arr = recursively_process_sets_array(arr)?;
+
+    for elem in arr {
+        let elem = elem.as_table().ok_or(eyre::eyre!(
+            "all the elements in arr should be of type Table."
+        ))?;
+        sets.push(Set::try_from(elem.clone())?);
+    }
+
+    Ok(sets)
+}
+
+#[derive(Debug)]
+pub struct Session {
+    sets: Vec<Set>,
+    elapsed_duration: Duration,
+}
+
 impl TryFrom<&mut toml::Table> for Session {
     type Error = eyre::Report;
 
     fn try_from(value: &mut toml::Table) -> Result<Self, Self::Error> {
-        let mut sets = Vec::new();
-
-        let Some(toml::Value::Table(mut contents_table)) = value.remove("session") else {
-            return Err(eyre::eyre!(
-                "Incorrect file structure: the session `toml` file should \
-                contain a Table named `session` at the root.\n\n{value:?}"
-            ));
-        };
-
-        let Some(toml::Value::Array(mut arr)) = contents_table.remove("sets") else {
-            return Err(eyre::eyre!(
-                "Incorrect file structure: the `session` Table stored within the `toml` file should \
-                contain an Array named `sets`.\n\n{contents_table:?}"
-            ));
-        };
-
-        arr = recursively_process_sets_array(arr)?;
-
-        for elem in arr {
-            let elem = elem.as_table().ok_or(eyre::eyre!(
-                "all the elements in arr should be of type Table."
-            ))?;
-            sets.push(Set::try_from(elem.clone())?);
-        }
-
+        let sets = get_sets(value)?;
         Ok(Session::new(sets))
     }
 }
