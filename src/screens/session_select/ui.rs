@@ -8,12 +8,7 @@ use ratatui::{
 };
 use std::fs;
 
-const TITLE: &str = "
-⣴⣿⣿⣿⣿⣿⣿⣦⠀⣴⣿⣿⣿⣿⣿⣿⡟⠀⣴⣿⠀⠀⠀⠀⠀⠀⠀⣴⣿⣿⣿⣿⣿⣿⡟⠀⣴⣿⣿⣿⣿⣿⣿⣦⠀⢻⣿⣿⣿⣿⣿⣿⡟
-⣿⣿⣤⣤⣤⣤⣤⣄⠀⣿⣿⣤⣤⣤⣤⣤⠀⠀⣿⣿⠀⠀⠀⠀⠀⠀⠀⣿⣿⣤⣤⣤⣤⣤⠀⠀⣿⣿⠀⠀⠀⠀⠛⠛⠀⠀⠀⠀⣿⣿⠀⠀⠀
-⠙⠛⠛⠛⠛⠛⣿⣿⠀⣿⣿⠛⠛⠛⠛⠛⠀⠀⣿⣿⠀⠀⠀⠀⠀⠀⠀⣿⣿⠛⠛⠛⠛⠛⠀⠀⣿⣿⠀⠀⠀⠀⣤⣤⠀⠀⠀⠀⣿⣿⠀⠀⠀
-⠻⣿⣿⣿⣿⣿⣿⠟⠀⠻⣿⣿⣿⣿⣿⣿⣧⠀⣿⣿⣿⣿⣿⣿⣿⣧⠀⠻⣿⣿⣿⣿⣿⣿⣧⠀⠻⣿⣿⣿⣿⣿⣿⠟⠀⠀⠀⠀⣿⣿⠀⠀⠀
-";
+const TITLE: &str = include_str!("../../../data/ascii/session_select_title.txt");
 const TITLE_COLOR: Color = Color::White;
 const BANNER_COLOR: Color = Color::Rgb(149, 6, 6);
 
@@ -29,7 +24,7 @@ impl StatefulWidget for &SessionSelectScreen {
         // cut the area into vertical slices.
         let sections = Layout::default()
             .direction(Direction::Vertical)
-            .constraints([Constraint::Length(6), Constraint::Length(30)])
+            .constraints([Constraint::Length(4), Constraint::Length(30)])
             .flex(Flex::SpaceAround)
             .split(area);
 
