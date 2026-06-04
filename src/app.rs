@@ -92,9 +92,11 @@ impl App {
                         Some(session_file) => {
                             let session_str = fs::read_to_string(session_file)?;
                             let mut session_table = session_str.parse::<toml::Table>()?;
-                            let session = Session::try_from(&mut session_table)?;
-                            let countdowntimerscreen =
-                                CountDownTimerScreen::new(session, self.config.ff_rb_duration);
+                            let countdowntimerscreen = CountDownTimerScreen::new(
+                                Session::try_from(&mut session_table)?,
+                                self.config.init_delay_duration,
+                                self.config.ff_rb_duration,
+                            );
 
                             self.countdown_timer_screen = Some(countdowntimerscreen);
                             self.current_screen = CurrentScreen::CountDownTimer;

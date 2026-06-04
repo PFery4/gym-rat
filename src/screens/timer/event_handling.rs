@@ -5,27 +5,30 @@ use crossterm::event::{KeyCode, KeyEvent};
 
 impl EventHandler for CountDownTimerScreen {
     fn handle_events(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
+        let timer = match &mut self.initial_delay_timer {
+            Some(timr) => timr,
+            None => &mut self.timer,
+        };
+
         match key_event.code {
             KeyCode::Backspace | KeyCode::Esc | KeyCode::Char('q') => {
                 return Some(AppEvent::SetupSessionEvent(None));
             }
             KeyCode::Right => {
-                self.timer
-                    .handle_event(TimerEvent::FastForward(self.ff_rb_duration));
+                timer.handle_event(TimerEvent::FastForward(self.ff_rb_duration));
             }
             KeyCode::Left => {
-                self.timer
-                    .handle_event(TimerEvent::RollBack(self.ff_rb_duration));
+                timer.handle_event(TimerEvent::RollBack(self.ff_rb_duration));
             }
             KeyCode::Char(' ' | 'p') => {
-                if self.timer.is_paused() {
-                    self.timer.handle_event(TimerEvent::Resume);
+                if timer.is_paused() {
+                    timer.handle_event(TimerEvent::Resume);
                 } else {
-                    self.timer.handle_event(TimerEvent::Pause);
+                    timer.handle_event(TimerEvent::Pause);
                 };
             }
             KeyCode::Char('r') => {
-                self.timer.handle_event(TimerEvent::Reset);
+                timer.handle_event(TimerEvent::Reset);
             }
             _ => {}
         }

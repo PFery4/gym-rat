@@ -1,4 +1,7 @@
-use crate::{session::Session, timer::SimpleCountDownTimer};
+use crate::{
+    session::Session,
+    timer::{SimpleCountDownTimer, TimerEvent},
+};
 use tokio::time::Duration;
 
 pub mod event_handling;
@@ -9,22 +12,41 @@ pub mod ui;
 pub struct CountDownTimerScreen {
     pub session: Session,
     pub timer: SimpleCountDownTimer,
+    pub initial_delay_timer: Option<SimpleCountDownTimer>,
     pub ff_rb_duration: Duration,
 }
 
 impl CountDownTimerScreen {
-    pub fn new(session: Session, ff_rb_duration: Duration) -> Self {
+    pub fn new(session: Session, initial_delay: Duration, ff_rb_duration: Duration) -> Self {
         let timer = SimpleCountDownTimer::new(session.get_total_duration());
+        let initial_delay_timer = if initial_delay != Duration::ZERO {
+            Some(SimpleCountDownTimer::new(initial_delay))
+        } else {
+            None
+        };
         Self {
             session,
             timer,
+            initial_delay_timer,
             ff_rb_duration,
         }
     }
 
     pub fn tick(&mut self) -> bool {
         // returns true when the timer update causes the session to change to a new active set.
-        self.timer.update();
-        self.session.update(self.timer.get_elapsed_duration())
+        if let Some(timer) = &mut self.initial_delay_timer {
+            if timer.is_over() {
+                self.initial_delay_timer = None;
+                self.timer.handle_event(TimerEvent::Reset);
+                self.timer.handle_event(TimerEvent::Resume);
+                true
+            } else {
+                timer.update();
+                false
+            }
+        } else {
+            self.timer.update();
+            self.session.update(self.timer.get_elapsed_duration())
+        }
     }
 }
