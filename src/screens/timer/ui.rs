@@ -89,9 +89,7 @@ impl Widget for &CountDownTimerScreen {
         .centered();
         let time_info_text = Paragraph::new(Text::styled(
             format!(
-                "\
-                    {} / {}  {}  {}\n\
-                    ",
+                "{} / {}  {}  {}\n",
                 readable_duration(self.timer.get_elapsed_duration()),
                 readable_duration(self.session.get_total_duration()),
                 if self.timer.is_paused() { "⏵" } else { "⏸" },
