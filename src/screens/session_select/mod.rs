@@ -8,10 +8,17 @@ pub mod event_handling;
 pub mod ui;
 
 #[derive(Debug)]
+pub enum ScreenState {
+    Default,
+    DeletePopup,
+    SessionEdit,
+}
+
+#[derive(Debug)]
 pub struct SessionSelectScreen {
     pub session_files: Vec<PathBuf>,
     pub list_state: ListState,
-    pub show_session_delete_popup: bool,
+    pub state: ScreenState,
 }
 
 impl SessionSelectScreen {
@@ -19,7 +26,7 @@ impl SessionSelectScreen {
         Self {
             session_files,
             list_state: ListState::default().with_selected(Some(0)),
-            show_session_delete_popup: false,
+            state: ScreenState::Default,
         }
     }
 

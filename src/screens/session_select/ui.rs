@@ -1,4 +1,4 @@
-use crate::screens::session_select::SessionSelectScreen;
+use crate::screens::session_select::{ScreenState, SessionSelectScreen};
 use color_eyre::eyre;
 use ratatui::{
     layout::{Constraint, Direction, Flex, Layout, Rect},
@@ -76,7 +76,7 @@ impl StatefulWidget for &SessionSelectScreen {
         StatefulWidget::render(session_list, body_sections[0], buf, state);
         session_info.render(body_sections[1], buf);
 
-        if self.show_session_delete_popup {
+        if let ScreenState::DeletePopup = self.state {
             // let selected_filename = selected_file.file_stem().unwrap().to_str().unwrap();
             let popup_block = Block::default()
                 .borders(Borders::NONE)
