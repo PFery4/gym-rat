@@ -14,9 +14,7 @@ impl EventHandler for SessionSelectScreen {
         match self.state {
             ScreenState::Default => self.handle_events_in_default_state(key_event),
             ScreenState::DeletePopup => self.handle_events_in_delete_popup_state(key_event),
-            ScreenState::SessionEdit => {
-                todo!()
-            }
+            ScreenState::SessionEdit => self.handle_events_in_session_edit_state(key_event),
         }
     }
 }
@@ -61,5 +59,9 @@ impl SessionSelectScreen {
             _ => {}
         }
         None
+    }
+
+    fn handle_events_in_session_edit_state(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
+        todo!()
     }
 }
