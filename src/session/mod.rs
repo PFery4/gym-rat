@@ -2,7 +2,6 @@ use color_eyre::eyre;
 use tokio::time::Duration;
 use toml;
 
-pub mod parse;
 pub mod set;
 
 #[derive(Debug)]

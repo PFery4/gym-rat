@@ -2,7 +2,7 @@ use color_eyre::eyre;
 use ratatui::widgets::ListState;
 use std::path::PathBuf;
 
-use crate::session::parse::list_valid_session_files;
+use crate::app::parse::list_valid_session_files;
 
 pub mod event_handling;
 pub mod ui;

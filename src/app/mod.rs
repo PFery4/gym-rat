@@ -5,7 +5,7 @@ use crate::{
         event_handling, main_menu::MainMenuScreen, session_select::SessionSelectScreen,
         timer::CountDownTimerScreen,
     },
-    session::{self, Session},
+    session::Session,
     sounds::{AudioEvent, AudioPlayer},
 };
 use color_eyre::eyre;
@@ -14,6 +14,7 @@ use ratatui::DefaultTerminal;
 use std::fs;
 use toml;
 
+pub mod parse;
 pub mod ui;
 
 /// Application Screens.
@@ -51,7 +52,7 @@ impl App {
     /// Constructs a new instance of [`App`].
     pub fn new() -> eyre::Result<Self> {
         let config = config::parse_config_file()?;
-        let session_files = session::parse::list_valid_session_files()?;
+        let session_files = parse::list_valid_session_files()?;
 
         Ok(Self {
             running: true,
