@@ -21,10 +21,10 @@ impl Set {
     }
 }
 
-impl TryFrom<toml::Table> for Set {
+impl TryFrom<&toml::Table> for Set {
     type Error = eyre::Report;
 
-    fn try_from(value: toml::Table) -> Result<Self, Self::Error> {
+    fn try_from(value: &toml::Table) -> Result<Self, Self::Error> {
         if value.len() != 1 {
             return Err(eyre::eyre!(
                 "Table containing Set information should have 1 and only 1 entry: {value:?}"
