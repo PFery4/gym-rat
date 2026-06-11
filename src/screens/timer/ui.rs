@@ -1,5 +1,6 @@
 use crate::{
     screens::timer::{CountDownTimerScreen, seven_segment_display},
+    session::time_period::TimePeriod,
     timer::get_hh_mm_ss,
 };
 use ratatui::{
@@ -66,15 +67,15 @@ impl Widget for &CountDownTimerScreen {
                     (up next: {})\
                     ",
                 self.session
-                    .get_active_set_index()
+                    .get_current_set_index()
                     .unwrap_or(self.session.get_total_amount_of_sets() - 1)
                     + 1,
                 self.session.get_total_amount_of_sets(),
                 self.session
-                    .get_active_set_name()
+                    .get_current_set_name()
                     .unwrap_or("END")
                     .to_uppercase(),
-                if let Some(index) = self.session.get_active_set_index() {
+                if let Some(index) = self.session.get_current_set_index() {
                     if let Some(set) = self.session.get_set(index + 1) {
                         set.get_name()
                     } else {
