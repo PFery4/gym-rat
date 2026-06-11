@@ -19,18 +19,6 @@ impl Set {
     pub fn get_name(&self) -> &str {
         &self.name
     }
-
-    pub fn get_duration(&self) -> &Duration {
-        &self.duration
-    }
-
-    pub fn set_name(&mut self, name: &str) -> () {
-        self.name = name.to_string();
-    }
-
-    pub fn set_duration(&mut self, duration: Duration) -> () {
-        self.duration = duration;
-    }
 }
 
 impl TryFrom<toml::Table> for Set {
