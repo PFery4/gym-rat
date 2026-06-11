@@ -1,0 +1,100 @@
+use crate::session::{set::Set, time_period::TimePeriod};
+use color_eyre::eyre;
+use tokio::time::Duration;
+use toml::Value::{Array, Integer, Table};
+
+#[derive(Debug)]
+pub struct SetBlock {
+    sets: Vec<Set>,
+    repeat: usize,
+    intermission: Option<Set>,
+}
+
+impl SetBlock {
+    pub fn new(sets: Vec<Set>, repeat: usize, intermission: Option<Set>) -> Self {
+        Self {
+            sets,
+            repeat,
+            intermission,
+        }
+    }
+
+    pub fn get_set(&self, idx: usize) -> Option<&Set> {
+        if idx >= self.get_total_amount_of_sets() {
+            return None;
+        }
+        match &self.intermission {
+            Some(set) => {
+                if idx % 2 == 0 {
+                    return self.sets.get((idx / 2) % self.sets.len());
+                } else {
+                    return Some(set);
+                }
+            }
+            None => self.sets.get(idx % self.sets.len()),
+        }
+    }
+
+    pub fn get_total_amount_of_sets(&self) -> usize {
+        let intermissions_count = match &self.intermission {
+            Some(_) => (self.sets.len() * self.repeat) - 1,
+            None => 0,
+        };
+
+        self.sets.len() * self.repeat + intermissions_count
+    }
+}
+
+impl TryFrom<&toml::Table> for SetBlock {
+    type Error = eyre::Report;
+
+    fn try_from(value: &toml::Table) -> Result<Self, Self::Error> {
+        let sets: Result<Vec<Set>, _> = match value.get("sets") {
+            Some(Array(sets_vec)) => sets_vec
+                .iter()
+                .map(|val| match val {
+                    Table(tab) => Set::try_from(tab),
+                    _ => Err(eyre::eyre!(
+                        "Every entry inside the 'sets' Array must be a Table."
+                    )),
+                })
+                .collect(),
+            _ => {
+                return Err(eyre::eyre!(
+                    "Table must contain an Array of Tables named 'sets'."
+                ));
+            }
+        };
+
+        let repeat = match value.get("repeat") {
+            Some(Integer(rep)) => *rep as usize,
+            _ => 1,
+        };
+
+        let intermission = match value.get("intermission") {
+            Some(Table(inter)) => Some(Set::try_from(inter)?),
+            _ => None,
+        };
+
+        Ok(Self::new(sets?, repeat, intermission))
+    }
+}
+
+impl TimePeriod for SetBlock {
+    fn get_total_duration(&self) -> Duration {
+        let sets_total_duration = (self
+            .sets
+            .iter()
+            .map(|set| set.get_total_duration())
+            .sum::<Duration>())
+            * self.repeat.try_into().unwrap();
+        let intermissions_total_duration = match &self.intermission {
+            Some(intermission) => {
+                intermission.get_total_duration()
+                    * ((self.sets.len() * self.repeat) - 1).try_into().unwrap()
+            }
+            None => Duration::ZERO,
+        };
+        sets_total_duration + intermissions_total_duration
+    }
+}
