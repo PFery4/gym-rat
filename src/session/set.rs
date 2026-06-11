@@ -1,3 +1,4 @@
+use crate::session::time_period::TimePeriod;
 use color_eyre::eyre;
 use tokio::time::Duration;
 use toml;
@@ -43,65 +44,8 @@ impl TryFrom<&toml::Table> for Set {
     }
 }
 
-fn recursively_process_sets_array(mut arr: toml::value::Array) -> eyre::Result<toml::value::Array> {
-    let mut out_arr = toml::value::Array::new();
-
-    let repeat: i64;
-    if let toml::Value::Integer(x) = arr[0] {
-        repeat = x;
-        arr.remove(0);
-    } else {
-        repeat = 1;
+impl TimePeriod for Set {
+    fn get_total_duration(&self) -> Duration {
+        self.duration
     }
-
-    for _ in 0..repeat {
-        for elem in &arr {
-            match elem {
-                toml::Value::Array(_) => {
-                    let elem = elem.as_array().unwrap().clone();
-                    out_arr.extend(recursively_process_sets_array(elem)?);
-                }
-                toml::Value::Table(_) => {
-                    out_arr.push(elem.clone());
-                }
-                _ => {
-                    return Err(eyre::eyre!(
-                        "Incorrect Array structure: arrays in session strings should \
-                        only contain Tables and/or nested Arrays."
-                    ));
-                }
-            }
-        }
-    }
-
-    Ok(out_arr)
-}
-
-pub fn get_sets(value: &mut toml::Table) -> eyre::Result<Vec<Set>> {
-    let mut sets = Vec::new();
-
-    let Some(toml::Value::Table(mut contents_table)) = value.remove("session") else {
-        return Err(eyre::eyre!(
-            "Incorrect file structure: the session `toml` file should \
-            contain a Table named `session` at the root.\n\n{value:?}"
-        ));
-    };
-
-    let Some(toml::Value::Array(mut arr)) = contents_table.remove("sets") else {
-        return Err(eyre::eyre!(
-            "Incorrect file structure: the `session` Table stored within the `toml` file should \
-            contain an Array named `sets`.\n\n{contents_table:?}"
-        ));
-    };
-
-    arr = recursively_process_sets_array(arr)?;
-
-    for elem in arr {
-        let elem = elem.as_table().ok_or(eyre::eyre!(
-            "all the elements in arr should be of type Table."
-        ))?;
-        sets.push(Set::try_from(elem.clone())?);
-    }
-
-    Ok(sets)
 }
