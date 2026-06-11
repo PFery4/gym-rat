@@ -16,8 +16,8 @@ pub fn list_valid_session_files() -> eyre::Result<Vec<PathBuf>> {
             if let Some(ext) = file_path.extension() {
                 if ext == "toml" {
                     let file_contents = fs::read_to_string(&file_path)?;
-                    let mut file_table = file_contents.parse::<Table>()?;
-                    if let Ok(_) = Session::try_from(&mut file_table) {
+                    let file_table = file_contents.parse::<Table>()?;
+                    if let Ok(_) = Session::try_from(&file_table) {
                         session_files.push(file_path);
                     };
                 }
