@@ -27,6 +27,18 @@ impl Session {
         }
     }
 
+    pub fn get_setblock(&self) -> &SetBlock {
+        &self.set_block
+    }
+
+    pub fn get_start_set(&self) -> &Option<Set> {
+        &self.start_set
+    }
+
+    pub fn get_end_set(&self) -> &Option<Set> {
+        &self.end_set
+    }
+
     fn iter(&self) -> SessionIter<'_> {
         SessionIter {
             session: self,
