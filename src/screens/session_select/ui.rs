@@ -65,7 +65,7 @@ impl StatefulWidget for &SessionSelectScreen {
         let session_contents = fs::read_to_string(selected_file).unwrap();
         let session_table = session_contents.parse::<toml::Table>().unwrap();
         let session_info = Paragraph::new(Text::styled(
-            display_session(session_table).unwrap(),
+            display_session(&session_table).unwrap(),
             Style::default(),
         ))
         .block(session_info_block)
@@ -102,55 +102,6 @@ impl StatefulWidget for &SessionSelectScreen {
     }
 }
 
-fn display_session(session_table: toml::Table) -> eyre::Result<String> {
-    let mut session_display = String::new();
-    let Some(toml::Value::Table(contents_table)) = session_table.get("session") else {
-        return Err(eyre::eyre!(
-            "Incorrect file structure: the session `toml` file should \
-            contain a Table named `session` at the root.\n\n{session_table:?}"
-        ));
-    };
-    let Some(toml::Value::Array(arr)) = contents_table.get("sets") else {
-        return Err(eyre::eyre!(
-            "Incorrect file structure: the `session` Table stored within the `toml` file should \
-            contain an Array named `sets`.\n\n{contents_table:?}"
-        ));
-    };
-
-    fn recursively_build_session_display<'display, 'array>(
-        session_display: &'display mut String,
-        session_array: &'array toml::value::Array,
-        mut tabs: usize,
-    ) -> (&'display mut String, &'array toml::value::Array, usize) {
-        for elem in session_array {
-            match elem {
-                toml::Value::Table(table) => {
-                    let (name, duration) = table.iter().next().unwrap();
-                    let duration = duration.as_integer().unwrap();
-                    let line = format!("- {name:pad$}: {duration} s\n", pad = 30 - 4 * tabs);
-                    session_display.push_str(&"    ".repeat(tabs));
-                    session_display.push_str(&line);
-                }
-                toml::Value::Integer(int) => {
-                    let line = format!("- {int}x:\n");
-                    session_display.push_str(&"    ".repeat(tabs));
-                    session_display.push_str(&line);
-                    tabs += 1;
-                }
-                toml::Value::Array(array) => {
-                    recursively_build_session_display(session_display, array, tabs);
-                }
-                _ => {
-                    panic!();
-                }
-            }
-        }
-        tabs = tabs.saturating_sub(1);
-
-        (session_display, session_array, tabs)
-    }
-
-    recursively_build_session_display(&mut session_display, arr, 0);
-
-    Ok(session_display)
+fn display_session(session_table: &toml::Table) -> eyre::Result<String> {
+    Ok(toml::to_string(session_table)?)
 }
