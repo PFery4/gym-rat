@@ -116,7 +116,7 @@ fn get_display_digits(duration: Duration) -> [u64; 4] {
     [mm / 10, mm % 10, ss / 10, ss % 10]
 }
 
-fn readable_duration(duration: Duration) -> String {
+pub fn readable_duration(duration: Duration) -> String {
     let digits = get_display_digits(duration);
     format!("{}{}:{}{}", digits[0], digits[1], digits[2], digits[3],)
 }
