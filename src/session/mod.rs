@@ -1,4 +1,5 @@
 use color_eyre::eyre;
+use std::{fs, path::Path};
 use tokio::time::Duration;
 use toml::{self, Value::Table};
 
@@ -131,6 +132,16 @@ impl TryFrom<&toml::Table> for Session {
         };
 
         Ok(Self::new(sets_block, start_set, end_set))
+    }
+}
+
+impl TryFrom<&Path> for Session {
+    type Error = eyre::Report;
+
+    fn try_from(value: &Path) -> Result<Self, Self::Error> {
+        let file_contents = fs::read_to_string(value)?;
+        let session_table = file_contents.parse::<toml::Table>()?;
+        Self::try_from(&session_table)
     }
 }
 
