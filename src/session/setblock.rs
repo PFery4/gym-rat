@@ -19,6 +19,18 @@ impl SetBlock {
         }
     }
 
+    pub fn get_sets(&self) -> &Vec<Set> {
+        &self.sets
+    }
+
+    pub fn get_repeat(&self) -> usize {
+        self.repeat
+    }
+
+    pub fn get_intermission(&self) -> &Option<Set> {
+        &self.intermission
+    }
+
     pub fn get_set(&self, idx: usize) -> Option<&Set> {
         if idx >= self.get_total_amount_of_sets() {
             return None;
