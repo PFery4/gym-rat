@@ -60,7 +60,7 @@ impl App {
             config: config,
             current_screen: CurrentScreen::MainMenu,
             main_menu_screen: MainMenuScreen::new(),
-            session_select_screen: SessionSelectScreen::new(session_files),
+            session_select_screen: SessionSelectScreen::new(session_files)?,
             countdown_timer_screen: None,
             events: EventHandler::new(),
             audio_player: AudioPlayer::new(),
@@ -70,7 +70,7 @@ impl App {
     /// Run the application's main loop.
     pub async fn run(mut self, mut terminal: DefaultTerminal) -> color_eyre::Result<()> {
         while self.running {
-            terminal.draw(|frame| frame.render_widget(&self, frame.area()))?;
+            terminal.draw(|frame| frame.render_widget(&mut self, frame.area()))?;
             match self.events.next().await? {
                 Event::Tick => self.tick(),
                 Event::Crossterm(event) => match event {

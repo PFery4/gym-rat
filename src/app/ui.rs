@@ -5,10 +5,10 @@ use crate::{
 use ratatui::{
     buffer::Buffer,
     layout::Rect,
-    widgets::{Block, Clear, Paragraph, StatefulWidget, Widget},
+    widgets::{Block, Clear, Paragraph, Widget},
 };
 
-impl Widget for &App {
+impl Widget for &mut App {
     /// Renders the user interface widgets.
     ///
     // This is where you add new widgets.
@@ -21,9 +21,7 @@ impl Widget for &App {
                 self.main_menu_screen.render(area, buf);
             }
             CurrentScreen::SessionSelect => {
-                let mut list_state = self.session_select_screen.list_state;
-                self.session_select_screen
-                    .render(area, buf, &mut list_state);
+                self.session_select_screen.render(area, buf);
             }
             CurrentScreen::CountDownTimer => {
                 self.countdown_timer_screen
