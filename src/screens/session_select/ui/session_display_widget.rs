@@ -1,21 +1,53 @@
 use crate::{
     screens::timer::ui::readable_duration,
-    session::{Session, time_period::TimePeriod},
+    session::{Session, set::Set, time_period::TimePeriod},
 };
 use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
-    style::Style,
-    text::Text,
-    widgets::{Block, List, Paragraph, Widget},
+    style::{Color, Modifier, Style},
+    text::{Line, Span},
+    widgets::{List, ListItem, Widget},
 };
 
+const START_SET_DESCRIPTOR: &str = "Start with:";
+const SETS_DESCRIPTOR: &str = "Sets:";
+const END_SET_DESCRIPTOR: &str = "End with:";
+const REPEAT_DESCRIPTOR: &str = "# of Repeats:";
+const INTERMISSION_DESCRIPTOR: &str = "In between Sets:";
+const NUMBER_OF_SETS_DESCRIPTOR: &str = "# of Sets:";
+const TOTAL_DURATION_DESCRIPTOR: &str = "Session Duration:";
+
 pub struct SessionDisplayWidget<'a> {
+    title: &'a str,
     session: &'a Session,
 }
 
 impl<'a> SessionDisplayWidget<'a> {
-    pub fn new(session: &'a Session) -> Self {
-        Self { session }
+    pub fn new(title: &'a str, session: &'a Session) -> Self {
+        Self { title, session }
+    }
+
+    fn get_descriptor_line(&self, content: &'a str) -> Line<'_> {
+        Span::styled(
+            content,
+            Style::default()
+                .fg(Color::Gray)
+                .bg(Color::Reset)
+                .add_modifier(Modifier::ITALIC),
+        )
+        .into_left_aligned_line()
+    }
+
+    fn get_set_info_line(&self, set: &'a Set) -> Line<'_> {
+        Line::from(vec![
+            Span::from(set.get_name()),
+            Span::from(format!("({})", readable_duration(set.get_total_duration()))),
+        ])
+        .left_aligned()
+    }
+
+    fn get_none_set_info_line(&self) -> Line<'_> {
+        Line::from(vec![Span::from("Nothing"), Span::from("(N/A)")]).left_aligned()
     }
 }
 
@@ -24,102 +56,89 @@ impl<'a> Widget for &SessionDisplayWidget<'a> {
     where
         Self: Sized,
     {
-        // First Section: Displaying the Sets
-        let mut preamble_paragraph = String::new();
-        // the optional start_set is displayed on the first line
-        if let Some(set) = self.session.get_start_set() {
-            preamble_paragraph.push_str(&format!(
-                "Starting with:\t\t{} ({})\n",
-                set.get_name(),
-                readable_duration(set.get_total_duration())
-            ));
-        }
+        // Displaying the Title of the Session
+        let title_line = Span::styled(
+            self.title.to_uppercase(),
+            Style::default()
+                .fg(Color::Red)
+                .bg(Color::LightBlue)
+                .add_modifier(Modifier::BOLD),
+        )
+        .into_centered_line();
 
-        // the sets are then displayed as a list
-        preamble_paragraph.push_str("Sets:");
-        let preamble_block = Block::default();
-        let preamble_paragraph = Paragraph::new(Text::styled(preamble_paragraph, Style::default()))
-            .block(preamble_block);
-
-        let session_sets_lines: Vec<String> = self
-            .session
-            .get_setblock()
-            .get_sets()
-            .iter()
-            .map(|item| {
-                format!(
-                    "{} ({})",
-                    item.get_name(),
-                    readable_duration(item.get_total_duration())
-                )
-            })
-            .collect();
-        let sets_list = List::new(session_sets_lines);
-
-        // after the sets, the optional end_set is displayed
-        let mut postscript_paragraph = String::new();
-        if let Some(set) = self.session.get_end_set() {
-            postscript_paragraph.push_str(&format!(
-                "Ending with:\t\t{} ({})",
-                set.get_name(),
-                readable_duration(set.get_total_duration())
-            ));
-        }
-        let postscript_block = Block::default();
-        let postscript_paragraph =
-            Paragraph::new(Text::styled(postscript_paragraph, Style::default()))
-                .block(postscript_block);
-
-        // Second Section: Displaying the Modifiers
-        // the modifiers block is displayed at the bottom of the area, showing repeat intermission
-        let mut modifiers_paragraph = String::new();
-        modifiers_paragraph.push_str(&format!(
-            "Repeat Sets {} {}.\n",
-            self.session.get_setblock().get_repeat(),
-            if self.session.get_setblock().get_repeat() > 1 {
-                "times"
-            } else {
-                "time"
-            }
-        ));
-
-        let intermission_string = match self.session.get_setblock().get_intermission() {
-            Some(set) => &format!(
-                "Buffer in between Sets: {} ({})",
-                set.get_name(),
-                readable_duration(set.get_total_duration())
-            ),
-            None => "No Buffer in between Sets.",
+        // Displaying the optional Start Set
+        let start_set_descriptor = self.get_descriptor_line(START_SET_DESCRIPTOR);
+        let start_set_info = match self.session.get_start_set() {
+            Some(set) => self.get_set_info_line(set),
+            None => self.get_none_set_info_line(),
         };
-        modifiers_paragraph.push_str(intermission_string);
-        let modifiers_block = Block::default();
-        let modifiers_paragraph =
-            Paragraph::new(Text::styled(modifiers_paragraph, Style::default()))
-                .block(modifiers_block);
 
-        // Third Section: Summary Information
-        // the last line at the bottom shows summary info: # of sets, and total time
-        let footer_paragraph = format!(
-            "# of Sets: {}\t\tTotal Duration: {}",
-            self.session.get_total_amount_of_sets(),
-            readable_duration(self.session.get_total_duration())
+        // Displaying the Sets
+        let sets_descriptor = self.get_descriptor_line(SETS_DESCRIPTOR);
+        let sets_info = List::from(
+            self.session
+                .get_setblock()
+                .get_sets()
+                .iter()
+                .map(|set| ListItem::from(self.get_set_info_line(set)))
+                .collect(),
         );
+
+        // Displaying the optional End Set
+        let end_set_descriptor = self.get_descriptor_line(END_SET_DESCRIPTOR);
+        let end_set_info = match self.session.get_end_set() {
+            Some(set) => self.get_set_info_line(set),
+            None => self.get_none_set_info_line(),
+        };
+
+        // Displaying the number of Repeats
+        let repeat_info = Line::from(vec![
+            Span::from(REPEAT_DESCRIPTOR),
+            Span::from(self.session.get_setblock().get_repeat().to_string()),
+        ]);
+
+        // Displaying the optional Intermission
+        let intermission_info_descriptor = self.get_descriptor_line(INTERMISSION_DESCRIPTOR);
+        let intermission_set_info = match self.session.get_setblock().get_intermission() {
+            Some(set) => self.get_set_info_line(set),
+            None => self.get_none_set_info_line(),
+        };
+
+        // Display some summary information about the Session
+        let summary_info = Line::from(vec![
+            Span::from(NUMBER_OF_SETS_DESCRIPTOR),
+            Span::from(self.session.get_total_amount_of_sets().to_string()),
+            Span::from(TOTAL_DURATION_DESCRIPTOR),
+            Span::from(readable_duration(self.session.get_total_duration())),
+        ]);
 
         let sections = Layout::default()
             .direction(Direction::Vertical)
             .constraints([
-                Constraint::Length(2),
-                Constraint::Fill(1),
                 Constraint::Length(1),
-                Constraint::Length(2),
+                Constraint::Length(1),
+                Constraint::Length(1),
+                Constraint::Length(1),
+                Constraint::Length(self.session.get_setblock().get_sets().len() as u16),
+                Constraint::Length(1),
+                Constraint::Length(1),
+                Constraint::Length(1),
+                Constraint::Length(1),
+                Constraint::Length(1),
                 Constraint::Length(1),
             ])
             .split(area);
 
-        preamble_paragraph.render(sections[0], buf);
-        Widget::render(sets_list, sections[1], buf);
-        postscript_paragraph.render(sections[2], buf);
-        modifiers_paragraph.render(sections[3], buf);
-        footer_paragraph.render(sections[4], buf);
+        title_line.render(sections[0], buf);
+        start_set_descriptor.render(sections[1], buf);
+        start_set_info.render(sections[2], buf);
+        sets_descriptor.render(sections[3], buf);
+        sets_info.render(sections[4], buf);
+        end_set_descriptor.render(sections[5], buf);
+        end_set_info.render(sections[6], buf);
+        repeat_info.render(sections[7], buf);
+        intermission_info_descriptor.render(sections[8], buf);
+        intermission_set_info.render(sections[9], buf);
+        summary_info.render(sections[10], buf);
     }
 }
