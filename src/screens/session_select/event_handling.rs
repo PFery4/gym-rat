@@ -3,7 +3,7 @@ use crate::{
     event::AppEvent,
     screens::{
         event_handling::EventHandler,
-        session_select::{ScreenState, SessionSelectScreen},
+        session_select::{ScreenState, SessionEditState, SessionSelectScreen},
     },
 };
 use crossterm::event::{KeyCode, KeyEvent};
@@ -14,7 +14,7 @@ impl EventHandler for SessionSelectScreen {
         match self.state {
             ScreenState::Default => self.handle_events_in_default_state(key_event),
             ScreenState::DeletePopup => self.handle_events_in_delete_popup_state(key_event),
-            ScreenState::SessionEdit => self.handle_events_in_session_edit_state(key_event),
+            ScreenState::SessionEdit(_) => self.handle_events_in_session_edit_state(key_event),
         }
     }
 }
@@ -43,14 +43,17 @@ impl SessionSelectScreen {
                 return Some(AppEvent::SwitchScreenEvent(CurrentScreen::MainMenu));
             }
             KeyCode::Char('k') | KeyCode::Up => {
-                self.select_previous();
+                self.select_previous_session();
             }
             KeyCode::Char('j') | KeyCode::Down => {
-                self.select_next();
+                self.select_next_session();
             }
             KeyCode::Char('d') | KeyCode::Delete => {
                 // show the delete popup to ask for confirmation
                 self.state = ScreenState::DeletePopup;
+            }
+            KeyCode::Char('e') => {
+                self.state = ScreenState::SessionEdit(SessionEditState::Title);
             }
             KeyCode::Char(' ') | KeyCode::Enter => {
                 let session_file = &self.session_files[self.list_state.selected()?];
@@ -62,6 +65,18 @@ impl SessionSelectScreen {
     }
 
     fn handle_events_in_session_edit_state(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
-        todo!()
+        match key_event.code {
+            KeyCode::Char('k') | KeyCode::Up => {
+                self.cycle_edit_field_previous();
+            }
+            KeyCode::Char('j') | KeyCode::Down => {
+                self.cycle_edit_field_next();
+            }
+            _ => {
+                todo!()
+            }
+        }
+
+        None
     }
 }
