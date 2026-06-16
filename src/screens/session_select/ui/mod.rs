@@ -53,12 +53,13 @@ impl Widget for &mut SessionSelectScreen {
             .highlight_style(Modifier::REVERSED)
             .highlight_symbol("> ");
 
-        let session_title_binding = self.get_selected_session_file().to_path_buf();
-        let selected_session_title = session_title_binding.file_stem().unwrap().to_str().unwrap();
-        let selected_session = self.selected_session.as_ref().unwrap();
+        let selected_session_title = &self.get_selected_session_title();
+        let selected_session = &self.selected_session;
+        let session_edit_state = &self.state;
         let session_display_widget = session_display_widget::SessionDisplayWidget::new(
             selected_session_title,
             selected_session,
+            session_edit_state,
         );
 
         title.render(sections[0], buf);
