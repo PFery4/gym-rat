@@ -1,12 +1,15 @@
 use crate::{
-    screens::timer::ui::readable_duration,
+    screens::{
+        session_select::{ScreenState, SessionEditState},
+        timer::ui::readable_duration,
+    },
     session::{Session, set::Set, time_period::TimePeriod},
 };
 use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
-    style::{Color, Modifier, Style},
+    style::{Color, Modifier, Style, Stylize},
     text::{Line, Span},
-    widgets::{List, ListItem, Widget},
+    widgets::{List, ListItem, ListState, StatefulWidget, Widget},
 };
 
 const START_SET_DESCRIPTOR: &str = "Start with:";
@@ -20,11 +23,16 @@ const TOTAL_DURATION_DESCRIPTOR: &str = "Session Duration:";
 pub struct SessionDisplayWidget<'a> {
     title: &'a str,
     session: &'a Session,
+    select_screen_state: &'a ScreenState,
 }
 
 impl<'a> SessionDisplayWidget<'a> {
-    pub fn new(title: &'a str, session: &'a Session) -> Self {
-        Self { title, session }
+    pub fn new(title: &'a str, session: &'a Session, select_screen_state: &'a ScreenState) -> Self {
+        Self {
+            title,
+            session,
+            select_screen_state,
+        }
     }
 
     fn get_descriptor_line(&self, content: &'a str) -> Line<'_> {
@@ -57,7 +65,7 @@ impl<'a> Widget for &SessionDisplayWidget<'a> {
         Self: Sized,
     {
         // Displaying the Title of the Session
-        let title_line = Span::styled(
+        let mut title_line = Span::styled(
             self.title.to_uppercase(),
             Style::default()
                 .fg(Color::Red)
@@ -68,38 +76,39 @@ impl<'a> Widget for &SessionDisplayWidget<'a> {
 
         // Displaying the optional Start Set
         let start_set_descriptor = self.get_descriptor_line(START_SET_DESCRIPTOR);
-        let start_set_info = match self.session.get_start_set() {
+        let mut start_set_info = match self.session.get_start_set() {
             Some(set) => self.get_set_info_line(set),
             None => self.get_none_set_info_line(),
         };
 
         // Displaying the Sets
         let sets_descriptor = self.get_descriptor_line(SETS_DESCRIPTOR);
-        let sets_info = List::from(
+        let sets_info = List::new(
             self.session
                 .get_setblock()
                 .get_sets()
                 .iter()
                 .map(|set| ListItem::from(self.get_set_info_line(set)))
-                .collect(),
-        );
+                .collect::<Vec<ListItem>>(),
+        )
+        .highlight_style(Style::default().add_modifier(Modifier::REVERSED));
 
         // Displaying the optional End Set
         let end_set_descriptor = self.get_descriptor_line(END_SET_DESCRIPTOR);
-        let end_set_info = match self.session.get_end_set() {
+        let mut end_set_info = match self.session.get_end_set() {
             Some(set) => self.get_set_info_line(set),
             None => self.get_none_set_info_line(),
         };
 
         // Displaying the number of Repeats
-        let repeat_info = Line::from(vec![
+        let mut repeat_info = Line::from(vec![
             Span::from(REPEAT_DESCRIPTOR),
             Span::from(self.session.get_setblock().get_repeat().to_string()),
         ]);
 
         // Displaying the optional Intermission
         let intermission_info_descriptor = self.get_descriptor_line(INTERMISSION_DESCRIPTOR);
-        let intermission_set_info = match self.session.get_setblock().get_intermission() {
+        let mut intermission_set_info = match self.session.get_setblock().get_intermission() {
             Some(set) => self.get_set_info_line(set),
             None => self.get_none_set_info_line(),
         };
@@ -110,7 +119,10 @@ impl<'a> Widget for &SessionDisplayWidget<'a> {
             Span::from(self.session.get_total_amount_of_sets().to_string()),
             Span::from(TOTAL_DURATION_DESCRIPTOR),
             Span::from(readable_duration(self.session.get_total_duration())),
-        ]);
+        ])
+        .fg(Color::Gray)
+        .bg(Color::Reset)
+        .add_modifier(Modifier::ITALIC);
 
         let sections = Layout::default()
             .direction(Direction::Vertical)
@@ -129,11 +141,45 @@ impl<'a> Widget for &SessionDisplayWidget<'a> {
             ])
             .split(area);
 
+        // let title_line_ref = &mut title_line;
+        // Apply highlighting if we are in Edit mode
+        if let ScreenState::SessionEdit(edit_state) = self.select_screen_state {
+            match edit_state {
+                SessionEditState::Title => {
+                    title_line =
+                        title_line.patch_style(Style::default().add_modifier(Modifier::REVERSED));
+                }
+                SessionEditState::StartSet => {
+                    start_set_info = start_set_info
+                        .patch_style(Style::default().add_modifier(Modifier::REVERSED));
+                }
+                SessionEditState::Set(_idx) => {}
+                SessionEditState::EndSet => {
+                    end_set_info =
+                        end_set_info.patch_style(Style::default().add_modifier(Modifier::REVERSED));
+                }
+                SessionEditState::Repeat => {
+                    repeat_info =
+                        repeat_info.patch_style(Style::default().add_modifier(Modifier::REVERSED));
+                }
+                SessionEditState::Intermission => {
+                    intermission_set_info = intermission_set_info
+                        .patch_style(Style::default().add_modifier(Modifier::REVERSED));
+                }
+            };
+        };
+        let mut sets_list_state = match self.select_screen_state {
+            ScreenState::SessionEdit(SessionEditState::Set(idx)) => {
+                ListState::default().with_selected(Some(*idx))
+            }
+            _ => ListState::default(),
+        };
+
         title_line.render(sections[0], buf);
         start_set_descriptor.render(sections[1], buf);
         start_set_info.render(sections[2], buf);
         sets_descriptor.render(sections[3], buf);
-        sets_info.render(sections[4], buf);
+        StatefulWidget::render(sets_info, sections[4], buf, &mut sets_list_state);
         end_set_descriptor.render(sections[5], buf);
         end_set_info.render(sections[6], buf);
         repeat_info.render(sections[7], buf);
