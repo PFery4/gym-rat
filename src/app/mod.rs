@@ -107,6 +107,14 @@ impl App {
                             self.current_screen = CurrentScreen::MainMenu;
                         }
                     },
+                    AppEvent::ToggleHintsEvent => {
+                        self.show_hints = !self.show_hints;
+                        self.main_menu_screen.show_hints = self.show_hints;
+                        self.session_select_screen.show_hints = self.show_hints;
+                        if let Some(countdown_timer_screen) = &mut self.countdown_timer_screen {
+                            countdown_timer_screen.show_hints = self.show_hints;
+                        }
+                    }
                 },
             }
         }
@@ -118,9 +126,6 @@ impl App {
         match key_event.code {
             KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 self.events.send(AppEvent::Quit);
-            }
-            KeyCode::Char('h') => {
-                self.show_hints = !self.show_hints;
             }
             _ => {
                 if let Some(app_event) = match self.current_screen {
