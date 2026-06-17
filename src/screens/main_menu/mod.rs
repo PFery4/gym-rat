@@ -18,6 +18,7 @@ enum State {
 pub struct MainMenuScreen {
     button_states: [State; SUB_MENU_OPTIONS],
     pub active_index: usize,
+    pub show_hints: bool,
 }
 
 impl MainMenuScreen {
@@ -29,6 +30,7 @@ impl MainMenuScreen {
         Self {
             button_states,
             active_index,
+            show_hints: false,
         }
     }
 

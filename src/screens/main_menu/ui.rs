@@ -1,10 +1,13 @@
-use crate::screens::main_menu::{MainMenuScreen, State};
+use crate::screens::{
+    command_hints,
+    main_menu::{MainMenuScreen, State},
+};
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Direction, Flex, Layout, Rect},
     style::{Color, Style, Stylize},
     text::{Line, Text},
-    widgets::{Block, Borders, Paragraph, Widget},
+    widgets::{Block, Borders, Clear, Paragraph, Widget},
 };
 use std::{array, iter::zip};
 
@@ -129,6 +132,18 @@ impl Widget for &MainMenuScreen {
 
         for (button, rect) in zip(buttons, button_rects) {
             button.render(rect, buf);
+        }
+
+        if self.show_hints {
+            let command_hint_block = Block::default();
+            let hint_text = command_hints::MAIN_MENU_HINT;
+            let text_height =
+                hint_text.as_bytes().iter().filter(|&&c| c == b'\n').count() as u16 + 1;
+            let bottom_area = Rect::new(0, area.height - text_height, area.width, text_height);
+
+            Clear.render(bottom_area, buf);
+            let hint_paragraph = Paragraph::new(hint_text).block(command_hint_block);
+            hint_paragraph.render(bottom_area, buf);
         }
     }
 }
