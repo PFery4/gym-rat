@@ -14,6 +14,7 @@ pub struct CountDownTimerScreen {
     pub timer: SimpleCountDownTimer,
     pub initial_delay_timer: Option<SimpleCountDownTimer>,
     pub ff_rb_duration: Duration,
+    pub show_hints: bool,
 }
 
 impl CountDownTimerScreen {
@@ -29,6 +30,7 @@ impl CountDownTimerScreen {
             timer,
             initial_delay_timer,
             ff_rb_duration,
+            show_hints: false,
         }
     }
 

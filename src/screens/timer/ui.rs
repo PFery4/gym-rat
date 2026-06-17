@@ -1,5 +1,8 @@
 use crate::{
-    screens::timer::{CountDownTimerScreen, seven_segment_display},
+    screens::{
+        command_hints,
+        timer::{CountDownTimerScreen, seven_segment_display},
+    },
     session::time_period::TimePeriod,
     timer::get_hh_mm_ss,
 };
@@ -8,7 +11,7 @@ use ratatui::{
     layout::{Constraint, Direction, Flex, Layout, Rect},
     style::{Color, Style, Stylize},
     text::Text,
-    widgets::{Block, Borders, Paragraph, Widget},
+    widgets::{Block, Borders, Clear, Paragraph, Widget},
 };
 use tokio::time::Duration;
 
@@ -108,6 +111,18 @@ impl Widget for &CountDownTimerScreen {
 
         set_info_text.render(sections[1], buf);
         time_info_text.render(sections[2], buf);
+
+        if self.show_hints {
+            let command_hint_block = Block::default();
+            let hint_text = command_hints::TIMER_HINT;
+            let text_height =
+                hint_text.as_bytes().iter().filter(|&&c| c == b'\n').count() as u16 + 1;
+            let bottom_area = Rect::new(0, area.height - text_height, area.width, text_height);
+
+            Clear.render(bottom_area, buf);
+            let hint_paragraph = Paragraph::new(hint_text).block(command_hint_block);
+            hint_paragraph.render(bottom_area, buf);
+        }
     }
 }
 
