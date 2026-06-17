@@ -38,6 +38,8 @@ pub enum AppEvent {
     SwitchScreenEvent(CurrentScreen),
     /// An event for instantiating a HIIT session.
     SetupSessionEvent(Option<PathBuf>),
+    /// An event for toggling on/off the hints.
+    ToggleHintsEvent,
 }
 
 /// Terminal event handler.
