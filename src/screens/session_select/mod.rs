@@ -8,13 +8,34 @@ pub mod event_handling;
 pub mod ui;
 
 #[derive(Debug)]
-pub enum SessionEditState {
+pub enum SetEditField {
+    Name,
+    Duration,
+}
+
+#[derive(Debug)]
+pub enum SessionEditField {
     Title,
-    StartSet,
-    Set(usize),
-    EndSet,
+    StartSet(SetEditField),
+    Set(usize, SetEditField),
+    EndSet(SetEditField),
     Repeat,
-    Intermission,
+    Intermission(SetEditField),
+}
+
+#[derive(Debug)]
+pub struct SessionEditState {
+    field: SessionEditField,
+    buffer: Option<String>,
+}
+
+impl Default for SessionEditState {
+    fn default() -> Self {
+        Self {
+            field: SessionEditField::Title,
+            buffer: None,
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -30,6 +51,7 @@ pub struct SessionSelectScreen {
     list_state: ListState,
     state: ScreenState,
     selected_session: Session,
+    pub show_hints: bool,
 }
 
 impl SessionSelectScreen {
@@ -40,6 +62,7 @@ impl SessionSelectScreen {
             list_state: ListState::default().with_selected(Some(0)),
             state: ScreenState::Default,
             selected_session: session,
+            show_hints: false,
         })
     }
 
@@ -103,65 +126,69 @@ impl SessionSelectScreen {
     }
 
     pub fn cycle_edit_field_next(&mut self) -> eyre::Result<()> {
-        match &self.state {
-            ScreenState::SessionEdit(edit_state) => match edit_state {
-                SessionEditState::Title => {
-                    self.state = ScreenState::SessionEdit(SessionEditState::StartSet)
+        let num_sets = self.get_selected_session().get_setblock().get_sets().len();
+        let ScreenState::SessionEdit(session_edit_state) = &mut self.state else {
+            return Err(eyre::eyre!(
+                "self.state should be a ScreenState::SessionEdit(SessionEditState())."
+            ));
+        };
+        match session_edit_state.field {
+            SessionEditField::Title => {
+                session_edit_state.field = SessionEditField::StartSet(SetEditField::Name);
+            }
+            SessionEditField::StartSet(_) => {
+                session_edit_state.field = SessionEditField::Set(0, SetEditField::Name);
+            }
+            SessionEditField::Set(idx, _) => {
+                if idx == num_sets - 1 {
+                    session_edit_state.field = SessionEditField::EndSet(SetEditField::Name);
+                } else {
+                    session_edit_state.field = SessionEditField::Set(idx + 1, SetEditField::Name);
                 }
-                SessionEditState::StartSet => {
-                    self.state = ScreenState::SessionEdit(SessionEditState::Set(0))
-                }
-                SessionEditState::Set(idx) => {
-                    if *idx == self.get_selected_session().get_setblock().get_sets().len() - 1 {
-                        self.state = ScreenState::SessionEdit(SessionEditState::EndSet)
-                    } else {
-                        self.state = ScreenState::SessionEdit(SessionEditState::Set(idx + 1))
-                    }
-                }
-                SessionEditState::EndSet => {
-                    self.state = ScreenState::SessionEdit(SessionEditState::Repeat)
-                }
-                SessionEditState::Repeat => {
-                    self.state = ScreenState::SessionEdit(SessionEditState::Intermission)
-                }
-                SessionEditState::Intermission => {
-                    self.state = ScreenState::SessionEdit(SessionEditState::Title)
-                }
-            },
-            _ => return Err(eyre::eyre!("self.state should be a SessionEdit variant.")),
+            }
+            SessionEditField::EndSet(_) => {
+                session_edit_state.field = SessionEditField::Repeat;
+            }
+            SessionEditField::Repeat => {
+                session_edit_state.field = SessionEditField::Intermission(SetEditField::Name);
+            }
+            SessionEditField::Intermission(_) => {
+                session_edit_state.field = SessionEditField::Title;
+            }
         }
         Ok(())
     }
 
     pub fn cycle_edit_field_previous(&mut self) -> eyre::Result<()> {
-        match &self.state {
-            ScreenState::SessionEdit(edit_state) => match edit_state {
-                SessionEditState::Title => {
-                    self.state = ScreenState::SessionEdit(SessionEditState::Intermission)
+        let num_sets = self.get_selected_session().get_setblock().get_sets().len();
+        let ScreenState::SessionEdit(session_edit_state) = &mut self.state else {
+            return Err(eyre::eyre!(
+                "self.state should be a ScreenState::SessionEdit(SessionEditState())."
+            ));
+        };
+        match session_edit_state.field {
+            SessionEditField::Title => {
+                session_edit_state.field = SessionEditField::Intermission(SetEditField::Name);
+            }
+            SessionEditField::StartSet(_) => {
+                session_edit_state.field = SessionEditField::Title;
+            }
+            SessionEditField::Set(idx, _) => {
+                if idx == 0 {
+                    session_edit_state.field = SessionEditField::StartSet(SetEditField::Name);
+                } else {
+                    session_edit_state.field = SessionEditField::Set(idx - 1, SetEditField::Name);
                 }
-                SessionEditState::StartSet => {
-                    self.state = ScreenState::SessionEdit(SessionEditState::Title)
-                }
-                SessionEditState::Set(idx) => {
-                    if *idx == 0 {
-                        self.state = ScreenState::SessionEdit(SessionEditState::StartSet)
-                    } else {
-                        self.state = ScreenState::SessionEdit(SessionEditState::Set(idx - 1))
-                    }
-                }
-                SessionEditState::EndSet => {
-                    self.state = ScreenState::SessionEdit(SessionEditState::Set(
-                        self.get_selected_session().get_setblock().get_sets().len() - 1,
-                    ))
-                }
-                SessionEditState::Repeat => {
-                    self.state = ScreenState::SessionEdit(SessionEditState::EndSet)
-                }
-                SessionEditState::Intermission => {
-                    self.state = ScreenState::SessionEdit(SessionEditState::Repeat)
-                }
-            },
-            _ => return Err(eyre::eyre!("self.state should be a SessionEdit variant.")),
+            }
+            SessionEditField::EndSet(_) => {
+                session_edit_state.field = SessionEditField::Set(num_sets - 1, SetEditField::Name);
+            }
+            SessionEditField::Repeat => {
+                session_edit_state.field = SessionEditField::EndSet(SetEditField::Name);
+            }
+            SessionEditField::Intermission(_) => {
+                session_edit_state.field = SessionEditField::Repeat;
+            }
         }
         Ok(())
     }

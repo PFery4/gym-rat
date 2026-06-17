@@ -1,6 +1,6 @@
 use crate::{
     screens::{
-        session_select::{ScreenState, SessionEditState},
+        session_select::{ScreenState, SessionEditField, SessionEditState},
         timer::ui::readable_duration,
     },
     session::{Session, set::Set, time_period::TimePeriod},
@@ -141,37 +141,68 @@ impl<'a> Widget for &SessionDisplayWidget<'a> {
             ])
             .split(area);
 
-        // let title_line_ref = &mut title_line;
-        // Apply highlighting if we are in Edit mode
         if let ScreenState::SessionEdit(edit_state) = self.select_screen_state {
-            match edit_state {
-                SessionEditState::Title => {
+            // Modify line content with Buffer if we are currently editing.
+            if let Some(stringbuffer) = &edit_state.buffer {
+                match edit_state.field {
+                    SessionEditField::Title => {
+                        title_line = Span::styled(
+                            stringbuffer,
+                            Style::default()
+                                .fg(Color::Red)
+                                .bg(Color::LightBlue)
+                                .add_modifier(Modifier::BOLD),
+                        )
+                        .into_centered_line();
+                    }
+                    SessionEditField::StartSet(_) => {
+                        todo!();
+                    }
+                    SessionEditField::Set(idx, _) => {
+                        todo!();
+                    }
+                    SessionEditField::EndSet(_) => {
+                        todo!();
+                    }
+                    SessionEditField::Repeat => {
+                        todo!();
+                    }
+                    SessionEditField::Intermission(_) => {
+                        todo!();
+                    }
+                }
+            }
+
+            // Apply highlighting
+            match edit_state.field {
+                SessionEditField::Title => {
                     title_line =
                         title_line.patch_style(Style::default().add_modifier(Modifier::REVERSED));
                 }
-                SessionEditState::StartSet => {
+                SessionEditField::StartSet(_) => {
                     start_set_info = start_set_info
                         .patch_style(Style::default().add_modifier(Modifier::REVERSED));
                 }
-                SessionEditState::Set(_idx) => {}
-                SessionEditState::EndSet => {
+                SessionEditField::Set(_idx, _) => {}
+                SessionEditField::EndSet(_) => {
                     end_set_info =
                         end_set_info.patch_style(Style::default().add_modifier(Modifier::REVERSED));
                 }
-                SessionEditState::Repeat => {
+                SessionEditField::Repeat => {
                     repeat_info =
                         repeat_info.patch_style(Style::default().add_modifier(Modifier::REVERSED));
                 }
-                SessionEditState::Intermission => {
+                SessionEditField::Intermission(_) => {
                     intermission_set_info = intermission_set_info
                         .patch_style(Style::default().add_modifier(Modifier::REVERSED));
                 }
             };
         };
         let mut sets_list_state = match self.select_screen_state {
-            ScreenState::SessionEdit(SessionEditState::Set(idx)) => {
-                ListState::default().with_selected(Some(*idx))
-            }
+            ScreenState::SessionEdit(SessionEditState {
+                field: SessionEditField::Set(idx, _),
+                buffer: _,
+            }) => ListState::default().with_selected(Some(*idx)),
             _ => ListState::default(),
         };
 

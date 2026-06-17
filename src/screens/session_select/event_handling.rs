@@ -3,7 +3,7 @@ use crate::{
     event::AppEvent,
     screens::{
         event_handling::EventHandler,
-        session_select::{ScreenState, SessionEditState, SessionSelectScreen},
+        session_select::{ScreenState, SessionEditField, SessionEditState, SessionSelectScreen},
     },
 };
 use crossterm::event::{KeyCode, KeyEvent};
@@ -22,6 +22,9 @@ impl EventHandler for SessionSelectScreen {
 impl SessionSelectScreen {
     fn handle_events_in_delete_popup_state(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
         match key_event.code {
+            KeyCode::Char('h') => {
+                return Some(AppEvent::ToggleHintsEvent);
+            }
             KeyCode::Char('d') => {
                 // delete the selected session file
                 let session_file_path = &self.session_files[self.list_state.selected().unwrap()];
@@ -39,6 +42,9 @@ impl SessionSelectScreen {
 
     fn handle_events_in_default_state(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
         match key_event.code {
+            KeyCode::Char('h') => {
+                return Some(AppEvent::ToggleHintsEvent);
+            }
             KeyCode::Backspace | KeyCode::Esc => {
                 return Some(AppEvent::SwitchScreenEvent(CurrentScreen::MainMenu));
             }
@@ -53,7 +59,7 @@ impl SessionSelectScreen {
                 self.state = ScreenState::DeletePopup;
             }
             KeyCode::Char('e') => {
-                self.state = ScreenState::SessionEdit(SessionEditState::Title);
+                self.state = ScreenState::SessionEdit(SessionEditState::default());
             }
             KeyCode::Char(' ') | KeyCode::Enter => {
                 let session_file = &self.session_files[self.list_state.selected()?];
@@ -65,15 +71,64 @@ impl SessionSelectScreen {
     }
 
     fn handle_events_in_session_edit_state(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
-        match key_event.code {
-            KeyCode::Char('k') | KeyCode::Up => {
-                self.cycle_edit_field_previous();
-            }
-            KeyCode::Char('j') | KeyCode::Down => {
-                self.cycle_edit_field_next();
-            }
-            _ => {
-                todo!()
+        let ScreenState::SessionEdit(session_edit_state) = &mut self.state else {
+            panic!("self.state should always be a ScreenState::SessionEdit variant here.");
+        };
+
+        match &mut session_edit_state.buffer {
+            Some(string_buffer) => match key_event.code {
+                KeyCode::Enter => {
+                    todo!();
+                }
+                KeyCode::Backspace => {
+                    string_buffer.pop();
+                }
+                KeyCode::Esc => {
+                    session_edit_state.buffer = None;
+                }
+                KeyCode::Char(value) => {
+                    string_buffer.push(value);
+                }
+                _ => {}
+            },
+            None => {
+                match key_event.code {
+                    KeyCode::Char('h') => {
+                        return Some(AppEvent::ToggleHintsEvent);
+                    }
+                    KeyCode::Char('k') | KeyCode::Up => {
+                        self.cycle_edit_field_previous();
+                    }
+                    KeyCode::Char('j') | KeyCode::Down => {
+                        self.cycle_edit_field_next();
+                    }
+                    KeyCode::Char('e') | KeyCode::Enter => {
+                        // enter the currently selected field, and begin writing into a Buffer.
+                        match session_edit_state.field {
+                            SessionEditField::Title => {
+                                session_edit_state.buffer = Some(String::default());
+                            }
+                            SessionEditField::StartSet(_) => {
+                                todo!();
+                            }
+                            SessionEditField::Set(idx, _) => {
+                                todo!();
+                            }
+                            SessionEditField::EndSet(_) => {
+                                todo!();
+                            }
+                            SessionEditField::Repeat => {
+                                todo!();
+                            }
+                            SessionEditField::Intermission(_) => {
+                                todo!();
+                            }
+                        }
+                    }
+                    _ => {
+                        todo!()
+                    }
+                }
             }
         }
 

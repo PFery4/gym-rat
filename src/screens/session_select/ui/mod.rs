@@ -1,4 +1,7 @@
-use crate::screens::session_select::{ScreenState, SessionSelectScreen};
+use crate::screens::{
+    command_hints,
+    session_select::{ScreenState, SessionSelectScreen},
+};
 use ratatui::{
     layout::{Constraint, Direction, Flex, Layout, Rect},
     style::{Color, Modifier, Style, Stylize},
@@ -89,6 +92,18 @@ impl Widget for &mut SessionSelectScreen {
 
             Clear.render(popup_area, buf);
             popup_par.render(popup_area, buf);
+        }
+
+        if self.show_hints {
+            let command_hint_block = Block::default();
+            let hint_text = command_hints::SESSION_SELECT_HINT;
+            let text_height =
+                hint_text.as_bytes().iter().filter(|&&c| c == b'\n').count() as u16 + 1;
+            let bottom_area = Rect::new(0, area.height - text_height, area.width, text_height);
+
+            Clear.render(bottom_area, buf);
+            let hint_paragraph = Paragraph::new(hint_text).block(command_hint_block);
+            hint_paragraph.render(bottom_area, buf);
         }
     }
 }
