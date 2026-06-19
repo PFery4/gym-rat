@@ -9,8 +9,6 @@ use ratatui::{
     widgets::{Block, Borders, Clear, List, Paragraph, StatefulWidget, Widget},
 };
 
-mod session_display_widget;
-
 const TITLE: &str = include_str!("../../../../data/ascii/session_select_title.txt");
 const TITLE_COLOR: Color = Color::White;
 const BANNER_COLOR: Color = Color::Rgb(149, 6, 6);
@@ -56,19 +54,9 @@ impl Widget for &mut SessionSelectScreen {
             .highlight_style(Modifier::REVERSED)
             .highlight_symbol("> ");
 
-        let selected_session_title = &self.get_selected_session_title();
-        let selected_session = &self.selected_session;
-        let session_edit_state = &self.state;
-        let session_display_widget = session_display_widget::SessionDisplayWidget::new(
-            selected_session_title,
-            selected_session,
-            session_edit_state,
-        );
-
         title.render(sections[0], buf);
         StatefulWidget::render(session_list, body_sections[0], buf, &mut self.list_state);
-        // session_info.render(body_sections[1], buf);
-        session_display_widget.render(body_sections[1], buf);
+        self.session_display_widget.render(body_sections[1], buf);
 
         if let ScreenState::DeletePopup = self.state {
             // let selected_filename = selected_file.file_stem().unwrap().to_str().unwrap();
