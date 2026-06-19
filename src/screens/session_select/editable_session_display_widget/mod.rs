@@ -56,7 +56,7 @@ impl SessionDisplayWidget {
             title: title.to_string(),
             session,
             state,
-            set_edit_field: SetEditField::Name
+            set_edit_field: SetEditField::Name,
         }
     }
 
@@ -178,9 +178,8 @@ impl SessionDisplayWidget {
 
     pub fn toggle_set_edit_field(&mut self) {
         match self.set_edit_field {
-            SetEditField::Name => {self.set_edit_field = SetEditField::Duration},
-            SetEditField::Duration => {self.set_edit_field = SetEditField::Name},
+            SetEditField::Name => self.set_edit_field = SetEditField::Duration,
+            SetEditField::Duration => self.set_edit_field = SetEditField::Name,
         };
     }
-
 }
