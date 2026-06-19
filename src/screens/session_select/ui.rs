@@ -9,7 +9,7 @@ use ratatui::{
     widgets::{Block, Borders, Clear, List, Paragraph, StatefulWidget, Widget},
 };
 
-const TITLE: &str = include_str!("../../../../data/ascii/session_select_title.txt");
+const TITLE: &str = include_str!("../../../data/ascii/session_select_title.txt");
 const TITLE_COLOR: Color = Color::White;
 const BANNER_COLOR: Color = Color::Rgb(149, 6, 6);
 
