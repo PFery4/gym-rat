@@ -9,6 +9,10 @@ pub mod set;
 pub mod setblock;
 pub mod time_period;
 
+const DEFAULT_START_END_SET_DURATION: Duration = Duration::from_secs(60);
+const DEFAULT_SETBLOCK_SET_DURATION: Duration = Duration::from_secs(30);
+const DEFAULT_INTERMISSION_SET_DURATION: Duration = Duration::from_secs(30);
+
 #[derive(Debug)]
 pub struct Session {
     set_block: SetBlock,
@@ -31,12 +35,28 @@ impl Session {
         &self.set_block
     }
 
+    pub fn get_mut_setblock(&mut self) -> &mut SetBlock {
+        &mut self.set_block
+    }
+
     pub fn get_start_set(&self) -> &Option<Set> {
         &self.start_set
     }
 
+    pub fn get_mut_start_set(&mut self) -> &mut Option<Set> {
+        &mut self.start_set
+    }
+
+    pub fn set_start_set(&mut self, name: &str) {
+        self.start_set = Some(Set::new(name, DEFAULT_START_END_SET_DURATION));
+    }
+
     pub fn get_end_set(&self) -> &Option<Set> {
         &self.end_set
+    }
+
+    pub fn get_mut_end_set(&mut self) -> &mut Option<Set> {
+        &mut self.end_set
     }
 
     fn iter(&self) -> SessionIter<'_> {
@@ -154,6 +174,27 @@ impl TryFrom<&Path> for Session {
         let file_contents = fs::read_to_string(value)?;
         let session_table = file_contents.parse::<toml::Table>()?;
         Self::try_from(&session_table)
+    }
+}
+
+impl From<&Session> for toml::Table {
+    fn from(value: &Session) -> Self {
+        let mut toml_table = toml::Table::new();
+
+        if let Some(start_set) = value.get_start_set() {
+            toml_table.insert("start_set".to_string(), Table(toml::Table::from(start_set)));
+        }
+
+        if let Some(end_set) = value.get_end_set() {
+            toml_table.insert("end_set".to_string(), Table(toml::Table::from(end_set)));
+        }
+
+        let setblock_table = toml::Table::from(value.get_setblock());
+        for entry in setblock_table.iter() {
+            toml_table.insert(entry.0.clone(), entry.1.clone());
+        }
+
+        toml_table
     }
 }
 
