@@ -55,6 +55,10 @@ impl SetBlock {
 
         self.sets.len() * self.repeat + intermissions_count
     }
+
+    pub fn set_repeat(&mut self, repeat: usize) {
+        self.repeat = repeat;
+    }
 }
 
 impl TryFrom<&toml::Table> for SetBlock {
@@ -89,6 +93,32 @@ impl TryFrom<&toml::Table> for SetBlock {
         };
 
         Ok(Self::new(sets?, repeat, intermission))
+    }
+}
+
+impl From<&SetBlock> for toml::Table {
+    fn from(value: &SetBlock) -> Self {
+        let mut toml_table = toml::Table::new();
+
+        if value.get_repeat() > 1 {
+            toml_table.insert("repeat".to_string(), Integer(value.get_repeat() as i64));
+        }
+
+        if let Some(intermission_set) = value.get_intermission() {
+            toml_table.insert(
+                "intermission".to_string(),
+                Table(toml::Table::from(intermission_set)),
+            );
+        }
+
+        let mut sets_array = toml::value::Array::new();
+        for set in value.get_sets() {
+            sets_array.push(Table(toml::Table::from(set)));
+        }
+
+        toml_table.insert("sets".to_string(), Array(sets_array));
+
+        toml_table
     }
 }
 
