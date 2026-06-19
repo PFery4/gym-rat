@@ -1,7 +1,7 @@
 use crate::session::time_period::TimePeriod;
 use color_eyre::eyre;
 use tokio::time::Duration;
-use toml;
+use toml::{self, Value::Integer};
 
 #[derive(Debug)]
 pub struct Set {
@@ -19,6 +19,18 @@ impl Set {
 
     pub fn get_name(&self) -> &str {
         &self.name
+    }
+
+    pub fn get_duration(&self) -> Duration {
+        self.duration
+    }
+
+    pub fn set_name(&mut self, name: &str) {
+        self.name = name.to_string();
+    }
+
+    pub fn set_duration(&mut self, duration: Duration) {
+        self.duration = duration;
     }
 }
 
@@ -41,6 +53,17 @@ impl TryFrom<&toml::Table> for Set {
 
             Ok(Self::new(name, duration))
         }
+    }
+}
+
+impl From<&Set> for toml::Table {
+    fn from(value: &Set) -> Self {
+        let mut table = toml::Table::new();
+        table.insert(
+            value.get_name().to_string(),
+            Integer(value.get_duration().as_secs() as i64),
+        );
+        table
     }
 }
 
