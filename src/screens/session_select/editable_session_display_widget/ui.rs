@@ -1,9 +1,9 @@
 use crate::{
     screens::{
-        session_select::{ScreenState, SessionEditField, SessionEditState},
+        session_select::editable_session_display_widget::{SessionDisplayWidget, SessionEditField},
         timer::ui::readable_duration,
     },
-    session::{Session, set::Set, time_period::TimePeriod},
+    session::time_period::TimePeriod,
 };
 use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
@@ -20,46 +20,7 @@ const INTERMISSION_DESCRIPTOR: &str = "In between Sets:";
 const NUMBER_OF_SETS_DESCRIPTOR: &str = "# of Sets:";
 const TOTAL_DURATION_DESCRIPTOR: &str = "Session Duration:";
 
-pub struct SessionDisplayWidget<'a> {
-    title: &'a str,
-    session: &'a Session,
-    select_screen_state: &'a ScreenState,
-}
-
-impl<'a> SessionDisplayWidget<'a> {
-    pub fn new(title: &'a str, session: &'a Session, select_screen_state: &'a ScreenState) -> Self {
-        Self {
-            title,
-            session,
-            select_screen_state,
-        }
-    }
-
-    fn get_descriptor_line(&self, content: &'a str) -> Line<'_> {
-        Span::styled(
-            content,
-            Style::default()
-                .fg(Color::Gray)
-                .bg(Color::Reset)
-                .add_modifier(Modifier::ITALIC),
-        )
-        .into_left_aligned_line()
-    }
-
-    fn get_set_info_line(&self, set: &'a Set) -> Line<'_> {
-        Line::from(vec![
-            Span::from(set.get_name()),
-            Span::from(format!("({})", readable_duration(set.get_total_duration()))),
-        ])
-        .left_aligned()
-    }
-
-    fn get_none_set_info_line(&self) -> Line<'_> {
-        Line::from(vec![Span::from("Nothing"), Span::from("(N/A)")]).left_aligned()
-    }
-}
-
-impl<'a> Widget for &SessionDisplayWidget<'a> {
+impl Widget for &SessionDisplayWidget {
     fn render(self, area: Rect, buf: &mut ratatui::prelude::Buffer)
     where
         Self: Sized,
@@ -141,7 +102,8 @@ impl<'a> Widget for &SessionDisplayWidget<'a> {
             ])
             .split(area);
 
-        if let ScreenState::SessionEdit(edit_state) = self.select_screen_state {
+        let mut sets_list_state = ListState::default();
+        if let Some(edit_state) = &self.state {
             // Modify line content with Buffer if we are currently editing.
             if let Some(stringbuffer) = &edit_state.buffer {
                 match edit_state.field {
@@ -156,7 +118,17 @@ impl<'a> Widget for &SessionDisplayWidget<'a> {
                         .into_centered_line();
                     }
                     SessionEditField::StartSet(_) => {
-                        todo!();
+                        start_set_info = match self.session.get_start_set() {
+                            Some(set) => Line::from(vec![
+                                Span::from(stringbuffer),
+                                Span::from(format!(
+                                    "({})",
+                                    readable_duration(set.get_total_duration())
+                                )),
+                            ])
+                            .left_aligned(),
+                            None => self.get_none_set_info_line(),
+                        };
                     }
                     SessionEditField::Set(idx, _) => {
                         todo!();
@@ -165,7 +137,10 @@ impl<'a> Widget for &SessionDisplayWidget<'a> {
                         todo!();
                     }
                     SessionEditField::Repeat => {
-                        todo!();
+                        repeat_info = Line::from(vec![
+                            Span::from(REPEAT_DESCRIPTOR),
+                            Span::from(stringbuffer),
+                        ]);
                     }
                     SessionEditField::Intermission(_) => {
                         todo!();
@@ -183,7 +158,9 @@ impl<'a> Widget for &SessionDisplayWidget<'a> {
                     start_set_info = start_set_info
                         .patch_style(Style::default().add_modifier(Modifier::REVERSED));
                 }
-                SessionEditField::Set(_idx, _) => {}
+                SessionEditField::Set(idx, _) => {
+                    sets_list_state.select(Some(idx));
+                }
                 SessionEditField::EndSet(_) => {
                     end_set_info =
                         end_set_info.patch_style(Style::default().add_modifier(Modifier::REVERSED));
@@ -197,14 +174,7 @@ impl<'a> Widget for &SessionDisplayWidget<'a> {
                         .patch_style(Style::default().add_modifier(Modifier::REVERSED));
                 }
             };
-        };
-        let mut sets_list_state = match self.select_screen_state {
-            ScreenState::SessionEdit(SessionEditState {
-                field: SessionEditField::Set(idx, _),
-                buffer: _,
-            }) => ListState::default().with_selected(Some(*idx)),
-            _ => ListState::default(),
-        };
+        }
 
         title_line.render(sections[0], buf);
         start_set_descriptor.render(sections[1], buf);
