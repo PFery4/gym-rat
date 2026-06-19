@@ -36,9 +36,9 @@ pub enum AppEvent {
     AudioEvent(AudioEvent),
     /// Switch screens.
     SwitchScreenEvent(CurrentScreen),
-    /// An event for instantiating a HIIT session.
+    /// Instantiate a HIIT session.
     SetupSessionEvent(Option<PathBuf>),
-    /// An event for toggling on/off the hints.
+    /// Toggle command hints on/off.
     ToggleHintsEvent,
 }
 
