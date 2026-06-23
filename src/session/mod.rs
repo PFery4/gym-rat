@@ -9,10 +9,6 @@ pub mod set;
 pub mod setblock;
 pub mod time_period;
 
-const DEFAULT_START_END_SET_DURATION: Duration = Duration::from_secs(60);
-const DEFAULT_SETBLOCK_SET_DURATION: Duration = Duration::from_secs(30);
-const DEFAULT_INTERMISSION_SET_DURATION: Duration = Duration::from_secs(30);
-
 #[derive(Debug)]
 pub struct Session {
     set_block: SetBlock,
@@ -39,24 +35,28 @@ impl Session {
         &mut self.set_block
     }
 
-    pub fn get_start_set(&self) -> &Option<Set> {
-        &self.start_set
+    pub fn get_start_set(&self) -> Option<&Set> {
+        self.start_set.as_ref()
     }
 
-    pub fn get_mut_start_set(&mut self) -> &mut Option<Set> {
-        &mut self.start_set
+    pub fn get_mut_start_set(&mut self) -> Option<&mut Set> {
+        self.start_set.as_mut()
     }
 
-    pub fn set_start_set(&mut self, name: &str) {
-        self.start_set = Some(Set::new(name, DEFAULT_START_END_SET_DURATION));
+    pub fn set_default_start_set(&mut self) {
+        self.start_set = Some(Set::default());
     }
 
-    pub fn get_end_set(&self) -> &Option<Set> {
-        &self.end_set
+    pub fn get_end_set(&self) -> Option<&Set> {
+        self.end_set.as_ref()
     }
 
-    pub fn get_mut_end_set(&mut self) -> &mut Option<Set> {
-        &mut self.end_set
+    pub fn get_mut_end_set(&mut self) -> Option<&mut Set> {
+        self.end_set.as_mut()
+    }
+
+    pub fn set_default_end_set(&mut self) {
+        self.end_set = Some(Set::default());
     }
 
     fn iter(&self) -> SessionIter<'_> {
