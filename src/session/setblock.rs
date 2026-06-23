@@ -43,6 +43,10 @@ impl SetBlock {
         self.intermission = Some(Set::default());
     }
 
+    pub fn remove_intermission(&mut self) {
+        self.intermission = None;
+    }
+
     pub fn get_set(&self, idx: usize) -> Option<&Set> {
         if idx >= self.get_total_amount_of_sets() {
             return None;
