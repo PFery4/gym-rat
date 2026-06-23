@@ -116,6 +116,26 @@ impl SessionDisplayWidget {
                         self.reset_edit_state();
                         return Some(SelectScreenEvent::StopEditingSession);
                     }
+                    KeyCode::Backspace => {
+                        if let Some(session_edit_state) = &self.state {
+                            if let SessionEntry::Set(set_entry) = &session_edit_state.entry {
+                                match set_entry {
+                                    SetEntry::StartSet => {
+                                        self.session.remove_start_set();
+                                    }
+                                    SetEntry::Set(idx) => {
+                                        self.session.get_mut_setblock().get_mut_sets().remove(*idx);
+                                    }
+                                    SetEntry::EndSet => {
+                                        self.session.remove_end_set();
+                                    }
+                                    SetEntry::Intermission => {
+                                        self.session.get_mut_setblock().remove_intermission();
+                                    }
+                                }
+                            }
+                        }
+                    }
                     KeyCode::Char('h') => {
                         return Some(SelectScreenEvent::ToggleHints);
                     }
