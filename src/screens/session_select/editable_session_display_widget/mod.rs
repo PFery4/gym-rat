@@ -1,42 +1,47 @@
-use crate::{
-    screens::timer::ui::readable_duration,
-    session::{Session, set::Set, time_period::TimePeriod},
-};
+use crate::session::Session;
 use color_eyre::eyre;
-use ratatui::{
-    style::{Color, Modifier, Style},
-    text::{Line, Span},
-};
 
 pub mod event_handling;
 pub mod ui;
 
 #[derive(Debug)]
-pub enum SetEditField {
+pub enum SetField {
     Name,
     Duration,
 }
 
 #[derive(Debug)]
-pub enum SessionEditField {
+pub enum SetEntry {
+    StartSet,
+    EndSet,
+    Set(usize),
+    Intermission,
+}
+
+#[derive(Debug)]
+pub enum NonSetEntry {
     Title,
-    StartSet(SetEditField),
-    Set(usize, SetEditField),
-    EndSet(SetEditField),
     Repeat,
-    Intermission(SetEditField),
+}
+
+#[derive(Debug)]
+pub enum SessionEntry {
+    Set(SetEntry),
+    NonSet(NonSetEntry),
 }
 
 #[derive(Debug)]
 pub struct SessionEditState {
-    field: SessionEditField,
+    entry: SessionEntry,
+    field: SetField,
     buffer: Option<String>,
 }
 
 impl Default for SessionEditState {
     fn default() -> Self {
         Self {
-            field: SessionEditField::Title,
+            entry: SessionEntry::NonSet(NonSetEntry::Title),
+            field: SetField::Name,
             buffer: None,
         }
     }
@@ -47,7 +52,6 @@ pub struct SessionDisplayWidget {
     title: String,
     session: Session,
     state: Option<SessionEditState>,
-    set_edit_field: SetEditField,
 }
 
 impl SessionDisplayWidget {
@@ -56,12 +60,15 @@ impl SessionDisplayWidget {
             title: title.to_string(),
             session,
             state,
-            set_edit_field: SetEditField::Name,
         }
     }
 
     pub fn get_session(&self) -> &Session {
         &self.session
+    }
+
+    pub fn get_mut_session(&mut self) -> &mut Session {
+        &mut self.session
     }
 
     pub fn set_session(&mut self, session: Session) {
@@ -76,29 +83,6 @@ impl SessionDisplayWidget {
         self.title = title.to_string();
     }
 
-    fn get_descriptor_line(&self, content: &str) -> Line<'_> {
-        Span::styled(
-            content.to_string(),
-            Style::default()
-                .fg(Color::Gray)
-                .bg(Color::Reset)
-                .add_modifier(Modifier::ITALIC),
-        )
-        .into_left_aligned_line()
-    }
-
-    fn get_set_info_line(&self, set: &Set) -> Line<'_> {
-        Line::from(vec![
-            Span::from(set.get_name().to_string()),
-            Span::from(format!("({})", readable_duration(set.get_total_duration()))),
-        ])
-        .left_aligned()
-    }
-
-    fn get_none_set_info_line(&self) -> Line<'_> {
-        Line::from(vec![Span::from("Nothing"), Span::from("(N/A)")]).left_aligned()
-    }
-
     pub fn initiate_edit_state(&mut self) {
         self.state = Some(SessionEditState::default());
     }
@@ -107,79 +91,84 @@ impl SessionDisplayWidget {
         self.state = None;
     }
 
-    pub fn cycle_edit_field_next(&mut self) -> eyre::Result<()> {
+    pub fn select_next_entry(&mut self) -> eyre::Result<()> {
         let Some(edit_state) = &mut self.state else {
             return Err(eyre::eyre!(
                 "self.state should be Some(SessionEditState{{ ... }})."
             ));
         };
-        match edit_state.field {
-            SessionEditField::Title => {
-                edit_state.field = SessionEditField::StartSet(SetEditField::Name);
+        match edit_state.entry {
+            SessionEntry::NonSet(NonSetEntry::Title) => {
+                edit_state.entry = SessionEntry::Set(SetEntry::StartSet);
             }
-            SessionEditField::StartSet(_) => {
-                edit_state.field = SessionEditField::Set(0, SetEditField::Name);
+            SessionEntry::Set(SetEntry::StartSet) => {
+                edit_state.entry = SessionEntry::Set(SetEntry::Set(0));
             }
-            SessionEditField::Set(idx, _) => {
+            SessionEntry::Set(SetEntry::Set(idx)) => {
                 if idx == self.session.get_setblock().get_sets().len() - 1 {
-                    edit_state.field = SessionEditField::EndSet(SetEditField::Name);
+                    edit_state.entry = SessionEntry::Set(SetEntry::EndSet);
                 } else {
-                    edit_state.field = SessionEditField::Set(idx + 1, SetEditField::Name);
+                    edit_state.entry = SessionEntry::Set(SetEntry::Set(idx + 1));
                 }
             }
-            SessionEditField::EndSet(_) => {
-                edit_state.field = SessionEditField::Repeat;
+            SessionEntry::Set(SetEntry::EndSet) => {
+                edit_state.entry = SessionEntry::NonSet(NonSetEntry::Repeat);
             }
-            SessionEditField::Repeat => {
-                edit_state.field = SessionEditField::Intermission(SetEditField::Name);
+            SessionEntry::NonSet(NonSetEntry::Repeat) => {
+                edit_state.entry = SessionEntry::Set(SetEntry::Intermission);
             }
-            SessionEditField::Intermission(_) => {
-                edit_state.field = SessionEditField::Title;
+            SessionEntry::Set(SetEntry::Intermission) => {
+                edit_state.entry = SessionEntry::NonSet(NonSetEntry::Title);
             }
         }
         Ok(())
     }
 
-    pub fn cycle_edit_field_previous(&mut self) -> eyre::Result<()> {
+    pub fn select_previous_entry(&mut self) -> eyre::Result<()> {
         let Some(edit_state) = &mut self.state else {
             return Err(eyre::eyre!(
                 "self.state should be Some(SessionEditState{{ ... }})."
             ));
         };
-        match edit_state.field {
-            SessionEditField::Title => {
-                edit_state.field = SessionEditField::Intermission(SetEditField::Name);
+        match edit_state.entry {
+            SessionEntry::NonSet(NonSetEntry::Title) => {
+                edit_state.entry = SessionEntry::Set(SetEntry::Intermission);
             }
-            SessionEditField::StartSet(_) => {
-                edit_state.field = SessionEditField::Title;
+            SessionEntry::Set(SetEntry::StartSet) => {
+                edit_state.entry = SessionEntry::NonSet(NonSetEntry::Title);
             }
-            SessionEditField::Set(idx, _) => {
+            SessionEntry::Set(SetEntry::Set(idx)) => {
                 if idx == 0 {
-                    edit_state.field = SessionEditField::StartSet(SetEditField::Name);
+                    edit_state.entry = SessionEntry::Set(SetEntry::StartSet);
                 } else {
-                    edit_state.field = SessionEditField::Set(idx - 1, SetEditField::Name);
+                    edit_state.entry = SessionEntry::Set(SetEntry::Set(idx - 1));
                 }
             }
-            SessionEditField::EndSet(_) => {
-                edit_state.field = SessionEditField::Set(
+            SessionEntry::Set(SetEntry::EndSet) => {
+                edit_state.entry = SessionEntry::Set(SetEntry::Set(
                     self.session.get_setblock().get_sets().len() - 1,
-                    SetEditField::Name,
-                );
+                ));
             }
-            SessionEditField::Repeat => {
-                edit_state.field = SessionEditField::EndSet(SetEditField::Name);
+            SessionEntry::NonSet(NonSetEntry::Repeat) => {
+                edit_state.entry = SessionEntry::Set(SetEntry::EndSet);
             }
-            SessionEditField::Intermission(_) => {
-                edit_state.field = SessionEditField::Repeat;
+            SessionEntry::Set(SetEntry::Intermission) => {
+                edit_state.entry = SessionEntry::NonSet(NonSetEntry::Repeat);
             }
         }
         Ok(())
     }
 
     pub fn toggle_set_edit_field(&mut self) {
-        match self.set_edit_field {
-            SetEditField::Name => self.set_edit_field = SetEditField::Duration,
-            SetEditField::Duration => self.set_edit_field = SetEditField::Name,
-        };
+        if let Some(state) = &mut self.state {
+            match state.field {
+                SetField::Name => {
+                    state.field = SetField::Duration;
+                }
+                SetField::Duration => {
+                    state.field = SetField::Name;
+                }
+            }
+        }
     }
 }
