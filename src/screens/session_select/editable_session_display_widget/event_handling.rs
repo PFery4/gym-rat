@@ -1,8 +1,9 @@
 use crossterm::event::{KeyCode, KeyEvent};
 
 use crate::screens::session_select::editable_session_display_widget::{
-    SessionDisplayWidget, SessionEditField, SetEditField,
+    NonSetEntry, SessionDisplayWidget, SessionEntry, SetEntry, SetField,
 };
+use tokio::time::Duration;
 
 pub enum SelectScreenEvent {
     SaveSessionToFile,
@@ -12,80 +13,106 @@ pub enum SelectScreenEvent {
 
 impl SessionDisplayWidget {
     pub fn handle_events(&mut self, key_event: KeyEvent) -> Option<SelectScreenEvent> {
-        let Some(session_edit_state) = &mut self.state else {
-            panic!("self.state should always be Some(SessionEditState)");
-        };
+        let session_edit_state = self
+            .state
+            .as_mut()
+            .expect("self.state should always be Some(SessionEditState)");
+        let buffer = &mut session_edit_state.buffer;
 
-        match &mut session_edit_state.buffer {
-            Some(string_buffer) => {
+        match buffer {
+            // Edit a field
+            Some(string) => {
                 match key_event.code {
+                    // Save a field value
                     KeyCode::Enter => {
-                        match session_edit_state.field {
-                            SessionEditField::Title => {
-                                todo!();
-                            }
-                            SessionEditField::StartSet(SetEditField::Name) => {
-                                let new_name = string_buffer.clone();
-                                session_edit_state.buffer = None;
+                        let session = &mut self.session;
 
-                                match self.session.get_mut_start_set() {
-                                    Some(start_set) => {
-                                        start_set.set_name(&new_name);
+                        match (&session_edit_state.entry, &session_edit_state.field) {
+                            (SessionEntry::NonSet(non_set_entry), _) => match non_set_entry {
+                                NonSetEntry::Title => {
+                                    // TODO: some kind of input validation. Make sure it's a valid file name.
+
+                                    todo!();
+                                }
+                                NonSetEntry::Repeat => {
+                                    // TODO: some kind of input validation.
+
+                                    let repeat_value = string
+                                        .parse::<usize>()
+                                        .expect("We'll do error handling later");
+
+                                    session.get_mut_setblock().set_repeat(repeat_value);
+                                }
+                            },
+                            (SessionEntry::Set(set_entry), set_field) => {
+                                let set_to_modify = match set_entry {
+                                    SetEntry::StartSet => {
+                                        if let None = session.get_start_set() {
+                                            session.set_default_start_set();
+                                        }
+                                        session.get_mut_start_set().expect("initialized just above")
                                     }
-                                    None => {
-                                        self.session.set_start_set(&new_name);
+                                    SetEntry::Set(idx) => {
+                                        &mut session.get_mut_setblock().get_mut_sets()[*idx]
+                                    }
+                                    SetEntry::EndSet => {
+                                        if let None = session.get_end_set() {
+                                            session.set_default_end_set();
+                                        }
+                                        session.get_mut_end_set().expect("initialized just above")
+                                    }
+                                    SetEntry::Intermission => {
+                                        if let None = session.get_setblock().get_intermission() {
+                                            session.get_mut_setblock().set_default_intermission();
+                                        }
+                                        session
+                                            .get_mut_setblock()
+                                            .get_mut_intermission()
+                                            .expect("initialized just above")
+                                    }
+                                };
+
+                                match set_field {
+                                    SetField::Name => {
+                                        // TODO: some kind of input validation
+
+                                        set_to_modify.set_name(string);
+                                    }
+                                    SetField::Duration => {
+                                        // TODO: some kind of input validation, and if we don't get a valid duration,
+                                        // prompt the user to try again.
+
+                                        let duration = string
+                                            .parse::<u64>()
+                                            .expect("we'll do error handling I swear");
+                                        let (mm, ss) = (duration / 100, duration % 100);
+                                        let secs = mm * 60 + ss;
+                                        let duration = Duration::from_secs(secs);
+                                        set_to_modify.set_duration(duration);
                                     }
                                 }
                             }
-                            SessionEditField::StartSet(SetEditField::Duration) => {
-                                todo!();
-                            }
-                            SessionEditField::Set(idx, SetEditField::Name) => {
-                                todo!();
-                            }
-                            SessionEditField::Set(idx, SetEditField::Duration) => {
-                                todo!();
-                            }
-                            SessionEditField::EndSet(SetEditField::Name) => {
-                                todo!();
-                            }
-                            SessionEditField::EndSet(SetEditField::Duration) => {
-                                todo!();
-                            }
-                            SessionEditField::Repeat => {
-                                // check the input is interpretable as a valid int
-                                let new_repeat = string_buffer.parse::<usize>().unwrap();
-                                session_edit_state.buffer = None;
-
-                                // then set the repeat to this value
-                                self.session.get_mut_setblock().set_repeat(new_repeat);
-                            }
-                            SessionEditField::Intermission(SetEditField::Name) => {
-                                todo!();
-                            }
-                            SessionEditField::Intermission(SetEditField::Duration) => {
-                                todo!();
-                            }
                         }
-
+                        *buffer = None;
                         return Some(SelectScreenEvent::SaveSessionToFile);
                     }
                     KeyCode::Backspace => {
-                        string_buffer.pop();
+                        string.pop();
                     }
+                    // Return to field browsing
                     KeyCode::Esc => {
-                        session_edit_state.buffer = None;
+                        *buffer = None;
                     }
                     KeyCode::Char(value) => {
-                        string_buffer.push(value);
+                        string.push(value);
                     }
                     _ => {}
                 }
             }
+            // Browse fields
             None => {
                 match key_event.code {
                     KeyCode::Esc => {
-                        // self.state = ScreenState::Default;
                         self.reset_edit_state();
                         return Some(SelectScreenEvent::StopEditingSession);
                     }
@@ -93,22 +120,28 @@ impl SessionDisplayWidget {
                         return Some(SelectScreenEvent::ToggleHints);
                     }
                     KeyCode::Char('k') | KeyCode::Up => {
-                        self.cycle_edit_field_previous();
+                        self.select_previous_entry();
                     }
                     KeyCode::Char('j') | KeyCode::Down => {
-                        self.cycle_edit_field_next();
+                        self.select_next_entry();
+                    }
+                    KeyCode::Tab => {
+                        self.toggle_set_edit_field();
+                    }
+                    KeyCode::Right if matches!(session_edit_state.field, SetField::Name) => {
+                        self.toggle_set_edit_field();
+                    }
+                    KeyCode::Left if matches!(session_edit_state.field, SetField::Duration) => {
+                        self.toggle_set_edit_field();
                     }
                     KeyCode::Char('e') | KeyCode::Enter => {
                         // begin writing into a buffer
-                        session_edit_state.buffer = Some(String::default());
+                        *buffer = Some(String::default());
                     }
-                    _ => {
-                        todo!()
-                    }
+                    _ => {}
                 }
             }
         }
-
         None
     }
 }
