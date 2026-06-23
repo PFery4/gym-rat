@@ -1,191 +1,239 @@
 use crate::{
     screens::{
-        session_select::editable_session_display_widget::{SessionDisplayWidget, SessionEditField},
+        session_select::editable_session_display_widget::{
+            NonSetEntry, SessionDisplayWidget, SessionEntry, SetEntry, SetField,
+        },
         timer::ui::readable_duration,
     },
-    session::time_period::TimePeriod,
+    session::{set::Set, time_period::TimePeriod},
 };
 use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
-    style::{Color, Modifier, Style, Stylize},
-    text::{Line, Span},
-    widgets::{List, ListItem, ListState, StatefulWidget, Widget},
+    style::{Color, Modifier, Style},
+    text::Line,
+    widgets::{Cell, Row, StatefulWidget, Table, TableState, Widget},
 };
 
-const START_SET_DESCRIPTOR: &str = "Start with:";
-const SETS_DESCRIPTOR: &str = "Sets:";
-const END_SET_DESCRIPTOR: &str = "End with:";
-const REPEAT_DESCRIPTOR: &str = "# of Repeats:";
-const INTERMISSION_DESCRIPTOR: &str = "In between Sets:";
-const NUMBER_OF_SETS_DESCRIPTOR: &str = "# of Sets:";
-const TOTAL_DURATION_DESCRIPTOR: &str = "Session Duration:";
+const DESCRIPTION_START_SET: &str = "Start with:";
+const DESCRIPTION_SETBLOCK: &str = "Sets:";
+const DESCRIPTION_END_SET: &str = "End with:";
+const DESCRIPTION_REPEAT: &str = "# of Repeats:";
+const DESCRIPTION_INTERMISSION: &str = "In between Sets:";
+const DESCRIPTION_NUMBER_OF_SETS: &str = "# of Sets:";
+const DESCRIPTION_TOTAL_DURATION: &str = "Session Duration:";
+
+const COLOR_BG: Color = Color::Black;
+const COLOR_FG: Color = Color::Reset;
+const COLOR_FG_DESCRIPTION_LINE: Color = Color::Gray;
+
+impl SessionDisplayWidget {
+    fn get_set_cell_widths(&self) -> [Constraint; 2] {
+        [Constraint::Fill(1), Constraint::Length(7)]
+    }
+
+    fn get_description_style(&self) -> Style {
+        Style::default()
+            .fg(COLOR_FG_DESCRIPTION_LINE)
+            .bg(COLOR_BG)
+            .add_modifier(Modifier::ITALIC)
+    }
+
+    fn get_editable_field_style(&self) -> Style {
+        Style::default().fg(COLOR_FG).bg(COLOR_BG)
+    }
+
+    fn get_set_fields<'a>(&self, opt_set: Option<&'a Set>) -> (&'a str, String) {
+        match opt_set {
+            Some(set) => (
+                set.get_name(),
+                format!("({})", readable_duration(set.get_duration())),
+            ),
+            None => ("Nothing", String::default()),
+        }
+    }
+}
 
 impl Widget for &SessionDisplayWidget {
     fn render(self, area: Rect, buf: &mut ratatui::prelude::Buffer)
     where
         Self: Sized,
     {
-        // Displaying the Title of the Session
-        let mut title_line = Span::styled(
-            self.title.to_uppercase(),
-            Style::default()
-                .fg(Color::Red)
-                .bg(Color::LightBlue)
-                .add_modifier(Modifier::BOLD),
-        )
-        .into_centered_line();
+        let mut title_info = self.title.as_str();
+        let mut start_set_info = self.get_set_fields(self.session.get_start_set());
+        let mut setblock_info = self
+            .session
+            .get_setblock()
+            .get_sets()
+            .iter()
+            .map(|set| self.get_set_fields(Some(set)))
+            .collect::<Vec<_>>();
+        let mut end_set_info = self.get_set_fields(self.session.get_end_set());
+        let binding_repeat = self.session.get_setblock().get_repeat().to_string();
+        let mut repeat_info = binding_repeat.as_str();
+        let mut intermission_info =
+            self.get_set_fields(self.session.get_setblock().get_intermission());
 
-        // Displaying the optional Start Set
-        let start_set_descriptor = self.get_descriptor_line(START_SET_DESCRIPTOR);
-        let mut start_set_info = match self.session.get_start_set() {
-            Some(set) => self.get_set_info_line(set),
-            None => self.get_none_set_info_line(),
-        };
+        if let Some(edit_state) = &self.state {
+            if let Some(stringbuffer) = &edit_state.buffer {
+                match (&edit_state.entry, &edit_state.field) {
+                    (SessionEntry::NonSet(NonSetEntry::Title), _) => {
+                        title_info = stringbuffer;
+                    }
+                    (SessionEntry::Set(SetEntry::StartSet), SetField::Name) => {
+                        start_set_info.0 = stringbuffer;
+                    }
+                    (SessionEntry::Set(SetEntry::StartSet), SetField::Duration) => {
+                        start_set_info.1 = stringbuffer.to_string();
+                    }
+                    (SessionEntry::Set(SetEntry::Set(idx)), SetField::Name) => {
+                        setblock_info[*idx].0 = stringbuffer;
+                    }
+                    (SessionEntry::Set(SetEntry::Set(idx)), SetField::Duration) => {
+                        setblock_info[*idx].1 = stringbuffer.to_string();
+                    }
+                    (SessionEntry::Set(SetEntry::EndSet), SetField::Name) => {
+                        end_set_info.0 = stringbuffer;
+                    }
+                    (SessionEntry::Set(SetEntry::EndSet), SetField::Duration) => {
+                        end_set_info.1 = stringbuffer.to_string();
+                    }
+                    (SessionEntry::NonSet(NonSetEntry::Repeat), _) => repeat_info = stringbuffer,
+                    (SessionEntry::Set(SetEntry::Intermission), SetField::Name) => {
+                        intermission_info.0 = stringbuffer
+                    }
+                    (SessionEntry::Set(SetEntry::Intermission), SetField::Duration) => {
+                        intermission_info.1 = stringbuffer.to_string()
+                    }
+                }
+            }
+        }
 
-        // Displaying the Sets
-        let sets_descriptor = self.get_descriptor_line(SETS_DESCRIPTOR);
-        let sets_info = List::new(
-            self.session
-                .get_setblock()
-                .get_sets()
-                .iter()
-                .map(|set| ListItem::from(self.get_set_info_line(set)))
-                .collect::<Vec<ListItem>>(),
-        )
-        .highlight_style(Style::default().add_modifier(Modifier::REVERSED));
+        let mut title_line = Line::from(title_info).style(self.get_editable_field_style());
 
-        // Displaying the optional End Set
-        let end_set_descriptor = self.get_descriptor_line(END_SET_DESCRIPTOR);
-        let mut end_set_info = match self.session.get_end_set() {
-            Some(set) => self.get_set_info_line(set),
-            None => self.get_none_set_info_line(),
-        };
+        let start_set_row = Row::new([start_set_info.0, &start_set_info.1]);
+        let start_set_table = Table::new([start_set_row], self.get_set_cell_widths())
+            .header(Row::new([DESCRIPTION_START_SET]).style(self.get_description_style()))
+            .cell_highlight_style(Style::default().add_modifier(Modifier::REVERSED));
+        let mut start_set_table_state = TableState::default();
 
-        // Displaying the number of Repeats
-        let mut repeat_info = Line::from(vec![
-            Span::from(REPEAT_DESCRIPTOR),
-            Span::from(self.session.get_setblock().get_repeat().to_string()),
+        let setblock_rows = setblock_info
+            .iter()
+            .map(|couple| Row::new([couple.0, &couple.1]))
+            .collect::<Vec<_>>();
+        let setblock_table = Table::new(setblock_rows, self.get_set_cell_widths())
+            .header(Row::new([DESCRIPTION_SETBLOCK]).style(self.get_description_style()))
+            .cell_highlight_style(Style::default().add_modifier(Modifier::REVERSED));
+        let mut setblock_table_state = TableState::default();
+
+        let end_set_row = Row::new([end_set_info.0, &end_set_info.1]);
+        let end_set_table = Table::new([end_set_row], self.get_set_cell_widths())
+            .header(Row::new([DESCRIPTION_END_SET]).style(self.get_description_style()))
+            .cell_highlight_style(Style::default().add_modifier(Modifier::REVERSED));
+        let mut end_set_table_state = TableState::default();
+
+        let repeat_row = Row::new([
+            Cell::new(DESCRIPTION_REPEAT).style(self.get_description_style()),
+            Cell::new(repeat_info),
         ]);
+        let repeat_table = Table::new(
+            [repeat_row],
+            [
+                Constraint::Length(DESCRIPTION_REPEAT.chars().count() as u16),
+                Constraint::Min(3),
+            ],
+        )
+        .cell_highlight_style(Style::default().add_modifier(Modifier::REVERSED));
+        let mut repeat_table_state = TableState::default();
 
-        // Displaying the optional Intermission
-        let intermission_info_descriptor = self.get_descriptor_line(INTERMISSION_DESCRIPTOR);
-        let mut intermission_set_info = match self.session.get_setblock().get_intermission() {
-            Some(set) => self.get_set_info_line(set),
-            None => self.get_none_set_info_line(),
-        };
+        let intermission_row = Row::new([intermission_info.0, &intermission_info.1]);
+        let intermission_table = Table::new([intermission_row], self.get_set_cell_widths())
+            .header(Row::new([DESCRIPTION_INTERMISSION]).style(self.get_description_style()))
+            .cell_highlight_style(Style::default().add_modifier(Modifier::REVERSED));
+        let mut intermission_table_state = TableState::default();
 
-        // Display some summary information about the Session
-        let summary_info = Line::from(vec![
-            Span::from(NUMBER_OF_SETS_DESCRIPTOR),
-            Span::from(self.session.get_total_amount_of_sets().to_string()),
-            Span::from(TOTAL_DURATION_DESCRIPTOR),
-            Span::from(readable_duration(self.session.get_total_duration())),
-        ])
-        .fg(Color::Gray)
-        .bg(Color::Reset)
-        .add_modifier(Modifier::ITALIC);
+        let summary_info_row = Row::new(vec![
+            format!(
+                "{} {}",
+                DESCRIPTION_NUMBER_OF_SETS,
+                self.session.get_total_amount_of_sets()
+            ),
+            format!(
+                "{} ({})",
+                DESCRIPTION_TOTAL_DURATION,
+                readable_duration(self.session.get_total_duration())
+            ),
+        ]);
+        let summary_info_table = Table::new(
+            [summary_info_row],
+            [Constraint::Percentage(50), Constraint::Percentage(50)],
+        )
+        .style(self.get_description_style());
+
+        if let Some(edit_state) = &self.state {
+            match (&edit_state.entry, &edit_state.field) {
+                (SessionEntry::NonSet(NonSetEntry::Title), _) => {
+                    title_line =
+                        title_line.patch_style(Style::default().add_modifier(Modifier::REVERSED));
+                }
+                (SessionEntry::Set(SetEntry::StartSet), SetField::Name) => {
+                    start_set_table_state.select_cell(Some((0, 0)));
+                }
+                (SessionEntry::Set(SetEntry::StartSet), SetField::Duration) => {
+                    start_set_table_state.select_cell(Some((0, 2)));
+                }
+                (SessionEntry::Set(SetEntry::Set(idx)), SetField::Name) => {
+                    setblock_table_state.select_cell(Some((*idx, 0)));
+                }
+                (SessionEntry::Set(SetEntry::Set(idx)), SetField::Duration) => {
+                    setblock_table_state.select_cell(Some((*idx, 1)));
+                }
+                (SessionEntry::Set(SetEntry::EndSet), SetField::Name) => {
+                    end_set_table_state.select_cell(Some((0, 0)));
+                }
+                (SessionEntry::Set(SetEntry::EndSet), SetField::Duration) => {
+                    end_set_table_state.select_cell(Some((0, 1)));
+                }
+                (SessionEntry::NonSet(NonSetEntry::Repeat), _) => {
+                    repeat_table_state.select_cell(Some((0, 1)));
+                }
+                (SessionEntry::Set(SetEntry::Intermission), SetField::Name) => {
+                    intermission_table_state.select_cell(Some((0, 0)));
+                }
+                (SessionEntry::Set(SetEntry::Intermission), SetField::Duration) => {
+                    intermission_table_state.select_cell(Some((0, 1)));
+                }
+            }
+        }
 
         let sections = Layout::default()
             .direction(Direction::Vertical)
             .constraints([
                 Constraint::Length(1),
+                Constraint::Length(2),
+                Constraint::Length(self.session.get_setblock().get_sets().len() as u16 + 1),
+                Constraint::Length(2),
                 Constraint::Length(1),
-                Constraint::Length(1),
-                Constraint::Length(1),
-                Constraint::Length(self.session.get_setblock().get_sets().len() as u16),
-                Constraint::Length(1),
-                Constraint::Length(1),
-                Constraint::Length(1),
-                Constraint::Length(1),
-                Constraint::Length(1),
+                Constraint::Length(2),
                 Constraint::Length(1),
             ])
             .split(area);
 
-        let mut sets_list_state = ListState::default();
-        if let Some(edit_state) = &self.state {
-            // Modify line content with Buffer if we are currently editing.
-            if let Some(stringbuffer) = &edit_state.buffer {
-                match edit_state.field {
-                    SessionEditField::Title => {
-                        title_line = Span::styled(
-                            stringbuffer,
-                            Style::default()
-                                .fg(Color::Red)
-                                .bg(Color::LightBlue)
-                                .add_modifier(Modifier::BOLD),
-                        )
-                        .into_centered_line();
-                    }
-                    SessionEditField::StartSet(_) => {
-                        start_set_info = match self.session.get_start_set() {
-                            Some(set) => Line::from(vec![
-                                Span::from(stringbuffer),
-                                Span::from(format!(
-                                    "({})",
-                                    readable_duration(set.get_total_duration())
-                                )),
-                            ])
-                            .left_aligned(),
-                            None => self.get_none_set_info_line(),
-                        };
-                    }
-                    SessionEditField::Set(idx, _) => {
-                        todo!();
-                    }
-                    SessionEditField::EndSet(_) => {
-                        todo!();
-                    }
-                    SessionEditField::Repeat => {
-                        repeat_info = Line::from(vec![
-                            Span::from(REPEAT_DESCRIPTOR),
-                            Span::from(stringbuffer),
-                        ]);
-                    }
-                    SessionEditField::Intermission(_) => {
-                        todo!();
-                    }
-                }
-            }
-
-            // Apply highlighting
-            match edit_state.field {
-                SessionEditField::Title => {
-                    title_line =
-                        title_line.patch_style(Style::default().add_modifier(Modifier::REVERSED));
-                }
-                SessionEditField::StartSet(_) => {
-                    start_set_info = start_set_info
-                        .patch_style(Style::default().add_modifier(Modifier::REVERSED));
-                }
-                SessionEditField::Set(idx, _) => {
-                    sets_list_state.select(Some(idx));
-                }
-                SessionEditField::EndSet(_) => {
-                    end_set_info =
-                        end_set_info.patch_style(Style::default().add_modifier(Modifier::REVERSED));
-                }
-                SessionEditField::Repeat => {
-                    repeat_info =
-                        repeat_info.patch_style(Style::default().add_modifier(Modifier::REVERSED));
-                }
-                SessionEditField::Intermission(_) => {
-                    intermission_set_info = intermission_set_info
-                        .patch_style(Style::default().add_modifier(Modifier::REVERSED));
-                }
-            };
-        }
-
         title_line.render(sections[0], buf);
-        start_set_descriptor.render(sections[1], buf);
-        start_set_info.render(sections[2], buf);
-        sets_descriptor.render(sections[3], buf);
-        StatefulWidget::render(sets_info, sections[4], buf, &mut sets_list_state);
-        end_set_descriptor.render(sections[5], buf);
-        end_set_info.render(sections[6], buf);
-        repeat_info.render(sections[7], buf);
-        intermission_info_descriptor.render(sections[8], buf);
-        intermission_set_info.render(sections[9], buf);
-        summary_info.render(sections[10], buf);
+        StatefulWidget::render(
+            start_set_table,
+            sections[1],
+            buf,
+            &mut start_set_table_state,
+        );
+        StatefulWidget::render(setblock_table, sections[2], buf, &mut setblock_table_state);
+        StatefulWidget::render(end_set_table, sections[3], buf, &mut end_set_table_state);
+        StatefulWidget::render(repeat_table, sections[4], buf, &mut repeat_table_state);
+        StatefulWidget::render(
+            intermission_table,
+            sections[5],
+            buf,
+            &mut intermission_table_state,
+        );
+        Widget::render(summary_info_table, sections[6], buf);
     }
 }
