@@ -23,12 +23,24 @@ impl SetBlock {
         &self.sets
     }
 
+    pub fn get_mut_sets(&mut self) -> &mut Vec<Set> {
+        &mut self.sets
+    }
+
     pub fn get_repeat(&self) -> usize {
         self.repeat
     }
 
-    pub fn get_intermission(&self) -> &Option<Set> {
-        &self.intermission
+    pub fn get_intermission(&self) -> Option<&Set> {
+        self.intermission.as_ref()
+    }
+
+    pub fn get_mut_intermission(&mut self) -> Option<&mut Set> {
+        self.intermission.as_mut()
+    }
+
+    pub fn set_default_intermission(&mut self) {
+        self.intermission = Some(Set::default());
     }
 
     pub fn get_set(&self, idx: usize) -> Option<&Set> {
