@@ -135,6 +135,7 @@ impl SessionDisplayWidget {
                                 }
                             }
                         }
+                        return Some(SelectScreenEvent::SaveSessionToFile);
                     }
                     KeyCode::Char('h') => {
                         return Some(SelectScreenEvent::ToggleHints);
