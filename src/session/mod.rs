@@ -47,6 +47,10 @@ impl Session {
         self.start_set = Some(Set::default());
     }
 
+    pub fn remove_start_set(&mut self) {
+        self.start_set = None;
+    }
+
     pub fn get_end_set(&self) -> Option<&Set> {
         self.end_set.as_ref()
     }
@@ -57,6 +61,10 @@ impl Session {
 
     pub fn set_default_end_set(&mut self) {
         self.end_set = Some(Set::default());
+    }
+
+    pub fn remove_end_set(&mut self) {
+        self.end_set = None;
     }
 
     fn iter(&self) -> SessionIter<'_> {
