@@ -1,8 +1,8 @@
-use crossterm::event::{KeyCode, KeyEvent};
+use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-use crate::screens::session_select::editable_session_display_widget::{
+use crate::{screens::session_select::editable_session_display_widget::{
     NonSetEntry, SessionDisplayWidget, SessionEntry, SetEntry, SetField,
-};
+}, session::set::Set};
 use tokio::time::Duration;
 
 pub enum SelectScreenEvent {
@@ -132,6 +132,21 @@ impl SessionDisplayWidget {
                                     SetEntry::Intermission => {
                                         self.session.get_mut_setblock().remove_intermission();
                                     }
+                                }
+                            }
+                        }
+                        return Some(SelectScreenEvent::SaveSessionToFile);
+                    }
+                    KeyCode::Char('n') => {
+                        if let Some(session_edit_state) = &mut self.state {
+                            if let SessionEntry::Set(SetEntry::Set(idx)) = &session_edit_state.entry {
+                                if key_event.modifiers == KeyModifiers::CONTROL {
+                                    // insert above
+                                    self.session.get_mut_setblock().get_mut_sets().insert(*idx, Set::default());
+                                } else {
+                                    // insert below
+                                    self.session.get_mut_setblock().get_mut_sets().insert(*idx + 1, Set::default());
+                                    session_edit_state.entry = SessionEntry::Set(SetEntry::Set(idx + 1));
                                 }
                             }
                         }
