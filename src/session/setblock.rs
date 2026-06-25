@@ -145,11 +145,11 @@ impl TimePeriod for SetBlock {
             .iter()
             .map(|set| set.get_total_duration())
             .sum::<Duration>())
-            * self.repeat.try_into().unwrap();
+            * (self.repeat as u32);
         let intermissions_total_duration = match &self.intermission {
             Some(intermission) => {
                 intermission.get_total_duration()
-                    * ((self.sets.len() * self.repeat) - 1).try_into().unwrap()
+                    * ((self.sets.len() * self.repeat) - 1) as u32
             }
             None => Duration::ZERO,
         };
