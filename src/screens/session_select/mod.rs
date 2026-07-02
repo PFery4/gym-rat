@@ -7,7 +7,10 @@ use std::{
 
 use crate::{
     app::parse::list_valid_session_files,
-    screens::session_select::editable_session_display_widget::SessionDisplayWidget,
+    config,
+    screens::session_select::editable_session_display_widget::{
+        SessionDisplayWidget, input_parsing::title::SessionTitle,
+    },
     session::Session,
 };
 
@@ -34,32 +37,26 @@ pub struct SessionSelectScreen {
 impl SessionSelectScreen {
     pub fn new(session_files: Vec<PathBuf>) -> eyre::Result<Self> {
         let session = Session::try_from(session_files[0].as_path())?;
-        let title = session_files[0]
-            .file_prefix()
-            .expect("Session file names should always have a valid file prefix.")
-            .to_owned()
-            .into_string()
-            .expect("String conversion should never fail.");
+        let file = session_files[0].clone();
 
         Ok(Self {
             session_files,
             list_state: ListState::default().with_selected(Some(0)),
             state: ScreenState::Default,
-            session_display_widget: SessionDisplayWidget::new(&title, session, None),
+            session_display_widget: SessionDisplayWidget::new(Some(file), session, None),
             show_hints: false,
         })
     }
 
     pub fn update_session_files(&mut self) -> eyre::Result<()> {
         self.session_files = list_valid_session_files()?;
+        self.list_state = ListState::default().with_selected(Some(0));
         Ok(())
     }
 
     pub fn update_session_display_widget(&mut self) -> eyre::Result<()> {
-        self.session_display_widget
-            .set_session(Session::try_from(self.get_selected_session_file())?);
-        self.session_display_widget
-            .set_title(&self.get_selected_session_title());
+        let file_path = &self.get_selected_session_file().to_path_buf();
+        self.session_display_widget.load_session_file(file_path);
         Ok(())
     }
 
@@ -72,12 +69,14 @@ impl SessionSelectScreen {
     }
 
     pub fn get_selected_session_title(&self) -> String {
-        self.get_selected_session_file()
-            .file_prefix()
-            .expect("Session file names should always have a valid file prefix.")
-            .to_owned()
-            .into_string()
-            .expect("String conversion should never fail.")
+        get_file_name(self.get_selected_session_file())
+    }
+
+    pub fn get_session_file_index(&self, file_name: &str) -> Option<usize> {
+        let file_path = get_file_path(file_name);
+        self.session_files
+            .iter()
+            .position(|elem| *elem == file_path)
     }
 
     pub fn select_next_session(&mut self) -> eyre::Result<()> {
@@ -108,12 +107,45 @@ impl SessionSelectScreen {
         Ok(())
     }
 
-    pub fn save_session_to_file(&self) -> eyre::Result<()> {
-        let toml_table = toml::Table::from(
-            self.session_display_widget.get_session(), // self.get_selected_session()
-        );
+    pub fn write_session_to_file(&self, path: &Path) -> eyre::Result<()> {
+        let toml_table = toml::Table::from(self.session_display_widget.get_session());
         let table_string = toml_table.to_string();
-        let path = self.get_selected_session_file();
         Ok(fs::write(path, table_string)?)
     }
+
+    pub fn update_session_title(&mut self, old_title: Option<String>, new_title: SessionTitle) {
+        if let Some(title) = old_title {
+            let old_file_path = get_file_path(&title);
+            fs::remove_file(old_file_path);
+        }
+
+        let save_path = get_file_path(new_title.get_value());
+        self.write_session_to_file(&save_path);
+
+        self.update_session_files();
+
+        let index = self
+            .get_session_file_index(new_title.get_value())
+            .expect("todo: figure out whether this should be expected or not.");
+        self.list_state = ListState::default().with_selected(Some(index));
+
+        self.session_display_widget.set_file_path(Some(&save_path));
+    }
+}
+
+pub fn get_file_name(file_path: &Path) -> String {
+    file_path
+        .file_prefix()
+        .expect("todo: figure out whether this should be handled better.")
+        .to_owned()
+        .into_string()
+        .expect("todo: figure out whether this should be handled better.")
+}
+
+pub fn get_file_path(file_name: &str) -> PathBuf {
+    let mut file_path =
+        config::get_data_dir().expect("todo: figure out a better way to handle this");
+    file_path.push(file_name);
+    file_path.set_extension("toml");
+    file_path
 }
