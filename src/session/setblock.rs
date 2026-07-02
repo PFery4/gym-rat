@@ -148,8 +148,7 @@ impl TimePeriod for SetBlock {
             * (self.repeat as u32);
         let intermissions_total_duration = match &self.intermission {
             Some(intermission) => {
-                intermission.get_total_duration()
-                    * ((self.sets.len() * self.repeat) - 1) as u32
+                intermission.get_total_duration() * ((self.sets.len() * self.repeat) - 1) as u32
             }
             None => Duration::ZERO,
         };
