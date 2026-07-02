@@ -14,6 +14,8 @@ use ratatui::{
     widgets::{Cell, Row, StatefulWidget, Table, TableState, Widget},
 };
 
+const DEFAULT_TITLE: &str = "";
+
 const DESCRIPTION_START_SET: &str = "Start with:";
 const DESCRIPTION_SETBLOCK: &str = "Sets:";
 const DESCRIPTION_END_SET: &str = "End with:";
@@ -27,6 +29,10 @@ const COLOR_FG: Color = Color::Reset;
 const COLOR_FG_DESCRIPTION_LINE: Color = Color::Gray;
 
 impl SessionDisplayWidget {
+    fn get_ui_title(&self) -> String {
+        self.get_title().unwrap_or(DEFAULT_TITLE.to_string())
+    }
+
     fn get_set_cell_widths(&self) -> [Constraint; 2] {
         [Constraint::Fill(1), Constraint::Length(7)]
     }
@@ -58,7 +64,7 @@ impl Widget for &SessionDisplayWidget {
     where
         Self: Sized,
     {
-        let mut title_info = self.title.as_str();
+        let mut title_info = self.get_ui_title();
         let mut start_set_info = self.get_set_fields(self.session.get_start_set());
         let mut setblock_info = self
             .session
@@ -77,7 +83,7 @@ impl Widget for &SessionDisplayWidget {
             if let Some(stringbuffer) = &edit_state.buffer {
                 match (&edit_state.entry, &edit_state.field) {
                     (SessionEntry::NonSet(NonSetEntry::Title), _) => {
-                        title_info = stringbuffer;
+                        title_info = stringbuffer.clone();
                     }
                     (SessionEntry::Set(SetEntry::StartSet), SetField::Name) => {
                         start_set_info.0 = stringbuffer;
