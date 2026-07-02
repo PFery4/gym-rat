@@ -1,7 +1,10 @@
-use crate::session::Session;
+use std::path::{Path, PathBuf};
+
+use crate::{screens::session_select::get_file_name, session::Session};
 use color_eyre::eyre;
 
 pub mod event_handling;
+pub mod input_parsing;
 pub mod ui;
 
 #[derive(Debug)]
@@ -49,18 +52,30 @@ impl Default for SessionEditState {
 
 #[derive(Debug)]
 pub struct SessionDisplayWidget {
-    title: String,
+    file_path: Option<PathBuf>,
     session: Session,
     state: Option<SessionEditState>,
 }
 
 impl SessionDisplayWidget {
-    pub fn new(title: &str, session: Session, state: Option<SessionEditState>) -> Self {
+    pub fn new(
+        file_path: Option<PathBuf>,
+        session: Session,
+        state: Option<SessionEditState>,
+    ) -> Self {
         Self {
-            title: title.to_string(),
+            file_path,
             session,
             state,
         }
+    }
+
+    pub fn get_file_path(&self) -> Option<&Path> {
+        self.file_path.as_ref().map(|v| &**v)
+    }
+
+    pub fn set_file_path(&mut self, file_path: Option<&Path>) {
+        self.file_path = file_path.map(|v| v.to_path_buf());
     }
 
     pub fn get_session(&self) -> &Session {
@@ -75,12 +90,8 @@ impl SessionDisplayWidget {
         self.session = session;
     }
 
-    pub fn get_title(&self) -> &str {
-        &self.title
-    }
-
-    pub fn set_title(&mut self, title: &str) {
-        self.title = title.to_string();
+    pub fn get_title(&self) -> Option<String> {
+        self.file_path.as_ref().map(|v| get_file_name(v))
     }
 
     pub fn initiate_edit_state(&mut self) {
@@ -89,6 +100,11 @@ impl SessionDisplayWidget {
 
     pub fn reset_edit_state(&mut self) {
         self.state = None;
+    }
+
+    pub fn load_session_file(&mut self, file_path: &Path) {
+        self.set_file_path(Some(file_path));
+        self.set_session(Session::try_from(file_path).expect("todo: improve this."));
     }
 
     pub fn select_next_entry(&mut self) -> eyre::Result<()> {
