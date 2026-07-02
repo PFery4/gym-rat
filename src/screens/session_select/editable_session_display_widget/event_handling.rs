@@ -3,6 +3,7 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use crate::{
     screens::session_select::editable_session_display_widget::{
         NonSetEntry, SessionDisplayWidget, SessionEntry, SetEntry, SetField,
+        input_parsing::title::SessionTitle,
     },
     session::set::Set,
 };
@@ -12,6 +13,7 @@ pub enum SelectScreenEvent {
     SaveSessionToFile,
     StopEditingSession,
     ToggleHints,
+    UpdateSessionTitle(Option<String>, SessionTitle),
 }
 
 impl SessionDisplayWidget {
@@ -33,16 +35,18 @@ impl SessionDisplayWidget {
                         match (&session_edit_state.entry, &session_edit_state.field) {
                             (SessionEntry::NonSet(non_set_entry), _) => match non_set_entry {
                                 NonSetEntry::Title => {
-                                    // TODO: some kind of input validation. Make sure it's a valid file name.
-
-                                    todo!();
+                                    let new_title = SessionTitle::new(string)
+                                        .expect("todo: replace this with a loop that exits upon a correct title.");
+                                    *buffer = None;
+                                    return Some(SelectScreenEvent::UpdateSessionTitle(
+                                        self.get_title(),
+                                        new_title,
+                                    ));
                                 }
                                 NonSetEntry::Repeat => {
-                                    // TODO: some kind of input validation.
-
                                     let repeat_value = string
                                         .parse::<usize>()
-                                        .expect("We'll do error handling later");
+                                        .expect("todo: replace this with a loop that exits upon a correct title.");
 
                                     session.get_mut_setblock().set_repeat(repeat_value);
                                 }
@@ -82,12 +86,9 @@ impl SessionDisplayWidget {
                                         set_to_modify.set_name(string);
                                     }
                                     SetField::Duration => {
-                                        // TODO: some kind of input validation, and if we don't get a valid duration,
-                                        // prompt the user to try again.
-
                                         let duration = string
                                             .parse::<u64>()
-                                            .expect("we'll do error handling I swear");
+                                            .expect("todo: replace this with a loop that exits upon a correct title.");
                                         let (mm, ss) = (duration / 100, duration % 100);
                                         let secs = mm * 60 + ss;
                                         let duration = Duration::from_secs(secs);
