@@ -1,7 +1,6 @@
 use std::path::{Path, PathBuf};
 
 use crate::{screens::session_select::get_file_name, session::Session};
-use color_eyre::eyre;
 
 pub mod event_handling;
 pub mod input_parsing;
@@ -107,11 +106,9 @@ impl SessionDisplayWidget {
         self.set_session(Session::try_from(file_path).expect("todo: improve this."));
     }
 
-    pub fn select_next_entry(&mut self) -> eyre::Result<()> {
+    pub fn select_next_entry(&mut self) {
         let Some(edit_state) = &mut self.state else {
-            return Err(eyre::eyre!(
-                "self.state should be Some(SessionEditState{{ ... }})."
-            ));
+            return ();
         };
         match edit_state.entry {
             SessionEntry::NonSet(NonSetEntry::Title) => {
@@ -137,14 +134,11 @@ impl SessionDisplayWidget {
                 edit_state.entry = SessionEntry::NonSet(NonSetEntry::Title);
             }
         }
-        Ok(())
     }
 
-    pub fn select_previous_entry(&mut self) -> eyre::Result<()> {
+    pub fn select_previous_entry(&mut self) {
         let Some(edit_state) = &mut self.state else {
-            return Err(eyre::eyre!(
-                "self.state should be Some(SessionEditState{{ ... }})."
-            ));
+            return ();
         };
         match edit_state.entry {
             SessionEntry::NonSet(NonSetEntry::Title) => {
@@ -172,7 +166,6 @@ impl SessionDisplayWidget {
                 edit_state.entry = SessionEntry::NonSet(NonSetEntry::Repeat);
             }
         }
-        Ok(())
     }
 
     pub fn toggle_set_edit_field(&mut self) {
