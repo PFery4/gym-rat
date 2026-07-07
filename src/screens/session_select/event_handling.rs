@@ -14,6 +14,7 @@ use crate::{
     session::Session,
 };
 use crossterm::event::{KeyCode, KeyEvent};
+use ratatui::widgets::ListState;
 use std::fs;
 
 impl EventHandler for SessionSelectScreen {
@@ -54,6 +55,7 @@ impl SessionSelectScreen {
                 return Some(AppEvent::ToggleHintsEvent);
             }
             KeyCode::Backspace | KeyCode::Esc => {
+                self.list_state = ListState::default();
                 return Some(AppEvent::SwitchScreenEvent(CurrentScreen::MainMenu));
             }
             KeyCode::Char('k') | KeyCode::Up => {
