@@ -11,7 +11,6 @@ use crate::{
     screens::session_select::editable_session_display_widget::{
         SessionDisplayWidget, input_parsing::title::SessionTitle,
     },
-    session::Session,
 };
 
 pub mod editable_session_display_widget;
@@ -22,6 +21,7 @@ pub mod ui;
 pub enum ScreenState {
     Default,
     DeletePopup,
+    NewSessionPopup(String),
     SessionEdit,
 }
 
@@ -35,17 +35,14 @@ pub struct SessionSelectScreen {
 }
 
 impl SessionSelectScreen {
-    pub fn new(session_files: Vec<PathBuf>) -> eyre::Result<Self> {
-        let session = Session::try_from(session_files[0].as_path())?;
-        let file = session_files[0].clone();
-
-        Ok(Self {
+    pub fn new(session_files: Vec<PathBuf>) -> Self {
+        Self {
             session_files,
             list_state: ListState::default().with_selected(Some(0)),
             state: ScreenState::Default,
-            session_display_widget: SessionDisplayWidget::new(Some(file), session, None),
+            session_display_widget: SessionDisplayWidget::default(),
             show_hints: false,
-        })
+        }
     }
 
     pub fn update_session_files(&mut self) -> eyre::Result<()> {
@@ -108,7 +105,11 @@ impl SessionSelectScreen {
     }
 
     pub fn write_session_to_file(&self, path: &Path) -> eyre::Result<()> {
-        let toml_table = toml::Table::from(self.session_display_widget.get_session());
+        let toml_table = toml::Table::from(
+            self.session_display_widget
+                .get_session()
+                .expect("todo: handle this"),
+        );
         let table_string = toml_table.to_string();
         Ok(fs::write(path, table_string)?)
     }
