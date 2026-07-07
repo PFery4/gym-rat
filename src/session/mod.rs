@@ -3,7 +3,10 @@ use std::{fs, path::Path};
 use tokio::time::Duration;
 use toml::{self, Value::Table};
 
-use crate::session::{set::Set, setblock::SetBlock, time_period::TimePeriod};
+use crate::{
+    config,
+    session::{set::Set, setblock::SetBlock, time_period::TimePeriod},
+};
 
 pub mod set;
 pub mod setblock;
@@ -152,6 +155,23 @@ impl Session {
         self.elapsed_duration = duration;
 
         is_moving_to_a_new_set
+    }
+}
+
+impl Default for Session {
+    fn default() -> Self {
+        // read default from default config
+        let mut default_session_path = config::get_config_dir()
+            .expect("the data dir should be valid (todo: maybe handle this better)");
+        default_session_path.push(config::defaults::session::DEFAULT_SESSION_FILE_NAME);
+
+        Self::try_from(default_session_path.as_path()).expect(
+            format!(
+                "default session file should be valid: {:?}\n(todo, maybe handle this better)",
+                default_session_path
+            )
+            .as_str(),
+        )
     }
 }
 
