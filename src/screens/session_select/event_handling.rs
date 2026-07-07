@@ -36,13 +36,11 @@ impl SessionSelectScreen {
                 return Some(AppEvent::ToggleHintsEvent);
             }
             KeyCode::Char('d') => {
-                // delete the selected session file
-                let session_file_path = &self.session_files[self.list_state.selected().unwrap()];
-                fs::remove_file(session_file_path).unwrap();
-                self.update_session_files().unwrap();
-                if *self.list_state.selected_mut() == Some(self.session_files.len()) {
-                    *self.list_state.selected_mut() = Some(self.session_files.len() - 1);
-                };
+                let selected_idx = self.list_state.selected()?;
+                let session_file_path = self.session_files[selected_idx].as_path();
+
+                fs::remove_file(session_file_path);
+                self.update_session_files();
             }
             _ => {}
         }
@@ -129,7 +127,7 @@ impl SessionSelectScreen {
         if let Some(select_screen_event) = self.session_display_widget.handle_events(key_event) {
             match select_screen_event {
                 SelectScreenEvent::SaveSessionToFile => {
-                    self.write_session_to_file(self.get_selected_session_file());
+                    self.write_session_to_file(self.get_selected_session_file()?);
                 }
                 SelectScreenEvent::StopEditingSession => {
                     self.state = ScreenState::Default;
