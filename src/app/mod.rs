@@ -60,7 +60,7 @@ impl App {
             config: config,
             current_screen: CurrentScreen::MainMenu,
             main_menu_screen: MainMenuScreen::new(),
-            session_select_screen: SessionSelectScreen::new(session_files)?,
+            session_select_screen: SessionSelectScreen::new(session_files),
             countdown_timer_screen: None,
             events: EventHandler::new(),
             audio_player: AudioPlayer::new(),
