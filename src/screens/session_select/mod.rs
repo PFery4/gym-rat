@@ -53,9 +53,8 @@ impl SessionSelectScreen {
         let selected_file = self
             .get_selected_session_file()
             .map(|item| item.to_path_buf());
-        let session_display_widget = &mut self.session_display_widget;
         if let Some(file) = selected_file {
-            session_display_widget.load_session_file(&file);
+            self.session_display_widget.load_session_file(&file);
         }
     }
 
