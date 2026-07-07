@@ -30,7 +30,10 @@ impl SessionDisplayWidget {
                 match key_event.code {
                     // Save a field value
                     KeyCode::Enter => {
-                        let session = &mut self.session;
+                        let session = self
+                            .session
+                            .as_mut()
+                            .expect("self.session should always be initialized");
 
                         match (&session_edit_state.entry, &session_edit_state.field) {
                             (SessionEntry::NonSet(non_set_entry), _) => match non_set_entry {
@@ -123,18 +126,22 @@ impl SessionDisplayWidget {
                     KeyCode::Backspace => {
                         if let Some(session_edit_state) = &self.state {
                             if let SessionEntry::Set(set_entry) = &session_edit_state.entry {
+                                let session = self
+                                    .session
+                                    .as_mut()
+                                    .expect("self.session should always be initialized");
                                 match set_entry {
                                     SetEntry::StartSet => {
-                                        self.session.remove_start_set();
+                                        session.remove_start_set();
                                     }
                                     SetEntry::Set(idx) => {
-                                        self.session.get_mut_setblock().get_mut_sets().remove(*idx);
+                                        session.get_mut_setblock().get_mut_sets().remove(*idx);
                                     }
                                     SetEntry::EndSet => {
-                                        self.session.remove_end_set();
+                                        session.remove_end_set();
                                     }
                                     SetEntry::Intermission => {
-                                        self.session.get_mut_setblock().remove_intermission();
+                                        session.get_mut_setblock().remove_intermission();
                                     }
                                 }
                             }
@@ -148,12 +155,16 @@ impl SessionDisplayWidget {
                                 if key_event.modifiers == KeyModifiers::CONTROL {
                                     // insert above
                                     self.session
+                                        .as_mut()
+                                        .expect("self.session should always be initialized")
                                         .get_mut_setblock()
                                         .get_mut_sets()
                                         .insert(*idx, Set::default());
                                 } else {
                                     // insert below
                                     self.session
+                                        .as_mut()
+                                        .expect("self.session should always be initialized")
                                         .get_mut_setblock()
                                         .get_mut_sets()
                                         .insert(*idx + 1, Set::default());

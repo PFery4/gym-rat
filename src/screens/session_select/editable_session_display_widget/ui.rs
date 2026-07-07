@@ -11,7 +11,7 @@ use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
     style::{Color, Modifier, Style},
     text::Line,
-    widgets::{Cell, Row, StatefulWidget, Table, TableState, Widget},
+    widgets::{Cell, Paragraph, Row, StatefulWidget, Table, TableState, Widget},
 };
 
 const DEFAULT_TITLE: &str = "";
@@ -64,20 +64,23 @@ impl Widget for &SessionDisplayWidget {
     where
         Self: Sized,
     {
+        let Some(session) = self.session.as_ref() else {
+            render_no_session(area, buf);
+            return ();
+        };
+
         let mut title_info = self.get_ui_title();
-        let mut start_set_info = self.get_set_fields(self.session.get_start_set());
-        let mut setblock_info = self
-            .session
+        let mut start_set_info = self.get_set_fields(session.get_start_set());
+        let mut setblock_info = session
             .get_setblock()
             .get_sets()
             .iter()
             .map(|set| self.get_set_fields(Some(set)))
             .collect::<Vec<_>>();
-        let mut end_set_info = self.get_set_fields(self.session.get_end_set());
-        let binding_repeat = self.session.get_setblock().get_repeat().to_string();
+        let mut end_set_info = self.get_set_fields(session.get_end_set());
+        let binding_repeat = session.get_setblock().get_repeat().to_string();
         let mut repeat_info = binding_repeat.as_str();
-        let mut intermission_info =
-            self.get_set_fields(self.session.get_setblock().get_intermission());
+        let mut intermission_info = self.get_set_fields(session.get_setblock().get_intermission());
 
         if let Some(edit_state) = &self.state {
             if let Some(stringbuffer) = &edit_state.buffer {
@@ -161,12 +164,12 @@ impl Widget for &SessionDisplayWidget {
             format!(
                 "{} {}",
                 DESCRIPTION_NUMBER_OF_SETS,
-                self.session.get_total_amount_of_sets()
+                session.get_total_amount_of_sets()
             ),
             format!(
                 "{} ({})",
                 DESCRIPTION_TOTAL_DURATION,
-                readable_duration(self.session.get_total_duration())
+                readable_duration(session.get_total_duration())
             ),
         ]);
         let summary_info_table = Table::new(
@@ -216,7 +219,7 @@ impl Widget for &SessionDisplayWidget {
             .constraints([
                 Constraint::Length(1),
                 Constraint::Length(2),
-                Constraint::Length(self.session.get_setblock().get_sets().len() as u16 + 1),
+                Constraint::Length(session.get_setblock().get_sets().len() as u16 + 1),
                 Constraint::Length(2),
                 Constraint::Length(1),
                 Constraint::Length(2),
@@ -242,4 +245,9 @@ impl Widget for &SessionDisplayWidget {
         );
         Widget::render(summary_info_table, sections[6], buf);
     }
+}
+
+fn render_no_session(area: Rect, buf: &mut ratatui::prelude::Buffer) {
+    let text = Paragraph::new("WIP").style(Style::default()).centered();
+    text.render(area, buf);
 }
