@@ -52,14 +52,24 @@ impl Default for SessionEditState {
 #[derive(Debug)]
 pub struct SessionDisplayWidget {
     file_path: Option<PathBuf>,
-    session: Session,
+    session: Option<Session>,
     state: Option<SessionEditState>,
+}
+
+impl Default for SessionDisplayWidget {
+    fn default() -> Self {
+        Self {
+            file_path: None,
+            session: None,
+            state: None,
+        }
+    }
 }
 
 impl SessionDisplayWidget {
     pub fn new(
         file_path: Option<PathBuf>,
-        session: Session,
+        session: Option<Session>,
         state: Option<SessionEditState>,
     ) -> Self {
         Self {
@@ -77,16 +87,16 @@ impl SessionDisplayWidget {
         self.file_path = file_path.map(|v| v.to_path_buf());
     }
 
-    pub fn get_session(&self) -> &Session {
-        &self.session
+    pub fn get_session(&self) -> Option<&Session> {
+        self.session.as_ref()
     }
 
-    pub fn get_mut_session(&mut self) -> &mut Session {
-        &mut self.session
+    pub fn get_mut_session(&mut self) -> Option<&mut Session> {
+        self.session.as_mut()
     }
 
     pub fn set_session(&mut self, session: Session) {
-        self.session = session;
+        self.session = Some(session);
     }
 
     pub fn get_title(&self) -> Option<String> {
@@ -110,6 +120,9 @@ impl SessionDisplayWidget {
         let Some(edit_state) = &mut self.state else {
             return ();
         };
+        let Some(session) = &mut self.session else {
+            return ();
+        };
         match edit_state.entry {
             SessionEntry::NonSet(NonSetEntry::Title) => {
                 edit_state.entry = SessionEntry::Set(SetEntry::StartSet);
@@ -118,7 +131,7 @@ impl SessionDisplayWidget {
                 edit_state.entry = SessionEntry::Set(SetEntry::Set(0));
             }
             SessionEntry::Set(SetEntry::Set(idx)) => {
-                if idx == self.session.get_setblock().get_sets().len() - 1 {
+                if idx == session.get_setblock().get_sets().len() - 1 {
                     edit_state.entry = SessionEntry::Set(SetEntry::EndSet);
                 } else {
                     edit_state.entry = SessionEntry::Set(SetEntry::Set(idx + 1));
@@ -140,6 +153,9 @@ impl SessionDisplayWidget {
         let Some(edit_state) = &mut self.state else {
             return ();
         };
+        let Some(session) = &mut self.session else {
+            return ();
+        };
         match edit_state.entry {
             SessionEntry::NonSet(NonSetEntry::Title) => {
                 edit_state.entry = SessionEntry::Set(SetEntry::Intermission);
@@ -155,9 +171,8 @@ impl SessionDisplayWidget {
                 }
             }
             SessionEntry::Set(SetEntry::EndSet) => {
-                edit_state.entry = SessionEntry::Set(SetEntry::Set(
-                    self.session.get_setblock().get_sets().len() - 1,
-                ));
+                edit_state.entry =
+                    SessionEntry::Set(SetEntry::Set(session.get_setblock().get_sets().len() - 1));
             }
             SessionEntry::NonSet(NonSetEntry::Repeat) => {
                 edit_state.entry = SessionEntry::Set(SetEntry::EndSet);
