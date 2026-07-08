@@ -11,9 +11,6 @@ impl EventHandler for CountDownTimerScreen {
         };
 
         match key_event.code {
-            KeyCode::Char('h') => {
-                return Some(AppEvent::ToggleHintsEvent);
-            }
             KeyCode::Backspace | KeyCode::Esc | KeyCode::Char('q') => {
                 return Some(AppEvent::SetupSessionEvent(None));
             }

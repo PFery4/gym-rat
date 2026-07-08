@@ -9,9 +9,6 @@ use crossterm::event::{KeyCode, KeyEvent};
 impl EventHandler for MainMenuScreen {
     fn handle_events(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
         match key_event.code {
-            KeyCode::Char('h') => {
-                return Some(AppEvent::ToggleHintsEvent);
-            }
             KeyCode::Esc | KeyCode::Char('q') => {
                 return Some(AppEvent::Quit);
             }

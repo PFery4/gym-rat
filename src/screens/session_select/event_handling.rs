@@ -32,9 +32,6 @@ impl EventHandler for SessionSelectScreen {
 impl SessionSelectScreen {
     fn handle_events_in_delete_popup_state(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
         match key_event.code {
-            KeyCode::Char('h') => {
-                return Some(AppEvent::ToggleHintsEvent);
-            }
             KeyCode::Char('d') => {
                 let selected_idx = self.list_state.selected()?;
                 let session_file_path = self.session_files[selected_idx].as_path();
@@ -50,9 +47,6 @@ impl SessionSelectScreen {
 
     fn handle_events_in_default_state(&mut self, key_event: KeyEvent) -> Option<AppEvent> {
         match key_event.code {
-            KeyCode::Char('h') => {
-                return Some(AppEvent::ToggleHintsEvent);
-            }
             KeyCode::Backspace | KeyCode::Esc => {
                 self.list_state = ListState::default();
                 return Some(AppEvent::SwitchScreenEvent(CurrentScreen::MainMenu));
@@ -135,9 +129,6 @@ impl SessionSelectScreen {
                 }
                 SelectScreenEvent::StopEditingSession => {
                     self.state = ScreenState::Default;
-                }
-                SelectScreenEvent::ToggleHints => {
-                    return Some(AppEvent::ToggleHintsEvent);
                 }
                 SelectScreenEvent::UpdateSessionTitle(old_title, new_title) => {
                     self.update_session_title(old_title, new_title);

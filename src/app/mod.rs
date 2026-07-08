@@ -127,6 +127,9 @@ impl App {
             KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 self.events.send(AppEvent::Quit);
             }
+            KeyCode::Char('h' | 'H') if key_event.modifiers == KeyModifiers::CONTROL => {
+                self.events.send(AppEvent::ToggleHintsEvent);
+            }
             _ => {
                 if let Some(app_event) = match self.current_screen {
                     CurrentScreen::MainMenu => event_handling::EventHandler::handle_events(

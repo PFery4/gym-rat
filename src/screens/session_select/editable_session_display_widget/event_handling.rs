@@ -12,7 +12,6 @@ use tokio::time::Duration;
 pub enum SelectScreenEvent {
     SaveSessionToFile,
     StopEditingSession,
-    ToggleHints,
     UpdateSessionTitle(Option<String>, SessionTitle),
 }
 
@@ -174,9 +173,6 @@ impl SessionDisplayWidget {
                             }
                         }
                         return Some(SelectScreenEvent::SaveSessionToFile);
-                    }
-                    KeyCode::Char('h') => {
-                        return Some(SelectScreenEvent::ToggleHints);
                     }
                     KeyCode::Char('k') | KeyCode::Up => {
                         self.select_previous_entry();
