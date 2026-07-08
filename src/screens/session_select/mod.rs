@@ -1,4 +1,4 @@
-use color_eyre::eyre;
+use color_eyre::eyre::{self, OptionExt};
 use ratatui::widgets::ListState;
 use std::{
     fs,
@@ -104,7 +104,7 @@ impl SessionSelectScreen {
         let toml_table = toml::Table::from(
             self.session_display_widget
                 .get_session()
-                .expect("todo: handle this"),
+                .ok_or_eyre("No Session currently loaded within the Editor: no Session to save")?,
         );
         let table_string = toml_table.to_string();
         Ok(fs::write(path, table_string)?)
