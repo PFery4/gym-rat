@@ -104,7 +104,9 @@ impl SessionSelectScreen {
                     .expect("todo: if invalid title, prompt the user to try again.");
 
                 self.session_display_widget.set_file_path(Some(
-                    session_file::get_file_path(session_title.get_value()).as_path(),
+                    session_file::get_file_path(session_title.get_value())
+                        .expect("Failed to get file path")
+                        .as_path(),
                 ));
 
                 // instantiate a default session

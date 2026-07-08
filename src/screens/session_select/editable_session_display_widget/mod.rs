@@ -102,7 +102,7 @@ impl SessionDisplayWidget {
     pub fn get_title(&self) -> Option<String> {
         self.file_path
             .as_ref()
-            .map(|v| session_file::get_file_name(v))
+            .map(|v| session_file::get_file_name(v).expect("Failed to get file name"))
     }
 
     pub fn initiate_edit_state(&mut self) {

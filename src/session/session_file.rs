@@ -1,19 +1,18 @@
 use crate::config;
+use color_eyre::eyre::{self, OptionExt};
 use std::path::{Path, PathBuf};
 
-pub fn get_file_name(file_path: &Path) -> String {
-    file_path
+pub fn get_file_name(file_path: &Path) -> eyre::Result<String> {
+    Ok(file_path
         .file_prefix()
-        .expect("todo: figure out whether this should be handled better.")
+        .ok_or_eyre("No file name")?
         .to_owned()
         .into_string()
-        .expect("todo: figure out whether this should be handled better.")
+        .map_err(|e| eyre::eyre!(format!("File name contains invalid Unicode data: {:?}", e)))?)
 }
 
-pub fn get_file_path(file_name: &str) -> PathBuf {
-    let mut file_path =
-        config::get_data_dir().expect("todo: figure out a better way to handle this");
-    file_path.push(file_name);
-    file_path.set_extension("toml");
-    file_path
+pub fn get_file_path(file_name: &str) -> eyre::Result<PathBuf> {
+    Ok(config::get_data_dir()?
+        .join(file_name)
+        .with_extension("toml"))
 }
