@@ -108,7 +108,7 @@ impl SessionSelectScreen {
                     .set_file_path(Some(get_file_path(session_title.get_value()).as_path()));
 
                 // instantiate a default session
-                let default_session = Session::default();
+                let default_session = Session::try_default().expect("todo: fix this");
                 self.session_display_widget.set_session(default_session);
 
                 // initiate the edit state
