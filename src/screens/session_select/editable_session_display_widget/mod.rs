@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use crate::{screens::session_select::get_file_name, session::Session};
+use crate::session::{Session, session_file};
 
 pub mod event_handling;
 pub mod input_parsing;
@@ -100,7 +100,9 @@ impl SessionDisplayWidget {
     }
 
     pub fn get_title(&self) -> Option<String> {
-        self.file_path.as_ref().map(|v| get_file_name(v))
+        self.file_path
+            .as_ref()
+            .map(|v| session_file::get_file_name(v))
     }
 
     pub fn initiate_edit_state(&mut self) {

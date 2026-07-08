@@ -7,10 +7,10 @@ use std::{
 
 use crate::{
     app::parse::list_valid_session_files,
-    config,
     screens::session_select::editable_session_display_widget::{
         SessionDisplayWidget, input_parsing::title::SessionTitle,
     },
+    session::session_file,
 };
 
 pub mod editable_session_display_widget;
@@ -63,11 +63,13 @@ impl SessionSelectScreen {
     }
 
     pub fn get_selected_session_title(&self) -> Option<String> {
-        Some(get_file_name(self.get_selected_session_file()?))
+        Some(session_file::get_file_name(
+            self.get_selected_session_file()?,
+        ))
     }
 
     pub fn get_session_file_index(&self, file_name: &str) -> Option<usize> {
-        let file_path = get_file_path(file_name);
+        let file_path = session_file::get_file_path(file_name);
         self.session_files
             .iter()
             .position(|elem| *elem == file_path)
@@ -112,11 +114,11 @@ impl SessionSelectScreen {
 
     pub fn update_session_title(&mut self, old_title: Option<String>, new_title: SessionTitle) {
         if let Some(title) = old_title {
-            let old_file_path = get_file_path(&title);
+            let old_file_path = session_file::get_file_path(&title);
             fs::remove_file(old_file_path);
         }
 
-        let save_path = get_file_path(new_title.get_value());
+        let save_path = session_file::get_file_path(new_title.get_value());
         self.write_session_to_file(&save_path);
 
         self.update_session_files();
@@ -128,21 +130,4 @@ impl SessionSelectScreen {
 
         self.session_display_widget.set_file_path(Some(&save_path));
     }
-}
-
-pub fn get_file_name(file_path: &Path) -> String {
-    file_path
-        .file_prefix()
-        .expect("todo: figure out whether this should be handled better.")
-        .to_owned()
-        .into_string()
-        .expect("todo: figure out whether this should be handled better.")
-}
-
-pub fn get_file_path(file_name: &str) -> PathBuf {
-    let mut file_path =
-        config::get_data_dir().expect("todo: figure out a better way to handle this");
-    file_path.push(file_name);
-    file_path.set_extension("toml");
-    file_path
 }

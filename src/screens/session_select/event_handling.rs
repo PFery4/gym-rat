@@ -8,10 +8,9 @@ use crate::{
             editable_session_display_widget::{
                 event_handling::SelectScreenEvent, input_parsing::title::SessionTitle,
             },
-            get_file_path,
         },
     },
-    session::Session,
+    session::{Session, session_file},
 };
 use crossterm::event::{KeyCode, KeyEvent};
 use ratatui::widgets::ListState;
@@ -104,8 +103,9 @@ impl SessionSelectScreen {
                 let session_title = SessionTitle::new(&string_buffer)
                     .expect("todo: if invalid title, prompt the user to try again.");
 
-                self.session_display_widget
-                    .set_file_path(Some(get_file_path(session_title.get_value()).as_path()));
+                self.session_display_widget.set_file_path(Some(
+                    session_file::get_file_path(session_title.get_value()).as_path(),
+                ));
 
                 // instantiate a default session
                 let default_session = Session::try_default().expect("todo: fix this");
