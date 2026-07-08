@@ -113,24 +113,32 @@ impl SessionSelectScreen {
         Ok(fs::write(path, table_string)?)
     }
 
-    pub fn update_session_title(&mut self, old_title: Option<String>, new_title: SessionTitle) {
+    pub fn update_session_title(
+        &mut self,
+        old_title: Option<String>,
+        new_title: SessionTitle,
+    ) -> eyre::Result<()> {
         if let Some(title) = old_title {
-            let old_file_path =
-                session_file::get_file_path(&title).expect("Failed to get file path");
-            fs::remove_file(old_file_path);
+            let old_file_path = session_file::get_file_path(&title)?;
+            fs::remove_file(old_file_path)?;
         }
 
-        let save_path =
-            session_file::get_file_path(new_title.get_value()).expect("Failed to get file path");
-        self.write_session_to_file(&save_path);
+        let save_path = session_file::get_file_path(new_title.get_value())?;
+        self.write_session_to_file(&save_path)?;
 
-        self.update_session_files();
+        self.update_session_files()?;
 
         let index = self
             .get_session_file_index(new_title.get_value())
-            .expect("todo: figure out whether this should be expected or not.");
+            .ok_or_eyre(
+                "A file has been saved with the new title \
+                and the list of session files has been updated: \
+                finding a valid session file index should not fail.",
+            )?;
         self.list_state = ListState::default().with_selected(Some(index));
 
         self.session_display_widget.set_file_path(Some(&save_path));
+
+        Ok(())
     }
 }
