@@ -83,8 +83,6 @@ impl SessionDisplayWidget {
 
                                 match set_field {
                                     SetField::Name => {
-                                        // TODO: some kind of input validation
-
                                         set_to_modify.set_name(string);
                                     }
                                     SetField::Duration => {
@@ -122,6 +120,9 @@ impl SessionDisplayWidget {
                         self.reset_edit_state();
                         return Some(SelectScreenEvent::StopEditingSession);
                     }
+                    KeyCode::Char('s') if key_event.modifiers == KeyModifiers::CONTROL => {
+                        return Some(SelectScreenEvent::SaveSessionToFile);
+                    }
                     KeyCode::Backspace => {
                         if let Some(session_edit_state) = &self.state {
                             if let SessionEntry::Set(set_entry) = &session_edit_state.entry {
@@ -145,7 +146,6 @@ impl SessionDisplayWidget {
                                 }
                             }
                         }
-                        return Some(SelectScreenEvent::SaveSessionToFile);
                     }
                     KeyCode::Char('n') => {
                         if let Some(session_edit_state) = &mut self.state {
@@ -172,7 +172,6 @@ impl SessionDisplayWidget {
                                 }
                             }
                         }
-                        return Some(SelectScreenEvent::SaveSessionToFile);
                     }
                     KeyCode::Char('k') | KeyCode::Up => {
                         self.select_previous_entry();
@@ -186,9 +185,15 @@ impl SessionDisplayWidget {
                     KeyCode::Right if matches!(session_edit_state.field, SetField::Name) => {
                         self.toggle_set_edit_field();
                     }
-                    KeyCode::Left if matches!(session_edit_state.field, SetField::Duration) => {
-                        self.toggle_set_edit_field();
-                    }
+                    KeyCode::Left => match session_edit_state.field {
+                        SetField::Name => {
+                            self.reset_edit_state();
+                            return Some(SelectScreenEvent::StopEditingSession);
+                        }
+                        SetField::Duration => {
+                            self.toggle_set_edit_field();
+                        }
+                    },
                     KeyCode::Char('e') | KeyCode::Enter => {
                         // begin writing into a buffer
                         *buffer = Some(String::default());
