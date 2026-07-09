@@ -37,11 +37,11 @@ impl SessionDisplayWidget {
                         match (&session_edit_state.entry, &session_edit_state.field) {
                             (SessionEntry::NonSet(non_set_entry), _) => match non_set_entry {
                                 NonSetEntry::Title => {
-                                    let new_title = SessionTitle::new(string)
+                                    let new_title = SessionTitle::try_from(string.as_str())
                                         .expect("todo: replace this with a loop that exits upon a correct title.");
                                     *buffer = None;
                                     return Some(SelectScreenEvent::UpdateSessionTitle(
-                                        self.get_title(),
+                                        self.get_title().map(|elem| elem.get_value().to_string()),
                                         new_title,
                                     ));
                                 }
