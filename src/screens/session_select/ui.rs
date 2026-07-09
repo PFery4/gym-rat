@@ -82,21 +82,6 @@ impl Widget for &mut SessionSelectScreen {
             popup_par.render(popup_area, buf);
         }
 
-        if let ScreenState::NewSessionPopup(string_buffer) = &self.state {
-            let popup_block = Block::default()
-                .borders(Borders::NONE)
-                .style(Style::default());
-            let popup_text = format!("Enter new Session Title:\n{}", string_buffer);
-
-            let popup_par = Paragraph::new(Text::styled(popup_text, Style::default()))
-                .block(popup_block)
-                .fg(Color::Red)
-                .bg(Color::LightBlue);
-
-            Clear.render(body_sections[0], buf);
-            popup_par.render(body_sections[0], buf);
-        }
-
         if self.show_hints {
             let command_hint_block = Block::default();
             let hint_text = command_hints::SESSION_SELECT_HINT;

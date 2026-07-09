@@ -22,7 +22,6 @@ pub enum ScreenState {
     #[default]
     Default,
     DeletePopup,
-    NewSessionPopup(String),
     SessionEdit,
 }
 
