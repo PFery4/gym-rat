@@ -61,13 +61,6 @@ impl SessionSelectScreen {
         Some(self.session_files[self.list_state.selected()?].as_path())
     }
 
-    pub fn get_selected_session_title(&self) -> Option<String> {
-        Some(
-            session_file::get_file_name(self.get_selected_session_file()?)
-                .expect("Failed to get file name"),
-        )
-    }
-
     pub fn get_session_file_index(&self, file_name: &str) -> Option<usize> {
         let file_path = session_file::get_file_path(file_name).expect("Failed to get file path");
         self.session_files
@@ -136,7 +129,7 @@ impl SessionSelectScreen {
             )?;
         self.list_state = ListState::default().with_selected(Some(index));
 
-        self.session_display_widget.set_file_path(Some(&save_path));
+        self.session_display_widget.set_title(new_title);
 
         Ok(())
     }
