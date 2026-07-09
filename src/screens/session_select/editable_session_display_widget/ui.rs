@@ -30,7 +30,7 @@ const COLOR_FG_DESCRIPTION_LINE: Color = Color::Gray;
 
 impl SessionDisplayWidget {
     fn get_ui_title(&self) -> String {
-        self.get_title().unwrap_or(DEFAULT_TITLE.to_string())
+        self.get_title().map(|elem| elem.get_value()).unwrap_or(DEFAULT_TITLE).to_string()
     }
 
     fn get_set_cell_widths(&self) -> [Constraint; 2] {
