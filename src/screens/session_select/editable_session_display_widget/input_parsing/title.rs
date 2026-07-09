@@ -14,7 +14,7 @@ impl TryFrom<&str> for SessionTitle {
 
     fn try_from(value: &str) -> Result<Self, Self::Error> {
         // TODO: perform validation of the Session Title
-        
+
         Ok(Self(value.to_string()))
     }
 }
