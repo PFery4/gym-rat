@@ -1,6 +1,6 @@
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-use crate::session::{Session, session_file};
+use crate::{screens::session_select::editable_session_display_widget::input_parsing::title::SessionTitle, session::{Session, session_file}};
 
 pub mod event_handling;
 pub mod input_parsing;
@@ -49,42 +49,36 @@ impl Default for SessionEditState {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub struct SessionDisplayWidget {
-    file_path: Option<PathBuf>,
+    title: Option<SessionTitle>,
     session: Option<Session>,
     state: Option<SessionEditState>,
 }
 
-impl Default for SessionDisplayWidget {
-    fn default() -> Self {
-        Self {
-            file_path: None,
-            session: None,
-            state: None,
-        }
-    }
-}
-
 impl SessionDisplayWidget {
     pub fn new(
-        file_path: Option<PathBuf>,
+        title: Option<SessionTitle>,
         session: Option<Session>,
         state: Option<SessionEditState>,
     ) -> Self {
         Self {
-            file_path,
+            title,
             session,
             state,
         }
     }
 
-    pub fn get_file_path(&self) -> Option<&Path> {
-        self.file_path.as_ref().map(|v| &**v)
+    pub fn get_title(&self) -> Option<&SessionTitle> {
+        self.title.as_ref()
     }
 
-    pub fn set_file_path(&mut self, file_path: Option<&Path>) {
-        self.file_path = file_path.map(|v| v.to_path_buf());
+    pub fn set_title(&mut self, title: SessionTitle) {
+        self.title = Some(title);
+    }
+
+    pub fn reset_title(&mut self) {
+        self.title = None;
     }
 
     pub fn get_session(&self) -> Option<&Session> {
@@ -99,10 +93,8 @@ impl SessionDisplayWidget {
         self.session = Some(session);
     }
 
-    pub fn get_title(&self) -> Option<String> {
-        self.file_path
-            .as_ref()
-            .map(|v| session_file::get_file_name(v).expect("Failed to get file name"))
+    pub fn reset_session(&mut self) {
+        self.session = None;
     }
 
     pub fn initiate_edit_state(&mut self) {
@@ -114,7 +106,7 @@ impl SessionDisplayWidget {
     }
 
     pub fn load_session_file(&mut self, file_path: &Path) {
-        self.set_file_path(Some(file_path));
+        self.set_title(session_file::get_file_title(file_path).expect("todo: improve this."));
         self.set_session(Session::try_from(file_path).expect("todo: improve this."));
     }
 
