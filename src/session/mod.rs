@@ -31,12 +31,6 @@ impl Session {
         }
     }
 
-    pub fn try_default() -> eyre::Result<Self> {
-        let default_session_path =
-            config::get_config_dir()?.join(config::defaults::session::DEFAULT_SESSION_FILE_NAME);
-        Ok(Self::try_from(default_session_path.as_path())?)
-    }
-
     pub fn get_setblock(&self) -> &SetBlock {
         &self.set_block
     }
@@ -162,6 +156,27 @@ impl Session {
         self.elapsed_duration = duration;
 
         is_moving_to_a_new_set
+    }
+}
+
+impl Default for Session {
+    fn default() -> Self {
+        let default_session_path = config::get_config_dir()
+            .map(|path| path.join(config::defaults::session::DEFAULT_SESSION_FILE_NAME));
+
+        if let Ok(path) = default_session_path
+            && path.exists()
+            && let Ok(session) = Self::try_from(path.as_path())
+        {
+            session
+        } else {
+            Self::try_from(
+                &config::defaults::session::DEFAULT_SESSION_TOML_FILE
+                    .parse::<toml::Table>()
+                    .expect("Hardcoded default Session file cannot fail parsing into a toml::Table instance"),
+            )
+            .expect("Hardcoded default Session file cannot fail conversion into a Session instance")
+        }
     }
 }
 
