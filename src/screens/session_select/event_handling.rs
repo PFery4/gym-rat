@@ -80,13 +80,10 @@ impl SessionSelectScreen {
         if let Some(select_screen_event) = self.session_display_widget.handle_events(key_event) {
             match select_screen_event {
                 SelectScreenEvent::SaveSessionToFile => {
-                    self.write_session_to_file(self.get_selected_session_file()?);
+                    self.save_session_to_file();
                 }
                 SelectScreenEvent::StopEditingSession => {
                     self.state = ScreenState::Default;
-                }
-                SelectScreenEvent::UpdateSessionTitle(old_title, new_title) => {
-                    self.update_session_title(old_title, new_title);
                 }
             }
         }
