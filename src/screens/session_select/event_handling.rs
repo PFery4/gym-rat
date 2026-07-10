@@ -84,6 +84,20 @@ impl SessionSelectScreen {
                 }
                 SelectScreenEvent::StopEditingSession => {
                     self.state = ScreenState::Default;
+
+                    let selected_file_path = self
+                        .get_selected_session_file()
+                        .map(|file_path| file_path.to_path_buf());
+                    match selected_file_path {
+                        Some(file_path) => {
+                            self.session_display_widget.load_session_file(&file_path);
+                        }
+                        None => {
+                            self.session_display_widget.reset_title();
+                            self.session_display_widget.reset_session();
+                        }
+                    }
+                    self.session_display_widget.reset_edit_state();
                 }
             }
         }
