@@ -1,6 +1,6 @@
 use color_eyre::eyre::{self, Ok};
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, PartialEq)]
 pub struct SessionTitle(String);
 
 impl SessionTitle {
