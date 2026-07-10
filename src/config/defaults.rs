@@ -9,6 +9,8 @@ pub mod session {
 
     pub const INITIAL_DELAY: Duration = Duration::from_secs(5);
     pub const DEFAULT_SESSION_FILE_NAME: &str = "default_session.toml";
+    pub const DEFAULT_SESSION_TOML_FILE: &str =
+        include_str!("../../data/session/default_session.toml");
 }
 pub mod sounds {
     use super::*;
