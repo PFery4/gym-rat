@@ -7,9 +7,7 @@ use std::{
 
 use crate::{
     app::parse::list_valid_session_files,
-    screens::session_select::editable_session_display_widget::{
-        SessionDisplayWidget, input_parsing::title::SessionTitle,
-    },
+    screens::session_select::editable_session_display_widget::SessionDisplayWidget,
     session::session_file,
 };
 
@@ -58,7 +56,9 @@ impl SessionSelectScreen {
     }
 
     pub fn get_selected_session_file(&self) -> Option<&Path> {
-        Some(self.session_files[self.list_state.selected()?].as_path())
+        self.list_state
+            .selected()
+            .map(|idx| self.session_files[idx].as_path())
     }
 
     pub fn get_session_file_index(&self, file_name: &str) -> Option<usize> {
@@ -95,41 +95,38 @@ impl SessionSelectScreen {
         self.update_session_display_widget();
     }
 
-    pub fn write_session_to_file(&self, path: &Path) -> eyre::Result<()> {
-        let toml_table = toml::Table::from(
-            self.session_display_widget
-                .get_session()
-                .ok_or_eyre("No Session currently loaded within the Editor: no Session to save")?,
-        );
+    pub fn save_session_to_file(&mut self) -> eyre::Result<()> {
+        let selected_file = self.get_selected_session_file();
+        let session_title = self
+            .session_display_widget
+            .get_title()
+            .ok_or_eyre("Fail to save session: Session Display Widget has no title set")?;
+
+        if let Some(file_path) = selected_file {
+            let selected_file_title = session_file::get_file_title(file_path)?;
+            if session_title != &selected_file_title {
+                fs::remove_file(file_path)?;
+            }
+        };
+
+        let save_path = session_file::get_file_path(session_title.get_value())?;
+        let session = self.session_display_widget.get_session().ok_or_eyre(
+            "Failed to save session: Session Display Widget currently doesn't hold a session",
+        )?;
+        let toml_table = toml::Table::from(session);
         let table_string = toml_table.to_string();
-        Ok(fs::write(path, table_string)?)
-    }
 
-    pub fn update_session_title(
-        &mut self,
-        old_title: Option<String>,
-        new_title: SessionTitle,
-    ) -> eyre::Result<()> {
-        if let Some(title) = old_title {
-            let old_file_path = session_file::get_file_path(&title)?;
-            fs::remove_file(old_file_path)?;
-        }
+        fs::write(save_path, table_string)?;
 
-        let save_path = session_file::get_file_path(new_title.get_value())?;
-        self.write_session_to_file(&save_path)?;
-
-        self.update_session_files()?;
-
+        self.session_files = list_valid_session_files()?;
         let index = self
-            .get_session_file_index(new_title.get_value())
+            .get_session_file_index(session_title.get_value())
             .ok_or_eyre(
                 "A file has been saved with the new title \
                 and the list of session files has been updated: \
                 finding a valid session file index should not fail.",
             )?;
-        self.list_state = ListState::default().with_selected(Some(index));
-
-        self.session_display_widget.set_title(new_title);
+        self.list_state.select(Some(index));
 
         Ok(())
     }
