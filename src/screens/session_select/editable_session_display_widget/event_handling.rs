@@ -12,7 +12,6 @@ use tokio::time::Duration;
 pub enum SelectScreenEvent {
     SaveSessionToFile,
     StopEditingSession,
-    UpdateSessionTitle(Option<String>, SessionTitle),
 }
 
 impl SessionDisplayWidget {
@@ -39,11 +38,7 @@ impl SessionDisplayWidget {
                                 NonSetEntry::Title => {
                                     let new_title = SessionTitle::try_from(string.as_str())
                                         .expect("todo: replace this with a loop that exits upon a correct title.");
-                                    *buffer = None;
-                                    return Some(SelectScreenEvent::UpdateSessionTitle(
-                                        self.get_title().map(|elem| elem.get_value().to_string()),
-                                        new_title,
-                                    ));
+                                    self.title = Some(new_title);
                                 }
                                 NonSetEntry::Repeat => {
                                     let repeat_value = string
@@ -98,7 +93,6 @@ impl SessionDisplayWidget {
                             }
                         }
                         *buffer = None;
-                        return Some(SelectScreenEvent::SaveSessionToFile);
                     }
                     KeyCode::Backspace => {
                         string.pop();
