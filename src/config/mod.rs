@@ -112,6 +112,7 @@ pub fn mkdir_project_config_directory() -> eyre::Result<()> {
 pub fn parse_config_file() -> eyre::Result<AppConfig> {
     let file_path = get_config_dir()?.join(CONFIG_FILE_NAME);
     let file_contents = fs::read_to_string(file_path)?;
-    let config = toml::from_str(&file_contents)?;
+    // let config = toml::from_str(&file_contents)?;
+    let config = toml_edit::de::from_str(&file_contents)?;
     Ok(config)
 }
