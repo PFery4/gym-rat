@@ -1,5 +1,7 @@
 use std::path::Path;
 
+use color_eyre::eyre;
+
 use crate::{
     screens::session_select::editable_session_display_widget::input_parsing::title::SessionTitle,
     session::{Session, session_file},
@@ -108,9 +110,10 @@ impl SessionDisplayWidget {
         self.state = None;
     }
 
-    pub fn load_session_file(&mut self, file_path: &Path) {
-        self.set_title(session_file::get_file_title(file_path).expect("todo: improve this."));
-        self.set_session(Session::try_from(file_path).expect("todo: improve this."));
+    pub fn load_session_file(&mut self, file_path: &Path) -> eyre::Result<()> {
+        self.set_title(session_file::get_file_title(file_path)?);
+        self.set_session(Session::try_from(file_path)?);
+        Ok(())
     }
 
     pub fn select_next_entry(&mut self) {
