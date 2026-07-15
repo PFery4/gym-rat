@@ -1,7 +1,8 @@
 use color_eyre::eyre;
 use std::{fs, path::Path};
 use tokio::time::Duration;
-use toml::{self, Value::Table};
+// use toml::{self, Value::Table};
+use toml_edit;
 
 use crate::{
     config,
@@ -170,33 +171,61 @@ impl Default for Session {
         {
             session
         } else {
+            // Self::try_from(
+            //     &config::defaults::session::DEFAULT_SESSION_TOML_FILE
+            //         .parse::<toml::Table>()
+            //         .expect("Hardcoded default Session file cannot fail parsing into a toml::Table instance"),
+            // )
+            // .expect("Hardcoded default Session file cannot fail conversion into a Session instance")
             Self::try_from(
-                &config::defaults::session::DEFAULT_SESSION_TOML_FILE
-                    .parse::<toml::Table>()
-                    .expect("Hardcoded default Session file cannot fail parsing into a toml::Table instance"),
+                toml_edit::Document::<&str>::parse(
+                    config::defaults::session::DEFAULT_SESSION_TOML_FILE
+                )
+                .expect("Hardcoded default Session file cannot fail to parse into a toml_edit::Document instance")
+                .as_table()
             )
-            .expect("Hardcoded default Session file cannot fail conversion into a Session instance")
+            .expect("Hardcoded default Session file cannot fail to convert into a Session instance")
         }
     }
 }
 
-impl TryFrom<&toml::Table> for Session {
+// impl TryFrom<&toml::Table> for Session {
+//     type Error = eyre::Report;
+
+//     fn try_from(value: &toml::Table) -> Result<Self, Self::Error> {
+//         let sets_block = SetBlock::try_from(value)?;
+
+//         let start_set = match value.get("start_set") {
+//             Some(Table(start)) => Some(Set::try_from(start)?),
+//             _ => None,
+//         };
+
+//         let end_set = match value.get("end_set") {
+//             Some(Table(end)) => Some(Set::try_from(end)?),
+//             _ => None,
+//         };
+
+//         Ok(Self::new(sets_block, start_set, end_set))
+//     }
+// }
+
+impl TryFrom<&toml_edit::Table> for Session {
     type Error = eyre::Report;
 
-    fn try_from(value: &toml::Table) -> Result<Self, Self::Error> {
-        let sets_block = SetBlock::try_from(value)?;
+    fn try_from(value: &toml_edit::Table) -> Result<Self, Self::Error> {
+        let set_block = SetBlock::try_from(value)?;
 
         let start_set = match value.get("start_set") {
-            Some(Table(start)) => Some(Set::try_from(start)?),
+            Some(toml_edit::Item::Table(start_set)) => Some(Set::try_from(start_set)?),
             _ => None,
         };
 
         let end_set = match value.get("end_set") {
-            Some(Table(end)) => Some(Set::try_from(end)?),
+            Some(toml_edit::Item::Table(end_set)) => Some(Set::try_from(end_set)?),
             _ => None,
         };
 
-        Ok(Self::new(sets_block, start_set, end_set))
+        Ok(Self::new(set_block, start_set, end_set))
     }
 }
 
@@ -205,29 +234,60 @@ impl TryFrom<&Path> for Session {
 
     fn try_from(value: &Path) -> Result<Self, Self::Error> {
         let file_contents = fs::read_to_string(value)?;
-        let session_table = file_contents.parse::<toml::Table>()?;
-        Self::try_from(&session_table)
+
+        // let session_table = file_contents.parse::<toml::Table>()?;
+        let session_doc = toml_edit::Document::<String>::parse(file_contents)?;
+
+        // Self::try_from(&session_table)
+        Self::try_from(session_doc.as_table())
     }
 }
 
-impl From<&Session> for toml::Table {
+// impl From<&Session> for toml::Table {
+//     fn from(value: &Session) -> Self {
+//         let mut toml_table = toml::Table::new();
+
+//         if let Some(start_set) = value.get_start_set() {
+//             toml_table.insert("start_set".to_string(), Table(toml::Table::from(start_set)));
+//         }
+
+//         if let Some(end_set) = value.get_end_set() {
+//             toml_table.insert("end_set".to_string(), Table(toml::Table::from(end_set)));
+//         }
+
+//         let setblock_table = toml::Table::from(value.get_setblock());
+//         for entry in setblock_table.iter() {
+//             toml_table.insert(entry.0.clone(), entry.1.clone());
+//         }
+
+//         toml_table
+//     }
+// }
+
+impl From<&Session> for toml_edit::Table {
     fn from(value: &Session) -> Self {
-        let mut toml_table = toml::Table::new();
+        let mut table = toml_edit::Table::new();
 
         if let Some(start_set) = value.get_start_set() {
-            toml_table.insert("start_set".to_string(), Table(toml::Table::from(start_set)));
+            table.insert(
+                "start_set",
+                toml_edit::Item::Table(toml_edit::Table::from(start_set)),
+            );
         }
 
         if let Some(end_set) = value.get_end_set() {
-            toml_table.insert("end_set".to_string(), Table(toml::Table::from(end_set)));
+            table.insert(
+                "end_set",
+                toml_edit::Item::Table(toml_edit::Table::from(end_set)),
+            );
         }
 
-        let setblock_table = toml::Table::from(value.get_setblock());
+        let setblock_table = toml_edit::Table::from(value.get_setblock());
         for entry in setblock_table.iter() {
-            toml_table.insert(entry.0.clone(), entry.1.clone());
+            table.insert(entry.0, entry.1.clone());
         }
 
-        toml_table
+        table
     }
 }
 

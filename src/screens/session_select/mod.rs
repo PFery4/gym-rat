@@ -113,8 +113,10 @@ impl SessionSelectScreen {
         let session = self.session_display_widget.get_session().ok_or_eyre(
             "Failed to save session: Session Display Widget currently doesn't hold a session",
         )?;
-        let toml_table = toml::Table::from(session);
-        let table_string = toml_table.to_string();
+        // let toml_table = toml::Table::from(session);
+        let toml_table = toml_edit::Table::from(session);
+        let toml_doc = toml_edit::DocumentMut::from(toml_table);
+        let table_string = toml_doc.to_string();
 
         fs::write(save_path, table_string)?;
 

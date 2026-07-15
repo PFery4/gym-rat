@@ -1,7 +1,8 @@
 use crate::session::{set::Set, time_period::TimePeriod};
-use color_eyre::eyre;
+use color_eyre::eyre::{self, OptionExt};
 use tokio::time::Duration;
-use toml::Value::{Array, Integer, Table};
+// use toml::Value::{Array, Integer, Table};
+use toml_edit;
 
 #[derive(Debug)]
 pub struct SetBlock {
@@ -77,34 +78,66 @@ impl SetBlock {
     }
 }
 
-impl TryFrom<&toml::Table> for SetBlock {
+// impl TryFrom<&toml::Table> for SetBlock {
+//     type Error = eyre::Report;
+
+//     fn try_from(value: &toml::Table) -> Result<Self, Self::Error> {
+//         let sets: Result<Vec<Set>, _> = match value.get("sets") {
+//             Some(Array(sets_vec)) => sets_vec
+//                 .iter()
+//                 .map(|val| match val {
+//                     Table(tab) => Set::try_from(tab),
+//                     _ => Err(eyre::eyre!(
+//                         "Every entry inside the 'sets' Array must be a Table."
+//                     )),
+//                 })
+//                 .collect(),
+//             _ => {
+//                 return Err(eyre::eyre!(
+//                     "Table must contain an Array of Tables named 'sets'."
+//                 ));
+//             }
+//         };
+
+//         let repeat = match value.get("repeat") {
+//             Some(Integer(rep)) => *rep as usize,
+//             _ => 1,
+//         };
+
+//         let intermission = match value.get("intermission") {
+//             Some(Table(inter)) => Some(Set::try_from(inter)?),
+//             _ => None,
+//         };
+
+//         Ok(Self::new(sets?, repeat, intermission))
+//     }
+// }
+
+impl TryFrom<&toml_edit::Table> for SetBlock {
     type Error = eyre::Report;
 
-    fn try_from(value: &toml::Table) -> Result<Self, Self::Error> {
-        let sets: Result<Vec<Set>, _> = match value.get("sets") {
-            Some(Array(sets_vec)) => sets_vec
-                .iter()
-                .map(|val| match val {
-                    Table(tab) => Set::try_from(tab),
-                    _ => Err(eyre::eyre!(
-                        "Every entry inside the 'sets' Array must be a Table."
-                    )),
-                })
-                .collect(),
-            _ => {
-                return Err(eyre::eyre!(
-                    "Table must contain an Array of Tables named 'sets'."
-                ));
-            }
-        };
+    fn try_from(value: &toml_edit::Table) -> Result<Self, Self::Error> {
+        let sets: Result<Vec<_>, _> = value
+            .get("sets")
+            .ok_or_eyre("Table must contain an Array of Tables named 'sets'.")?
+            .as_array_of_tables()
+            .ok_or_eyre("'sets' entry in Table must be an Array of Tables.")?
+            .iter()
+            .map(|table| Set::try_from(table))
+            .collect();
 
-        let repeat = match value.get("repeat") {
-            Some(Integer(rep)) => *rep as usize,
-            _ => 1,
-        };
+        // let repeat = match value.get("repeat") {
+        //     Some(toml_edit::Item::Value(toml_edit::Value::Integer(rep))) => *rep.value() as usize,
+        //     _ => 1,
+        // };
+
+        let repeat = value
+            .get("repeat")
+            .map(|item| item.as_integer().unwrap_or(1))
+            .unwrap_or(1) as usize;
 
         let intermission = match value.get("intermission") {
-            Some(Table(inter)) => Some(Set::try_from(inter)?),
+            Some(toml_edit::Item::Table(inter)) => Some(Set::try_from(inter)?),
             _ => None,
         };
 
@@ -112,29 +145,53 @@ impl TryFrom<&toml::Table> for SetBlock {
     }
 }
 
-impl From<&SetBlock> for toml::Table {
+// impl From<&SetBlock> for toml::Table {
+//     fn from(value: &SetBlock) -> Self {
+//         let mut toml_table = toml::Table::new();
+
+//         if value.get_repeat() > 1 {
+//             toml_table.insert("repeat".to_string(), Integer(value.get_repeat() as i64));
+//         }
+
+//         if let Some(intermission_set) = value.get_intermission() {
+//             toml_table.insert(
+//                 "intermission".to_string(),
+//                 Table(toml::Table::from(intermission_set)),
+//             );
+//         }
+
+//         let sets_array = value.get_sets().iter().map(|set| Table(toml::Table::from(set))).collect();
+
+//         toml_table.insert("sets".to_string(), Array(sets_array));
+
+//         toml_table
+//     }
+// }
+
+impl From<&SetBlock> for toml_edit::Table {
     fn from(value: &SetBlock) -> Self {
-        let mut toml_table = toml::Table::new();
+        let mut table = toml_edit::Table::new();
 
         if value.get_repeat() > 1 {
-            toml_table.insert("repeat".to_string(), Integer(value.get_repeat() as i64));
+            table.insert("repeat", toml_edit::value(value.get_repeat() as i64));
         }
 
         if let Some(intermission_set) = value.get_intermission() {
-            toml_table.insert(
-                "intermission".to_string(),
-                Table(toml::Table::from(intermission_set)),
+            table.insert(
+                "intermission",
+                toml_edit::Item::Table(toml_edit::Table::from(intermission_set)),
             );
         }
 
-        let mut sets_array = toml::value::Array::new();
-        for set in value.get_sets() {
-            sets_array.push(Table(toml::Table::from(set)));
-        }
+        let sets_array = value
+            .get_sets()
+            .iter()
+            .map(|set| toml_edit::Table::from(set))
+            .collect();
 
-        toml_table.insert("sets".to_string(), Array(sets_array));
+        table.insert("sets", toml_edit::Item::ArrayOfTables(sets_array));
 
-        toml_table
+        table
     }
 }
 

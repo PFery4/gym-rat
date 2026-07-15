@@ -13,3 +13,4 @@ rodio = "0.22.2"
 serde = { version = "1.0.228", features = ["derive"] }
 tokio = { version = "1.50.0", features = ["full"] }
 toml = "1.1.0"
+toml_edit = "0.25.12"
