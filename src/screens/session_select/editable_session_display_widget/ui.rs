@@ -8,10 +8,7 @@ use crate::{
     session::{set::Set, time_period::TimePeriod},
 };
 use ratatui::{
-    layout::{Constraint, Direction, Layout, Rect},
-    style::{Color, Modifier, Style},
-    text::Line,
-    widgets::{Cell, Paragraph, Row, StatefulWidget, Table, TableState, Widget},
+    layout::{Constraint, Direction, Layout, Rect}, style::{Color, Modifier, Style}, text::{Line, Text}, widgets::{Cell, Paragraph, Row, StatefulWidget, Table, TableState, Widget},
 };
 
 const DEFAULT_TITLE: &str = "";
@@ -120,7 +117,8 @@ impl Widget for &SessionDisplayWidget {
             }
         }
 
-        let mut title_line = Line::from(title_info).style(self.get_editable_field_style());
+        let title_line = Line::from(title_info).style(self.get_editable_field_style());
+        let mut title_text = Text::from(title_line);
 
         let start_set_row = Row::new([start_set_info.0, &start_set_info.1]);
         let start_set_table = Table::new([start_set_row], self.get_set_cell_widths())
@@ -184,8 +182,7 @@ impl Widget for &SessionDisplayWidget {
         if let Some(edit_state) = &self.state {
             match (&edit_state.entry, &edit_state.field) {
                 (SessionEntry::NonSet(NonSetEntry::Title), _) => {
-                    title_line =
-                        title_line.patch_style(Style::default().add_modifier(Modifier::REVERSED));
+                    title_text = title_text.patch_style(Style::default().add_modifier(Modifier::REVERSED));
                 }
                 (SessionEntry::Set(SetEntry::StartSet), SetField::Name) => {
                     start_set_table_state.select_cell(Some((0, 0)));
@@ -230,7 +227,7 @@ impl Widget for &SessionDisplayWidget {
             ])
             .split(area);
 
-        title_line.render(sections[0], buf);
+        title_text.render(sections[0], buf);
         StatefulWidget::render(
             start_set_table,
             sections[1],
