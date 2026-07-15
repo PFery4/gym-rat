@@ -8,7 +8,10 @@ use crate::{
     session::{set::Set, time_period::TimePeriod},
 };
 use ratatui::{
-    layout::{Constraint, Direction, Layout, Rect}, style::{Color, Modifier, Style}, text::{Line, Text}, widgets::{Cell, Paragraph, Row, StatefulWidget, Table, TableState, Widget},
+    layout::{Constraint, Direction, Layout, Rect},
+    style::{Color, Modifier, Style},
+    text::{Line, Text},
+    widgets::{Cell, Paragraph, Row, StatefulWidget, Table, TableState, Widget},
 };
 
 const DEFAULT_TITLE: &str = "";
@@ -182,7 +185,8 @@ impl Widget for &SessionDisplayWidget {
         if let Some(edit_state) = &self.state {
             match (&edit_state.entry, &edit_state.field) {
                 (SessionEntry::NonSet(NonSetEntry::Title), _) => {
-                    title_text = title_text.patch_style(Style::default().add_modifier(Modifier::REVERSED));
+                    title_text =
+                        title_text.patch_style(Style::default().add_modifier(Modifier::REVERSED));
                 }
                 (SessionEntry::Set(SetEntry::StartSet), SetField::Name) => {
                     start_set_table_state.select_cell(Some((0, 0)));
