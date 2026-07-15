@@ -71,7 +71,9 @@ impl SessionSelectScreen {
     pub fn select_next_session(&mut self) {
         match self.list_state.selected() {
             None => {
-                self.list_state.select(Some(0));
+                if self.session_files.len() != 0 {
+                    self.list_state.select(Some(0));
+                }
             }
             Some(index) => {
                 self.list_state
@@ -84,7 +86,9 @@ impl SessionSelectScreen {
     pub fn select_previous_session(&mut self) {
         match self.list_state.selected() {
             None => {
-                self.list_state.select(Some(self.session_files.len() - 1));
+                if self.session_files.len() != 0 {
+                    self.list_state.select(Some(self.session_files.len() - 1));
+                }
             }
             Some(index) => {
                 let files_len = self.session_files.len();
