@@ -23,25 +23,30 @@ pub enum ScreenState {
     SessionEdit,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct SessionSelectScreen {
     session_files: Vec<PathBuf>,
     list_state: ListState,
     state: ScreenState,
     session_display_widget: SessionDisplayWidget,
+    directory: PathBuf,
     pub show_hints: bool,
 }
 
 impl SessionSelectScreen {
-    pub fn new(session_files: Vec<PathBuf>) -> Self {
+    pub fn new(session_files: Vec<PathBuf>, directory: &Path) -> Self {
         Self {
             session_files,
-            ..Self::default()
+            list_state: ListState::default(),
+            state: ScreenState::default(),
+            session_display_widget: SessionDisplayWidget::default(),
+            directory: directory.to_path_buf(),
+            show_hints: false,
         }
     }
 
     pub fn update_session_files(&mut self) -> eyre::Result<()> {
-        self.session_files = list_valid_session_files()?;
+        self.session_files = list_valid_session_files(&self.directory)?;
         self.list_state = ListState::default();
         Ok(())
     }
@@ -62,7 +67,8 @@ impl SessionSelectScreen {
     }
 
     pub fn get_session_file_index(&self, file_name: &str) -> Option<usize> {
-        let file_path = session_file::get_file_path(file_name).expect("Failed to get file path");
+        let file_path = session_file::get_file_path(file_name, &self.directory)
+            .expect("Failed to get file path");
         self.session_files
             .iter()
             .position(|elem| *elem == file_path)
@@ -113,7 +119,7 @@ impl SessionSelectScreen {
             }
         };
 
-        let save_path = session_file::get_file_path(session_title.get_value())?;
+        let save_path = session_file::get_file_path(session_title.get_value(), &self.directory)?;
         let session = self.session_display_widget.get_session().ok_or_eyre(
             "Failed to save session: Session Display Widget currently doesn't hold a session",
         )?;
@@ -123,7 +129,7 @@ impl SessionSelectScreen {
 
         fs::write(save_path, table_string)?;
 
-        self.session_files = list_valid_session_files()?;
+        self.session_files = list_valid_session_files(&self.directory)?;
         let index = self
             .get_session_file_index(session_title.get_value())
             .ok_or_eyre(
