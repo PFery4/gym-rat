@@ -1,5 +1,5 @@
 use crate::{
-    config::app_config::AppConfig,
+    config::{Config, defaults::session::DEFAULT_SESSION_FILE_NAME},
     event::{AppEvent, Event, EventHandler},
     screens::{
         event_handling, main_menu::MainMenuScreen, session_select::SessionSelectScreen,
@@ -11,7 +11,7 @@ use crate::{
 use color_eyre::eyre;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
-use std::{fs, path::Path};
+use std::fs;
 
 pub mod parse;
 pub mod ui;
@@ -31,8 +31,8 @@ pub struct App {
     pub running: bool,
     /// Should command hints be displayed?
     pub show_hints: bool,
-    /// Application Configurations.
-    pub app_config: AppConfig,
+    /// Configurations.
+    pub config: Config,
     /// Current Screen.
     pub current_screen: CurrentScreen,
     /// Main Menu Screen.
@@ -49,16 +49,25 @@ pub struct App {
 
 impl App {
     /// Constructs a new instance of [`App`].
-    pub fn new(app_config: AppConfig, data_directory: &Path) -> eyre::Result<Self> {
-        let session_files = parse::list_valid_session_files(data_directory)?;
+    pub fn new(config: Config) -> eyre::Result<Self> {
+        let data_directory = config.get_dir_config().get_data_dir().to_path_buf();
+        let default_session_file_path = config
+            .get_dir_config()
+            .get_config_dir()
+            .join(DEFAULT_SESSION_FILE_NAME);
+        let session_files = parse::list_valid_session_files(&data_directory)?;
 
         Ok(Self {
             running: true,
             show_hints: false,
-            app_config,
+            config,
             current_screen: CurrentScreen::MainMenu,
             main_menu_screen: MainMenuScreen::new(),
-            session_select_screen: SessionSelectScreen::new(session_files, data_directory),
+            session_select_screen: SessionSelectScreen::new(
+                session_files,
+                &data_directory,
+                &default_session_file_path,
+            ),
             countdown_timer_screen: None,
             events: EventHandler::new(),
             audio_player: AudioPlayer::new(),
@@ -94,8 +103,8 @@ impl App {
 
                             let countdowntimerscreen = CountDownTimerScreen::new(
                                 Session::try_from(session_doc.as_table())?,
-                                self.app_config.init_delay_duration,
-                                self.app_config.ff_rb_duration,
+                                self.config.get_app_config().init_delay_duration,
+                                self.config.get_app_config().ff_rb_duration,
                             );
 
                             self.countdown_timer_screen = Some(countdowntimerscreen);
