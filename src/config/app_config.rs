@@ -1,7 +1,11 @@
+use color_eyre::eyre;
 use serde::Deserialize;
+use std::{fs, path::Path};
 use tokio::time::Duration;
 
 use crate::config::{defaults, sound_config};
+
+const CONFIG_FILE_NAME: &str = "config.toml";
 
 #[derive(Debug, Deserialize)]
 #[serde(default)]
@@ -10,6 +14,13 @@ pub struct AppConfig {
     pub ff_rb_duration: Duration,
     pub init_delay_duration: Duration,
     pub sound_config: sound_config::SoundConfig,
+}
+
+impl AppConfig {
+    pub fn try_new(file_path: &Path) -> eyre::Result<Self> {
+        let file_contents = fs::read_to_string(file_path.join(CONFIG_FILE_NAME))?;
+        Ok(toml_edit::de::from_str(&file_contents)?)
+    }
 }
 
 impl Default for AppConfig {
