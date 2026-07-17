@@ -4,7 +4,7 @@ use tokio::time::Duration;
 use toml_edit;
 
 use crate::{
-    config::{self, directories_config::DirectoriesConfig},
+    config,
     session::{set::Set, setblock::SetBlock, time_period::TimePeriod},
 };
 
@@ -28,6 +28,13 @@ impl Session {
             start_set,
             end_set,
             elapsed_duration: Duration::ZERO,
+        }
+    }
+
+    pub fn try_from_file_otherwise_default(file_path: &Path) -> Self {
+        match Self::try_from(file_path) {
+            Ok(session) => session,
+            Err(_) => Self::default(),
         }
     }
 
@@ -161,29 +168,15 @@ impl Session {
 
 impl Default for Session {
     fn default() -> Self {
-        fn hardcoded_default() -> Session {
-            Session::try_from(
-                toml_edit::Document::<&str>::parse(
-                    config::defaults::session::DEFAULT_SESSION_TOML_FILE
-                )
-                .expect("Hardcoded default Session file cannot fail to parse into a toml_edit::Document instance")
-                .as_table()
+        // default Session is generated from a hardcoded session file, which is guaranteed to succeed instantiation
+        Self::try_from(
+            toml_edit::Document::<&str>::parse(
+                config::defaults::session::DEFAULT_SESSION_TOML_FILE
             )
-            .expect("Hardcoded default Session file cannot fail to convert into a Session instance")
-        }
-
-        let Ok(dir_config) = DirectoriesConfig::try_new() else {
-            return hardcoded_default();
-        };
-
-        let default_session_path = dir_config
-            .get_config_dir()
-            .join(config::defaults::session::DEFAULT_SESSION_FILE_NAME);
-        let Ok(session) = Self::try_from(default_session_path.as_path()) else {
-            return hardcoded_default();
-        };
-
-        session
+            .expect("Hardcoded default Session file cannot fail to parse into a toml_edit::Document instance")
+            .as_table()
+        )
+        .expect("Hardcoded default Session file cannot fail to convert into a Session instance")
     }
 }
 
