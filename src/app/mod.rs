@@ -1,5 +1,5 @@
 use crate::{
-    config::{self, AppConfig},
+    config::AppConfig,
     event::{AppEvent, Event, EventHandler},
     screens::{
         event_handling, main_menu::MainMenuScreen, session_select::SessionSelectScreen,
@@ -11,7 +11,7 @@ use crate::{
 use color_eyre::eyre;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
-use std::fs;
+use std::{fs, path::Path};
 
 pub mod parse;
 pub mod ui;
@@ -31,8 +31,8 @@ pub struct App {
     pub running: bool,
     /// Should command hints be displayed?
     pub show_hints: bool,
-    /// Configurations.
-    pub config: AppConfig,
+    /// Application Configurations.
+    pub app_config: AppConfig,
     /// Current Screen.
     pub current_screen: CurrentScreen,
     /// Main Menu Screen.
@@ -49,17 +49,16 @@ pub struct App {
 
 impl App {
     /// Constructs a new instance of [`App`].
-    pub fn new() -> eyre::Result<Self> {
-        let config = config::parse_config_file()?;
-        let session_files = parse::list_valid_session_files()?;
+    pub fn new(app_config: AppConfig, data_directory: &Path) -> eyre::Result<Self> {
+        let session_files = parse::list_valid_session_files(data_directory)?;
 
         Ok(Self {
             running: true,
             show_hints: false,
-            config: config,
+            app_config,
             current_screen: CurrentScreen::MainMenu,
             main_menu_screen: MainMenuScreen::new(),
-            session_select_screen: SessionSelectScreen::new(session_files),
+            session_select_screen: SessionSelectScreen::new(session_files, data_directory),
             countdown_timer_screen: None,
             events: EventHandler::new(),
             audio_player: AudioPlayer::new(),
@@ -95,8 +94,8 @@ impl App {
 
                             let countdowntimerscreen = CountDownTimerScreen::new(
                                 Session::try_from(session_doc.as_table())?,
-                                self.config.init_delay_duration,
-                                self.config.ff_rb_duration,
+                                self.app_config.init_delay_duration,
+                                self.app_config.ff_rb_duration,
                             );
 
                             self.countdown_timer_screen = Some(countdowntimerscreen);
