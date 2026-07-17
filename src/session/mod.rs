@@ -4,7 +4,7 @@ use tokio::time::Duration;
 use toml_edit;
 
 use crate::{
-    config,
+    config::{self, DirectoriesConfig},
     session::{set::Set, setblock::SetBlock, time_period::TimePeriod},
 };
 
@@ -161,16 +161,8 @@ impl Session {
 
 impl Default for Session {
     fn default() -> Self {
-        let default_session_path = config::get_config_dir()
-            .map(|path| path.join(config::defaults::session::DEFAULT_SESSION_FILE_NAME));
-
-        if let Ok(path) = default_session_path
-            && path.exists()
-            && let Ok(session) = Self::try_from(path.as_path())
-        {
-            session
-        } else {
-            Self::try_from(
+        fn hardcoded_default() -> Session {
+            Session::try_from(
                 toml_edit::Document::<&str>::parse(
                     config::defaults::session::DEFAULT_SESSION_TOML_FILE
                 )
@@ -179,6 +171,19 @@ impl Default for Session {
             )
             .expect("Hardcoded default Session file cannot fail to convert into a Session instance")
         }
+
+        let Ok(dir_config) = DirectoriesConfig::try_new() else {
+            return hardcoded_default();
+        };
+
+        let default_session_path = dir_config
+            .get_config_dir()
+            .join(config::defaults::session::DEFAULT_SESSION_FILE_NAME);
+        let Ok(session) = Self::try_from(default_session_path.as_path()) else {
+            return hardcoded_default();
+        };
+
+        session
     }
 }
 
