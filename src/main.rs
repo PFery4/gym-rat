@@ -1,4 +1,4 @@
-use crate::{app::App, config::directories_config::DirectoriesConfig};
+use crate::{app::App, config::Config};
 
 pub mod app;
 pub mod config;
@@ -10,15 +10,11 @@ pub mod timer;
 
 #[tokio::main]
 async fn main() -> color_eyre::Result<()> {
-    let dir_config = DirectoriesConfig::try_new()?;
-    dir_config.create_dirs_if_non_existent()?;
-    let app_config = dir_config.try_get_app_config()?;
+    let config = Config::try_new()?;
 
     color_eyre::install()?;
     let terminal = ratatui::init();
-    let result = App::new(app_config, dir_config.get_data_dir())?
-        .run(terminal)
-        .await;
+    let result = App::new(config)?.run(terminal).await;
     ratatui::restore();
     result
 }
