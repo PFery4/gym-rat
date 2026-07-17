@@ -5,14 +5,11 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::config::app_config::AppConfig;
-
 const ENV_DATA_DIR: &str = "HIIT_TUI_DATA_DIR";
 const ENV_CONFIG_DIR: &str = "HIIT_TUI_CONFIG_DIR";
 const PROJECT_QUALIFIER: &str = "";
 const PROJECT_ORGANIZATION: &str = "";
 const APPLICATION_NAME: &str = "hiit-tui-project";
-const CONFIG_FILE_NAME: &str = "config.toml";
 
 #[derive(Debug)]
 enum AppDirectory {
@@ -103,12 +100,5 @@ impl DirectoriesConfig {
 
     pub fn get_data_dir(&self) -> &Path {
         self.data_dir.as_path()
-    }
-
-    pub fn try_get_app_config(&self) -> eyre::Result<AppConfig> {
-        let file_path = self.config_dir.join(CONFIG_FILE_NAME);
-        let file_contents = fs::read_to_string(file_path)?;
-        let config = toml_edit::de::from_str(&file_contents)?;
-        Ok(config)
     }
 }
