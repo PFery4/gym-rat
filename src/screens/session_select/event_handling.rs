@@ -57,7 +57,9 @@ impl SessionSelectScreen {
             }
             KeyCode::Char('l') | KeyCode::Right => {
                 if let None = self.list_state.selected() {
-                    self.session_display_widget.set_session(Session::default());
+                    self.session_display_widget.set_session(
+                        Session::try_from_file_otherwise_default(&self.default_session_file),
+                    );
                 }
 
                 self.session_display_widget.initiate_edit_state();

@@ -30,17 +30,19 @@ pub struct SessionSelectScreen {
     state: ScreenState,
     session_display_widget: SessionDisplayWidget,
     directory: PathBuf,
+    default_session_file: PathBuf,
     pub show_hints: bool,
 }
 
 impl SessionSelectScreen {
-    pub fn new(session_files: Vec<PathBuf>, directory: &Path) -> Self {
+    pub fn new(session_files: Vec<PathBuf>, directory: &Path, default_session_file: &Path) -> Self {
         Self {
             session_files,
             list_state: ListState::default(),
             state: ScreenState::default(),
             session_display_widget: SessionDisplayWidget::default(),
             directory: directory.to_path_buf(),
+            default_session_file: default_session_file.to_path_buf(),
             show_hints: false,
         }
     }
