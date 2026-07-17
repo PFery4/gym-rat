@@ -1,7 +1,4 @@
-use crate::{
-    config,
-    screens::session_select::editable_session_display_widget::input_parsing::title::SessionTitle,
-};
+use crate::screens::session_select::editable_session_display_widget::input_parsing::title::SessionTitle;
 use color_eyre::eyre::{self, OptionExt};
 use std::path::{Path, PathBuf};
 
@@ -15,8 +12,6 @@ pub fn get_file_title(file_path: &Path) -> eyre::Result<SessionTitle> {
     )?)
 }
 
-pub fn get_file_path(file_name: &str) -> eyre::Result<PathBuf> {
-    Ok(config::get_data_dir()?
-        .join(file_name)
-        .with_extension("toml"))
+pub fn get_file_path(file_name: &str, directory: &Path) -> eyre::Result<PathBuf> {
+    Ok(directory.join(file_name).with_extension("toml"))
 }
