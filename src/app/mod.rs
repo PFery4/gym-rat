@@ -1,5 +1,5 @@
 use crate::{
-    config::AppConfig,
+    config::app_config::AppConfig,
     event::{AppEvent, Event, EventHandler},
     screens::{
         event_handling, main_menu::MainMenuScreen, session_select::SessionSelectScreen,

@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::config::AppConfig;
+use crate::config::app_config::AppConfig;
 
 const ENV_DATA_DIR: &str = "HIIT_TUI_DATA_DIR";
 const ENV_CONFIG_DIR: &str = "HIIT_TUI_CONFIG_DIR";
