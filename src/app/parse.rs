@@ -1,14 +1,16 @@
 use color_eyre::eyre;
-use std::{fs, path::PathBuf};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
-use crate::{config, session::Session};
+use crate::session::Session;
 
-pub fn list_valid_session_files() -> eyre::Result<Vec<PathBuf>> {
-    // list all the valid session files that are present under the data directory.
+pub fn list_valid_session_files(directory: &Path) -> eyre::Result<Vec<PathBuf>> {
+    // list all the valid session files that are present under the provided directory.
     let mut session_files = Vec::new();
-    let data_dir = config::get_data_dir()?;
 
-    for entry in fs::read_dir(data_dir)? {
+    for entry in fs::read_dir(directory)? {
         let entry = entry?;
         if entry.file_type()?.is_file() {
             let file_path = entry.path();
