@@ -1,4 +1,4 @@
-use crate::{app::App, config::DirectoriesConfig};
+use crate::{app::App, config::directories_config::DirectoriesConfig};
 
 pub mod app;
 pub mod config;

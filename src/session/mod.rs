@@ -4,7 +4,7 @@ use tokio::time::Duration;
 use toml_edit;
 
 use crate::{
-    config::{self, DirectoriesConfig},
+    config::{self, directories_config::DirectoriesConfig},
     session::{set::Set, setblock::SetBlock, time_period::TimePeriod},
 };
 
