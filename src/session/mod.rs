@@ -3,15 +3,14 @@ use std::{fs, path::Path};
 use tokio::time::Duration;
 use toml_edit;
 
-use crate::{
-    config,
-    session::{set::Set, setblock::SetBlock, time_period::TimePeriod},
-};
+use crate::session::{set::Set, setblock::SetBlock, time_period::TimePeriod};
 
 pub mod session_file;
 pub mod set;
 pub mod setblock;
 pub mod time_period;
+
+const DEFAULT_SESSION_TOML_FILE: &str = include_str!("../../data/session/default_session.toml");
 
 #[derive(Debug)]
 pub struct Session {
@@ -170,9 +169,7 @@ impl Default for Session {
     fn default() -> Self {
         // default Session is generated from a hardcoded session file, which is guaranteed to succeed instantiation
         Self::try_from(
-            toml_edit::Document::<&str>::parse(
-                config::defaults::session::DEFAULT_SESSION_TOML_FILE
-            )
+            toml_edit::Document::<&str>::parse(DEFAULT_SESSION_TOML_FILE)
             .expect("Hardcoded default Session file cannot fail to parse into a toml_edit::Document instance")
             .as_table()
         )
