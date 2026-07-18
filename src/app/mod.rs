@@ -1,12 +1,8 @@
 use crate::{
-    config::Config,
-    event::{AppEvent, Event, EventHandler},
-    screens::{
+    config::{Config, sound_config}, event::{AppEvent, Event, EventHandler}, screens::{
         event_handling, main_menu::MainMenuScreen, session_select::SessionSelectScreen,
         timer::CountDownTimerScreen,
-    },
-    session::Session,
-    sounds::{AudioEvent, AudioPlayer},
+    }, session::Session, sounds::{AudioEvent, AudioPlayer},
 };
 use color_eyre::eyre;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
@@ -51,6 +47,8 @@ impl App {
     /// Constructs a new instance of [`App`].
     pub fn try_new(config: Config) -> eyre::Result<Self> {
         let dir_config = config.get_dir_config().clone();
+        let sound_config = &config.get_app_config().sound_config.clone();
+
         Ok(Self {
             running: true,
             show_hints: false,
@@ -60,7 +58,7 @@ impl App {
             session_select_screen: SessionSelectScreen::try_new(&dir_config)?,
             countdown_timer_screen: None,
             events: EventHandler::new(),
-            audio_player: AudioPlayer::new(),
+            audio_player: AudioPlayer::new(&sound_config),
         })
     }
 
