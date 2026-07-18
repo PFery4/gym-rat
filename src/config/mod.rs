@@ -1,4 +1,4 @@
-use color_eyre::eyre::{self, Ok};
+use color_eyre::eyre;
 
 use crate::config::{app_config::AppConfig, directories_config::DirectoriesConfig};
 
@@ -9,7 +9,7 @@ pub mod sound_config;
 
 #[derive(Debug)]
 pub struct Config {
-    app_config: app_config::AppConfig,
+    app_config: AppConfig,
     dir_config: DirectoriesConfig,
 }
 
