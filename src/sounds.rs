@@ -1,4 +1,4 @@
-use crate::config::defaults;
+use crate::config::sound_config::SoundConfig;
 use rodio::{
     MixerDeviceSink, Player,
     source::{Amplify, SineWave, Source, TakeDuration},
@@ -15,17 +15,17 @@ pub struct TickSound {
 
 impl Default for TickSound {
     fn default() -> Self {
-        TickSound {
-            frequency: defaults::sounds::FREQUENCY,
-            amplification: defaults::sounds::AMPLIFICATION,
-            duration: defaults::sounds::DURATION,
-        }
+        Self::new(&SoundConfig::default())
     }
 }
 
 impl TickSound {
-    fn new() -> Self {
-        Self::default()
+    fn new(sound_config: &SoundConfig) -> Self {
+        Self {
+            frequency: sound_config.frequency,
+            amplification: sound_config.amplification,
+            duration: sound_config.duration,
+        }
     }
 
     fn sound_source(&self) -> Amplify<TakeDuration<SineWave>> {
@@ -56,7 +56,7 @@ impl Debug for AudioPlayer {
 }
 
 impl AudioPlayer {
-    pub fn new() -> Self {
+    pub fn new(sound_config: &SoundConfig) -> Self {
         // _stream must live as long as the sink
         let handle =
             rodio::DeviceSinkBuilder::open_default_sink().expect("open default audio stream");
@@ -65,7 +65,7 @@ impl AudioPlayer {
         Self {
             device_sink_handle: handle,
             player: player,
-            tick_sound: TickSound::new(),
+            tick_sound: TickSound::new(sound_config),
         }
     }
 
