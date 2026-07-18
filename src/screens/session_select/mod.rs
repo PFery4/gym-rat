@@ -6,7 +6,7 @@ use std::{
 };
 
 use crate::{
-    app::parse::list_valid_session_files,
+    app::parse::list_valid_session_files, config::directories_config::DirectoriesConfig,
     screens::session_select::editable_session_display_widget::SessionDisplayWidget,
     session::session_file,
 };
@@ -35,16 +35,16 @@ pub struct SessionSelectScreen {
 }
 
 impl SessionSelectScreen {
-    pub fn new(session_files: Vec<PathBuf>, directory: &Path, default_session_file: &Path) -> Self {
-        Self {
-            session_files,
+    pub fn try_new(dir_config: &DirectoriesConfig) -> eyre::Result<Self> {
+        Ok(Self {
+            session_files: list_valid_session_files(dir_config.get_data_dir())?,
             list_state: ListState::default(),
             state: ScreenState::default(),
             session_display_widget: SessionDisplayWidget::default(),
-            directory: directory.to_path_buf(),
-            default_session_file: default_session_file.to_path_buf(),
+            directory: dir_config.get_data_dir().to_path_buf(),
+            default_session_file: dir_config.get_default_session_filepath(),
             show_hints: false,
-        }
+        })
     }
 
     pub fn update_session_files(&mut self) -> eyre::Result<()> {
