@@ -1,5 +1,5 @@
 use crate::{
-    config::{Config, defaults::session::DEFAULT_SESSION_FILE_NAME},
+    config::Config,
     event::{AppEvent, Event, EventHandler},
     screens::{
         event_handling, main_menu::MainMenuScreen, session_select::SessionSelectScreen,
@@ -49,25 +49,15 @@ pub struct App {
 
 impl App {
     /// Constructs a new instance of [`App`].
-    pub fn new(config: Config) -> eyre::Result<Self> {
-        let data_directory = config.get_dir_config().get_data_dir().to_path_buf();
-        let default_session_file_path = config
-            .get_dir_config()
-            .get_config_dir()
-            .join(DEFAULT_SESSION_FILE_NAME);
-        let session_files = parse::list_valid_session_files(&data_directory)?;
-
+    pub fn try_new(config: Config) -> eyre::Result<Self> {
+        let dir_config = config.get_dir_config().clone();
         Ok(Self {
             running: true,
             show_hints: false,
             config,
             current_screen: CurrentScreen::MainMenu,
             main_menu_screen: MainMenuScreen::new(),
-            session_select_screen: SessionSelectScreen::new(
-                session_files,
-                &data_directory,
-                &default_session_file_path,
-            ),
+            session_select_screen: SessionSelectScreen::try_new(&dir_config)?,
             countdown_timer_screen: None,
             events: EventHandler::new(),
             audio_player: AudioPlayer::new(),
