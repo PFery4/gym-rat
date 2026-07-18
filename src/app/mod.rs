@@ -1,5 +1,5 @@
 use crate::{
-    config::{Config, sound_config}, event::{AppEvent, Event, EventHandler}, screens::{
+    config::Config, event::{AppEvent, Event, EventHandler}, screens::{
         event_handling, main_menu::MainMenuScreen, session_select::SessionSelectScreen,
         timer::CountDownTimerScreen,
     }, session::Session, sounds::{AudioEvent, AudioPlayer},
