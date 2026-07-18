@@ -5,6 +5,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+const DEFAULT_SESSION_FILE_NAME: &str = "default_session.toml";
 const ENV_DATA_DIR: &str = "HIIT_TUI_DATA_DIR";
 const ENV_CONFIG_DIR: &str = "HIIT_TUI_CONFIG_DIR";
 const PROJECT_QUALIFIER: &str = "";
@@ -40,7 +41,7 @@ impl AppDirectory {
     }
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct DirectoriesConfig {
     config_dir: PathBuf,
     data_dir: PathBuf,
@@ -100,5 +101,9 @@ impl DirectoriesConfig {
 
     pub fn get_data_dir(&self) -> &Path {
         self.data_dir.as_path()
+    }
+
+    pub fn get_default_session_filepath(&self) -> PathBuf {
+        self.config_dir.join(DEFAULT_SESSION_FILE_NAME)
     }
 }
