@@ -7,7 +7,7 @@ use crate::config::{defaults, sound_config};
 
 const CONFIG_FILE_NAME: &str = "config.toml";
 
-#[derive(Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize)]
 #[serde(default)]
 pub struct AppConfig {
     pub tick_fps: f64,
