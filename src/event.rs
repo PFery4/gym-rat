@@ -4,7 +4,7 @@ use futures::{FutureExt, StreamExt};
 use std::{path::PathBuf, time::Duration};
 use tokio::sync::mpsc;
 
-use crate::{app::CurrentScreen, config::defaults, sounds::AudioEvent};
+use crate::{app::CurrentScreen, config::app_config::AppConfig, sounds::AudioEvent};
 
 /// Representation of all possible events.
 #[derive(Clone, Debug)]
@@ -53,9 +53,9 @@ pub struct EventHandler {
 
 impl EventHandler {
     /// Constructs a new instance of [`EventHandler`] and spawns a new thread to handle events.
-    pub fn new() -> Self {
+    pub fn new(app_config: &AppConfig) -> Self {
         let (sender, receiver) = mpsc::unbounded_channel();
-        let actor = EventTask::new(sender.clone());
+        let actor = EventTask::new(sender.clone(), app_config);
         tokio::spawn(async { actor.run().await });
         Self { sender, receiver }
     }
@@ -91,19 +91,23 @@ impl EventHandler {
 struct EventTask {
     /// Event sender channel.
     sender: mpsc::UnboundedSender<Event>,
+    tick_fps: f64,
 }
 
 impl EventTask {
     /// Constructs a new instance of [`EventThread`].
-    fn new(sender: mpsc::UnboundedSender<Event>) -> Self {
-        Self { sender }
+    fn new(sender: mpsc::UnboundedSender<Event>, app_config: &AppConfig) -> Self {
+        Self {
+            sender,
+            tick_fps: app_config.tick_fps,
+        }
     }
 
     /// Runs the event thread.
     ///
     /// This function emits tick events at a fixed rate and polls for crossterm events in between.
     async fn run(self) -> color_eyre::Result<()> {
-        let tick_rate = Duration::from_secs_f64(1.0 / defaults::event::TICK_FPS);
+        let tick_rate = Duration::from_secs_f64(1.0 / self.tick_fps);
         let mut reader = crossterm::event::EventStream::new();
         let mut tick = tokio::time::interval(tick_rate);
         loop {
