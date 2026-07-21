@@ -1,7 +1,9 @@
 use crate::session::time_period::TimePeriod;
-use color_eyre::eyre::{self, OptionExt};
+use color_eyre::eyre::{self, OptionExt, eyre};
 use tokio::time::Duration;
 use toml_edit;
+
+const MAXIMUM_SET_DURATION: Duration = Duration::from_hours(1);
 
 #[derive(Debug, Default)]
 pub struct Set {
@@ -10,10 +12,14 @@ pub struct Set {
 }
 
 impl Set {
-    pub fn new(name: &str, duration: Duration) -> Self {
-        Self {
-            name: name.to_string(),
-            duration,
+    pub fn try_new(name: &str, duration: Duration) -> eyre::Result<Self> {
+        if duration >= MAXIMUM_SET_DURATION {
+            Err(eyre!("Sets cannot last longer than 1 hour"))
+        } else {
+            Ok(Self {
+                name: name.to_string(),
+                duration,
+            })
         }
     }
 
@@ -29,8 +35,12 @@ impl Set {
         self.name = name.to_string();
     }
 
-    pub fn set_duration(&mut self, duration: Duration) {
+    pub fn set_duration(&mut self, duration: Duration) -> eyre::Result<()> {
+        if duration >= MAXIMUM_SET_DURATION {
+            return Err(eyre!("Sets cannot last longer than 1 hour"));
+        }
         self.duration = duration;
+        Ok(())
     }
 }
 
@@ -54,7 +64,7 @@ impl TryFrom<&toml_edit::Table> for Set {
                     as u64,
             );
 
-            Ok(Self::new(name, duration))
+            Self::try_new(name, duration)
         }
     }
 }
