@@ -1,14 +1,5 @@
 use tokio::time::{Duration, Instant};
 
-pub fn get_hh_mm_ss(duration: Duration) -> [u64; 3] {
-    if duration >= Duration::from_hours(100) {
-        panic!("Can't handle durations longer than 100 hours.")
-    }
-    let secs = duration.as_secs();
-    let (hh, mm, ss) = (secs / 3600, (secs / 60) % 60, secs % 60);
-    [hh, mm, ss]
-}
-
 #[derive(Clone, Debug)]
 pub enum TimerEvent {
     /// Timer related events.
@@ -28,16 +19,6 @@ pub struct SimpleCountDownTimer {
 }
 
 impl SimpleCountDownTimer {
-    // fn get_start_time(&self) -> Instant {self.start_time}
-    // fn get_end_time(&self) -> Instant {self.start_time + self.total_duration}
-    // fn get_total_duration(&self) -> Duration {self.total_duration}
-    pub fn get_elapsed_duration(&self) -> Duration {
-        self.elapsed_duration
-    }
-    pub fn get_remaining_duration(&self) -> Duration {
-        self.total_duration.saturating_sub(self.elapsed_duration)
-    }
-
     pub fn new(total_duration: Duration) -> Self {
         Self {
             start_time: Instant::now(),
@@ -45,6 +26,14 @@ impl SimpleCountDownTimer {
             elapsed_duration: Duration::ZERO,
             is_paused: true,
         }
+    }
+
+    pub fn get_elapsed_duration(&self) -> Duration {
+        self.elapsed_duration
+    }
+
+    pub fn get_remaining_duration(&self) -> Duration {
+        self.total_duration.saturating_sub(self.elapsed_duration)
     }
 
     pub fn is_paused(&self) -> bool {
