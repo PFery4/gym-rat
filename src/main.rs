@@ -6,7 +6,7 @@ pub mod event;
 pub mod screens;
 pub mod session;
 pub mod sounds;
-pub mod timer;
+pub mod time;
 
 #[tokio::main]
 async fn main() -> color_eyre::Result<()> {
