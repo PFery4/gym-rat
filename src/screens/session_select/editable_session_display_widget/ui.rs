@@ -1,11 +1,9 @@
 use crate::{
-    screens::{
-        session_select::editable_session_display_widget::{
-            NonSetEntry, SessionDisplayWidget, SessionEntry, SetEntry, SetField,
-        },
-        timer::ui::readable_duration,
+    screens::session_select::editable_session_display_widget::{
+        NonSetEntry, SessionDisplayWidget, SessionEntry, SetEntry, SetField,
     },
     session::{set::Set, time_period::TimePeriod},
+    time::{hhmmss::HhMmSs, mmss::MmSs},
 };
 use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
@@ -53,10 +51,7 @@ impl SessionDisplayWidget {
 
     fn get_set_fields<'a>(&self, opt_set: Option<&'a Set>) -> (&'a str, String) {
         match opt_set {
-            Some(set) => (
-                set.get_name(),
-                format!("({})", readable_duration(set.get_duration())),
-            ),
+            Some(set) => (set.get_name(), format!("({})", MmSs::from(set))),
             None => ("Nothing", String::default()),
         }
     }
@@ -173,7 +168,9 @@ impl Widget for &SessionDisplayWidget {
             format!(
                 "{} ({})",
                 DESCRIPTION_TOTAL_DURATION,
-                readable_duration(session.get_total_duration())
+                HhMmSs::try_from(session.get_total_duration())
+                    .map(|hhmmss| hhmmss.to_string())
+                    .unwrap_or("99:59:59+".to_string()),
             ),
         ]);
         let summary_info_table = Table::new(
