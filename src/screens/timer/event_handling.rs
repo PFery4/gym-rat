@@ -1,6 +1,6 @@
 use crate::event::AppEvent;
 use crate::screens::{event_handling::EventHandler, timer::CountDownTimerScreen};
-use crate::timer::TimerEvent;
+use crate::time::timer::TimerEvent;
 use crossterm::event::{KeyCode, KeyEvent};
 
 impl EventHandler for CountDownTimerScreen {
