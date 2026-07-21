@@ -1,6 +1,6 @@
 use crate::{
     session::{Session, time_period::TimePeriod},
-    timer::{SimpleCountDownTimer, TimerEvent},
+    time::timer::{SimpleCountDownTimer, TimerEvent},
 };
 use tokio::time::Duration;
 
