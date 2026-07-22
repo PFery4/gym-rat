@@ -136,17 +136,17 @@ impl App {
                     CurrentScreen::MainMenu => event_handling::EventHandler::handle_events(
                         &mut self.main_menu_screen,
                         key_event,
-                    ),
+                    )?,
                     CurrentScreen::SessionSelect => event_handling::EventHandler::handle_events(
                         &mut self.session_select_screen,
                         key_event,
-                    ),
+                    )?,
                     CurrentScreen::CountDownTimer => event_handling::EventHandler::handle_events(
                         self.countdown_timer_screen
                             .as_mut()
                             .expect("Uninstantiated countdown_timer_screen!"),
                         key_event,
-                    ),
+                    )?,
                 } {
                     self.events.send(app_event);
                 }
