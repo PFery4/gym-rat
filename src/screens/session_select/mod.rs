@@ -53,13 +53,14 @@ impl SessionSelectScreen {
         Ok(())
     }
 
-    pub fn update_session_display_widget(&mut self) {
+    pub fn update_session_display_widget(&mut self) -> eyre::Result<()> {
         let selected_file = self
             .get_selected_session_file()
             .map(|item| item.to_path_buf());
         if let Some(file) = selected_file {
-            self.session_display_widget.load_session_file(&file);
+            self.session_display_widget.load_session_file(&file)?;
         }
+        Ok(())
     }
 
     pub fn get_selected_session_file(&self) -> Option<&Path> {
@@ -88,7 +89,6 @@ impl SessionSelectScreen {
                     .select(Some((index + 1) % self.session_files.len()));
             }
         }
-        self.update_session_display_widget();
     }
 
     pub fn select_previous_session(&mut self) {
@@ -104,7 +104,6 @@ impl SessionSelectScreen {
                     .select(Some((files_len + index - 1) % files_len));
             }
         }
-        self.update_session_display_widget();
     }
 
     pub fn save_session_to_file(&mut self) -> eyre::Result<()> {
