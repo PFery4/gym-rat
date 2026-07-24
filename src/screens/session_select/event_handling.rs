@@ -102,8 +102,11 @@ fn handle_events_in_session_edit_state(
         .handle_events(key_event)
     {
         match select_screen_event {
-            SelectScreenEvent::SaveSessionToFile => {
-                session_select_screen.save_session_to_file()?;
+            SelectScreenEvent::SaveSessionFile(session_file) => {
+                session_select_screen.save_session_to_file(&session_file)?;
+                session_select_screen.update_session_files()?;
+                session_select_screen.select_session_file(&session_file);
+                session_select_screen.load_selected_session_into_display_widget()?;
                 return Ok(());
             }
             SelectScreenEvent::StopEditingSession => {
