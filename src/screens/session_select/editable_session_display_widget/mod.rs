@@ -1,4 +1,4 @@
-use crate::session::{Session, session_file::SessionFile, session_title::SessionTitle};
+use crate::session::session_file::SessionFile;
 
 pub mod event_handling;
 pub mod ui;
@@ -48,50 +48,28 @@ impl Default for SessionEditState {
 
 #[derive(Debug, Default)]
 pub struct SessionDisplayWidget {
-    title: Option<SessionTitle>,
-    session: Option<Session>,
+    session_file: Option<SessionFile>,
     state: Option<SessionEditState>,
 }
 
 impl SessionDisplayWidget {
-    pub fn new(
-        title: Option<SessionTitle>,
-        session: Option<Session>,
-        state: Option<SessionEditState>,
-    ) -> Self {
+    pub fn new(session_file: Option<SessionFile>, state: Option<SessionEditState>) -> Self {
         Self {
-            title,
-            session,
+            session_file,
             state,
         }
     }
 
-    pub fn get_title(&self) -> Option<&SessionTitle> {
-        self.title.as_ref()
+    pub fn load_session_file(&mut self, session_file: SessionFile) {
+        self.session_file = Some(session_file);
     }
 
-    pub fn set_title(&mut self, title: SessionTitle) {
-        self.title = Some(title);
+    pub fn take_session_file(&mut self) -> Option<SessionFile> {
+        self.session_file.take()
     }
 
-    pub fn reset_title(&mut self) {
-        self.title = None;
-    }
-
-    pub fn get_session(&self) -> Option<&Session> {
-        self.session.as_ref()
-    }
-
-    pub fn get_mut_session(&mut self) -> Option<&mut Session> {
-        self.session.as_mut()
-    }
-
-    pub fn set_session(&mut self, session: Session) {
-        self.session = Some(session);
-    }
-
-    pub fn reset_session(&mut self) {
-        self.session = None;
+    pub fn reset_session_file(&mut self) {
+        self.session_file = None;
     }
 
     pub fn initiate_edit_state(&mut self) {
@@ -102,27 +80,11 @@ impl SessionDisplayWidget {
         self.state = None;
     }
 
-    pub fn load_session_file(&mut self, session_file: SessionFile) {
-        let (title, session) = session_file.disassemble();
-        self.set_title(title);
-        self.set_session(session);
-    }
-
-    pub fn create_session_file(&mut self) -> Option<SessionFile> {
-        // this method implicitly resets self.title and self.session
-        let session_title = self.title.take();
-        let session = self.session.take();
-        match (session_title, session) {
-            (Some(st), Some(s)) => Some(SessionFile::new(st, s)),
-            (_, _) => None,
-        }
-    }
-
     pub fn select_next_entry(&mut self) {
         let Some(edit_state) = &mut self.state else {
             return ();
         };
-        let Some(session) = &mut self.session else {
+        let Some(session_file) = &mut self.session_file else {
             return ();
         };
         match edit_state.entry {
@@ -133,7 +95,7 @@ impl SessionDisplayWidget {
                 edit_state.entry = SessionEntry::Set(SetEntry::Set(0));
             }
             SessionEntry::Set(SetEntry::Set(idx)) => {
-                if idx == session.get_setblock().get_sets().len() - 1 {
+                if idx == session_file.get_session().get_setblock().get_sets().len() - 1 {
                     edit_state.entry = SessionEntry::Set(SetEntry::EndSet);
                 } else {
                     edit_state.entry = SessionEntry::Set(SetEntry::Set(idx + 1));
@@ -155,7 +117,7 @@ impl SessionDisplayWidget {
         let Some(edit_state) = &mut self.state else {
             return ();
         };
-        let Some(session) = &mut self.session else {
+        let Some(session_file) = &mut self.session_file else {
             return ();
         };
         match edit_state.entry {
@@ -173,8 +135,9 @@ impl SessionDisplayWidget {
                 }
             }
             SessionEntry::Set(SetEntry::EndSet) => {
-                edit_state.entry =
-                    SessionEntry::Set(SetEntry::Set(session.get_setblock().get_sets().len() - 1));
+                edit_state.entry = SessionEntry::Set(SetEntry::Set(
+                    session_file.get_session().get_setblock().get_sets().len() - 1,
+                ));
             }
             SessionEntry::NonSet(NonSetEntry::Repeat) => {
                 edit_state.entry = SessionEntry::Set(SetEntry::EndSet);
