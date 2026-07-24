@@ -28,8 +28,9 @@ const COLOR_FG_DESCRIPTION_LINE: Color = Color::Gray;
 
 impl SessionDisplayWidget {
     fn get_ui_title(&self) -> String {
-        self.get_title()
-            .map(|elem| elem.get_title())
+        self.session_file
+            .as_ref()
+            .map(|file| file.get_session_title().get_title())
             .unwrap_or(DEFAULT_TITLE)
             .to_string()
     }
@@ -62,10 +63,11 @@ impl Widget for &SessionDisplayWidget {
     where
         Self: Sized,
     {
-        let Some(session) = self.session.as_ref() else {
+        let Some(session_file) = self.session_file.as_ref() else {
             render_no_session(area, buf);
             return ();
         };
+        let session = session_file.get_session();
 
         let mut title_info = self.get_ui_title();
         let mut start_set_info = self.get_set_fields(session.get_start_set());
