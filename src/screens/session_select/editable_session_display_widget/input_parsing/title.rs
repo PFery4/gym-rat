@@ -1,20 +1,57 @@
-use color_eyre::eyre::{self, Ok};
+use std::{fs, path::Path};
+
+use color_eyre::eyre::{self, OptionExt, eyre};
+use sanitize_filename;
+use stringcase;
 
 #[derive(Debug, Default, PartialEq)]
 pub struct SessionTitle(String);
 
+fn filename(value: &str) -> String {
+    sanitize_filename::sanitize(stringcase::snake_case(value)) + ".toml"
+}
+
 impl SessionTitle {
-    pub fn get_value(&self) -> &str {
+    pub fn get_title(&self) -> &str {
         &self.0
+    }
+
+    pub fn get_filename(&self) -> String {
+        filename(&self.0)
     }
 }
 
-impl TryFrom<&str> for SessionTitle {
+impl From<&str> for SessionTitle {
+    fn from(value: &str) -> Self {
+        Self(value.to_string())
+    }
+}
+
+impl TryFrom<&Path> for SessionTitle {
     type Error = eyre::Report;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
-        // TODO: perform validation of the Session Title
+    fn try_from(value: &Path) -> Result<Self, Self::Error> {
+        let file_name = value
+            .file_name()
+            .ok_or_eyre("file path terminates in `..`")?
+            .to_str()
+            .ok_or_eyre("file name contains invalid Unicode data")?;
+        let file_contents = fs::read_to_string(value)?;
 
-        Ok(Self(value.to_string()))
+        let doc = toml_edit::Document::<String>::parse(file_contents)?;
+        let title = doc
+            .get("title")
+            .ok_or_eyre("toml file does not have a `title` key")?
+            .as_str()
+            .ok_or_eyre("the `title` key inside the toml file is not a String")?;
+        let expected_file_name = filename(title);
+
+        if &expected_file_name != file_name {
+            return Err(eyre!(
+                "`title` value inside the toml file does not match the toml file name"
+            ));
+        }
+
+        Ok(Self::from(title))
     }
 }
