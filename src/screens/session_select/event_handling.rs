@@ -8,9 +8,9 @@ use crate::{
             editable_session_display_widget::event_handling::SelectScreenEvent,
         },
     },
-    session::Session,
+    session::{Session, session_file::SessionFile},
 };
-use color_eyre::eyre::{self, Ok};
+use color_eyre::eyre;
 use crossterm::event::{KeyCode, KeyEvent};
 use ratatui::widgets::ListState;
 use std::fs;
@@ -21,7 +21,7 @@ fn handle_events_in_delete_popup_state(
 ) -> eyre::Result<()> {
     match (
         key_event.code,
-        session_select_screen.get_selected_session_file(),
+        session_select_screen.get_selected_session_file_path(),
     ) {
         (KeyCode::Char('d'), Some(session_file_path)) => {
             fs::remove_file(session_file_path)?;
@@ -79,7 +79,7 @@ fn handle_events_in_default_state(
             return Ok(None);
         }
         KeyCode::Char(' ') | KeyCode::Enter => {
-            if let Some(session_file) = session_select_screen.get_selected_session_file() {
+            if let Some(session_file) = session_select_screen.get_selected_session_file_path() {
                 return Ok(Some(AppEvent::SetupSessionEvent(Some(
                     session_file.to_path_buf(),
                 ))));
@@ -108,14 +108,13 @@ fn handle_events_in_session_edit_state(
             SelectScreenEvent::StopEditingSession => {
                 session_select_screen.state = ScreenState::Default;
 
-                let selected_file_path = session_select_screen
-                    .get_selected_session_file()
-                    .map(|file_path| file_path.to_path_buf());
+                let selected_file_path = session_select_screen.get_selected_session_file_path();
                 match selected_file_path {
                     Some(file_path) => {
+                        let session_file = SessionFile::try_from(file_path)?;
                         session_select_screen
                             .session_display_widget
-                            .load_session_file(&file_path)?;
+                            .load_session_file(session_file);
                     }
                     None => {
                         session_select_screen.session_display_widget.reset_title();
