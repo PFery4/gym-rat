@@ -1,4 +1,4 @@
-use color_eyre::eyre;
+use color_eyre::eyre::{self, OptionExt};
 use std::{fs, path::Path};
 use tokio::time::Duration;
 use toml_edit;
@@ -203,7 +203,12 @@ impl TryFrom<&Path> for Session {
     fn try_from(value: &Path) -> Result<Self, Self::Error> {
         let file_contents = fs::read_to_string(value)?;
         let session_doc = toml_edit::Document::<String>::parse(file_contents)?;
-        Self::try_from(session_doc.as_table())
+        let session_table = session_doc
+            .get("session")
+            .ok_or_eyre("toml file does not have a `session` key")?
+            .as_table()
+            .ok_or_eyre("the `session` key inside the toml file is not a Table")?;
+        Self::try_from(session_table)
     }
 }
 
