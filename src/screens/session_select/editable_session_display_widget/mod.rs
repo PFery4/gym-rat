@@ -70,10 +70,6 @@ impl SessionDisplayWidget {
         self.title.as_ref()
     }
 
-    pub fn take_title(&mut self) -> Option<SessionTitle> {
-        self.title.take()
-    }
-
     pub fn set_title(&mut self, title: SessionTitle) {
         self.title = Some(title);
     }
@@ -84,10 +80,6 @@ impl SessionDisplayWidget {
 
     pub fn get_session(&self) -> Option<&Session> {
         self.session.as_ref()
-    }
-
-    pub fn take_session(&mut self) -> Option<Session> {
-        self.session.take()
     }
 
     pub fn get_mut_session(&mut self) -> Option<&mut Session> {
@@ -114,6 +106,16 @@ impl SessionDisplayWidget {
         let (title, session) = session_file.disassemble();
         self.set_title(title);
         self.set_session(session);
+    }
+
+    pub fn create_session_file(&mut self) -> Option<SessionFile> {
+        // this method implicitly resets self.title and self.session
+        let session_title = self.title.take();
+        let session = self.session.take();
+        match (session_title, session) {
+            (Some(st), Some(s)) => Some(SessionFile::new(st, s)),
+            (_, _) => None,
+        }
     }
 
     pub fn select_next_entry(&mut self) {
