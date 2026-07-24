@@ -31,13 +31,6 @@ impl Session {
         }
     }
 
-    pub fn try_from_file_otherwise_default(file_path: &Path) -> Self {
-        match Self::try_from(file_path) {
-            Ok(session) => session,
-            Err(_) => Self::default(),
-        }
-    }
-
     pub fn get_setblock(&self) -> &SetBlock {
         &self.set_block
     }
