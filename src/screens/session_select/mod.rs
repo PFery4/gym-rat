@@ -1,4 +1,4 @@
-use color_eyre::eyre::{self, OptionExt};
+use color_eyre::eyre;
 use ratatui::widgets::ListState;
 use std::{
     fs,
@@ -81,6 +81,12 @@ impl SessionSelectScreen {
             .position(|elem| *elem == file_path)
     }
 
+    pub fn select_session_file(&mut self, session_file: &SessionFile) {
+        let session_title = session_file.get_session_title();
+        let index = self.get_session_file_index(session_title);
+        self.list_state.select(index);
+    }
+
     pub fn select_next_session(&mut self) {
         match self.list_state.selected() {
             None => {
@@ -110,36 +116,15 @@ impl SessionSelectScreen {
         }
     }
 
-    pub fn save_session_to_file(&mut self) -> eyre::Result<()> {
-        let session_title = self
-            .session_display_widget
-            .take_title()
-            .ok_or_eyre("Fail to save session: SessionDisplayWidget has no title set")?;
-        let session = self
-            .session_display_widget
-            .take_session()
-            .ok_or_eyre("Fail to save session: SessionDisplayWidget has no session set")?;
-
+    pub fn save_session_to_file(&mut self, session_file: &SessionFile) -> eyre::Result<()> {
         if let Some(file_path) = self.get_selected_session_file_path() {
-            let session_file = SessionFile::try_from(file_path)?;
-            if &session_title != session_file.get_session_title() {
+            let selected_session_file = SessionFile::try_from(file_path)?;
+            if session_file.get_session_title() != selected_session_file.get_session_title() {
                 fs::remove_file(file_path)?;
             }
         };
-
-        let session_file = SessionFile::new(session_title, session);
+        
         session_file.save(&self.directory)?;
-
-        self.session_files = list_valid_session_files(&self.directory)?;
-        let index = self
-            .get_session_file_index(session_file.get_session_title())
-            .ok_or_eyre(
-                "A file has been saved with the new title \
-                and the list of session files has been updated: \
-                finding a valid session file index should not fail.",
-            )?;
-        self.list_state.select(Some(index));
-
         Ok(())
     }
 }
