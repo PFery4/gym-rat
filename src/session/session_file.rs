@@ -3,6 +3,7 @@ use color_eyre::eyre;
 use std::{fs, path::Path};
 use toml_edit::{DocumentMut, Table};
 
+#[derive(Debug, Default)]
 pub struct SessionFile {
     session_title: SessionTitle,
     session: Session,
@@ -16,12 +17,31 @@ impl SessionFile {
         }
     }
 
+    pub fn try_from_file_otherwise_default(file_path: &Path) -> Self {
+        match Self::try_from(file_path) {
+            Ok(session_file) => session_file,
+            Err(_) => Self::default(),
+        }
+    }
+
     pub fn get_session_title(&self) -> &SessionTitle {
         &self.session_title
     }
 
-    pub fn disassemble(self) -> (SessionTitle, Session) {
-        (self.session_title, self.session)
+    pub fn set_session_title(&mut self, session_title: SessionTitle) {
+        self.session_title = session_title;
+    }
+
+    pub fn get_session(&self) -> &Session {
+        &self.session
+    }
+
+    pub fn get_mut_session(&mut self) -> &mut Session {
+        &mut self.session
+    }
+
+    pub fn set_session(&mut self, session: Session) {
+        self.session = session;
     }
 
     pub fn save(&self, directory: &Path) -> eyre::Result<()> {
