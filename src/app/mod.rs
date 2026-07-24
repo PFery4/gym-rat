@@ -11,7 +11,6 @@ use crate::{
 use color_eyre::eyre;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
-use std::fs;
 
 pub mod parse;
 pub mod ui;
@@ -91,11 +90,8 @@ impl App {
                     }
                     AppEvent::SetupSessionEvent(session_option) => match session_option {
                         Some(session_file) => {
-                            let session_str = fs::read_to_string(session_file)?;
-                            let session_doc = toml_edit::Document::<String>::parse(session_str)?;
-
                             let countdowntimerscreen = CountDownTimerScreen::new(
-                                Session::try_from(session_doc.as_table())?,
+                                Session::try_from(session_file.as_path())?,
                                 self.config.get_app_config().init_delay_duration,
                                 self.config.get_app_config().ff_rb_duration,
                             );
