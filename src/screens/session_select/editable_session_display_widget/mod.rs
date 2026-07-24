@@ -1,10 +1,6 @@
-use std::path::Path;
-
-use color_eyre::eyre;
-
 use crate::{
     screens::session_select::editable_session_display_widget::input_parsing::title::SessionTitle,
-    session::{Session, session_file},
+    session::{Session, session_file::SessionFile},
 };
 
 pub mod event_handling;
@@ -78,6 +74,10 @@ impl SessionDisplayWidget {
         self.title.as_ref()
     }
 
+    pub fn take_title(&mut self) -> Option<SessionTitle> {
+        self.title.take()
+    }
+
     pub fn set_title(&mut self, title: SessionTitle) {
         self.title = Some(title);
     }
@@ -88,6 +88,10 @@ impl SessionDisplayWidget {
 
     pub fn get_session(&self) -> Option<&Session> {
         self.session.as_ref()
+    }
+
+    pub fn take_session(&mut self) -> Option<Session> {
+        self.session.take()
     }
 
     pub fn get_mut_session(&mut self) -> Option<&mut Session> {
@@ -110,10 +114,10 @@ impl SessionDisplayWidget {
         self.state = None;
     }
 
-    pub fn load_session_file(&mut self, file_path: &Path) -> eyre::Result<()> {
-        self.set_title(session_file::get_file_title(file_path)?);
-        self.set_session(Session::try_from(file_path)?);
-        Ok(())
+    pub fn load_session_file(&mut self, session_file: SessionFile) {
+        let (title, session) = session_file.disassemble();
+        self.set_title(title);
+        self.set_session(session);
     }
 
     pub fn select_next_entry(&mut self) {
