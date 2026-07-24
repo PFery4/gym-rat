@@ -8,7 +8,7 @@ use crate::{
             editable_session_display_widget::event_handling::SelectScreenEvent,
         },
     },
-    session::{Session, session_file::SessionFile},
+    session::session_file::SessionFile,
 };
 use color_eyre::eyre;
 use crossterm::event::{KeyCode, KeyEvent};
@@ -59,11 +59,11 @@ fn handle_events_in_default_state(
         }
         KeyCode::Char('l') | KeyCode::Right => {
             if let None = session_select_screen.list_state.selected() {
-                session_select_screen.session_display_widget.set_session(
-                    Session::try_from_file_otherwise_default(
+                session_select_screen
+                    .session_display_widget
+                    .load_session_file(SessionFile::try_from_file_otherwise_default(
                         &session_select_screen.default_session_file,
-                    ),
-                );
+                    ));
             }
 
             session_select_screen
@@ -121,8 +121,9 @@ fn handle_events_in_session_edit_state(
                             .load_session_file(session_file);
                     }
                     None => {
-                        session_select_screen.session_display_widget.reset_title();
-                        session_select_screen.session_display_widget.reset_session();
+                        session_select_screen
+                            .session_display_widget
+                            .reset_session_file();
                     }
                 }
                 session_select_screen
