@@ -6,9 +6,12 @@ use std::{
 };
 
 use crate::{
-    app::parse::list_valid_session_files, config::directories_config::DirectoriesConfig,
-    screens::session_select::editable_session_display_widget::SessionDisplayWidget,
-    session::session_file,
+    app::parse::list_valid_session_files,
+    config::directories_config::DirectoriesConfig,
+    screens::session_select::editable_session_display_widget::{
+        SessionDisplayWidget, input_parsing::title::SessionTitle,
+    },
+    session::session_file::SessionFile,
 };
 
 pub mod editable_session_display_widget;
@@ -54,24 +57,21 @@ impl SessionSelectScreen {
     }
 
     pub fn update_session_display_widget(&mut self) -> eyre::Result<()> {
-        let selected_file = self
-            .get_selected_session_file()
-            .map(|item| item.to_path_buf());
-        if let Some(file) = selected_file {
-            self.session_display_widget.load_session_file(&file)?;
+        if let Some(file_path) = self.get_selected_session_file_path() {
+            let session_file = SessionFile::try_from(file_path)?;
+            self.session_display_widget.load_session_file(session_file);
         }
         Ok(())
     }
 
-    pub fn get_selected_session_file(&self) -> Option<&Path> {
+    pub fn get_selected_session_file_path(&self) -> Option<&Path> {
         self.list_state
             .selected()
             .map(|idx| self.session_files[idx].as_path())
     }
 
-    pub fn get_session_file_index(&self, file_name: &str) -> Option<usize> {
-        let file_path = session_file::get_file_path(file_name, &self.directory)
-            .expect("Failed to get file path");
+    pub fn get_session_file_index(&self, session_title: &SessionTitle) -> Option<usize> {
+        let file_path = self.directory.join(session_title.get_filename());
         self.session_files
             .iter()
             .position(|elem| *elem == file_path)
@@ -107,32 +107,28 @@ impl SessionSelectScreen {
     }
 
     pub fn save_session_to_file(&mut self) -> eyre::Result<()> {
-        let selected_file = self.get_selected_session_file();
         let session_title = self
             .session_display_widget
-            .get_title()
-            .ok_or_eyre("Fail to save session: Session Display Widget has no title set")?;
+            .take_title()
+            .ok_or_eyre("Fail to save session: SessionDisplayWidget has no title set")?;
+        let session = self
+            .session_display_widget
+            .take_session()
+            .ok_or_eyre("Fail to save session: SessionDisplayWidget has no session set")?;
 
-        if let Some(file_path) = selected_file {
-            let selected_file_title = session_file::get_file_title(file_path)?;
-            if session_title != &selected_file_title {
+        if let Some(file_path) = self.get_selected_session_file_path() {
+            let session_file = SessionFile::try_from(file_path)?;
+            if &session_title != session_file.get_session_title() {
                 fs::remove_file(file_path)?;
             }
         };
 
-        let save_path = session_file::get_file_path(session_title.get_value(), &self.directory)?;
-        let session = self.session_display_widget.get_session().ok_or_eyre(
-            "Failed to save session: Session Display Widget currently doesn't hold a session",
-        )?;
-        let toml_table = toml_edit::Table::from(session);
-        let toml_doc = toml_edit::DocumentMut::from(toml_table);
-        let table_string = toml_doc.to_string();
-
-        fs::write(save_path, table_string)?;
+        let session_file = SessionFile::new(session_title, session);
+        session_file.save(&self.directory)?;
 
         self.session_files = list_valid_session_files(&self.directory)?;
         let index = self
-            .get_session_file_index(session_title.get_value())
+            .get_session_file_index(session_file.get_session_title())
             .ok_or_eyre(
                 "A file has been saved with the new title \
                 and the list of session files has been updated: \
