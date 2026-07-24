@@ -61,8 +61,7 @@ impl SessionSelectScreen {
                 self.session_display_widget.load_session_file(session_file);
             }
             None => {
-                self.session_display_widget.reset_title();
-                self.session_display_widget.reset_session();
+                self.session_display_widget.reset_session_file();
             }
         }
         Ok(())
@@ -123,7 +122,7 @@ impl SessionSelectScreen {
                 fs::remove_file(file_path)?;
             }
         };
-        
+
         session_file.save(&self.directory)?;
         Ok(())
     }
