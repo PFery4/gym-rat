@@ -8,10 +8,8 @@ use std::{
 use crate::{
     app::parse::list_valid_session_files,
     config::directories_config::DirectoriesConfig,
-    screens::session_select::editable_session_display_widget::{
-        SessionDisplayWidget, input_parsing::title::SessionTitle,
-    },
-    session::session_file::SessionFile,
+    screens::session_select::editable_session_display_widget::SessionDisplayWidget,
+    session::{session_file::SessionFile, session_title::SessionTitle},
 };
 
 pub mod editable_session_display_widget;

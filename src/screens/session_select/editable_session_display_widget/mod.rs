@@ -1,10 +1,6 @@
-use crate::{
-    screens::session_select::editable_session_display_widget::input_parsing::title::SessionTitle,
-    session::{Session, session_file::SessionFile},
-};
+use crate::session::{Session, session_file::SessionFile, session_title::SessionTitle};
 
 pub mod event_handling;
-pub mod input_parsing;
 pub mod ui;
 
 #[derive(Debug)]

@@ -1,7 +1,4 @@
-use crate::{
-    screens::session_select::editable_session_display_widget::input_parsing::title::SessionTitle,
-    session::Session,
-};
+use crate::session::{Session, session_title::SessionTitle};
 use color_eyre::eyre;
 use std::{fs, path::Path};
 use toml_edit::{DocumentMut, Table};

@@ -3,9 +3,8 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use crate::{
     screens::session_select::editable_session_display_widget::{
         NonSetEntry, SessionDisplayWidget, SessionEntry, SetEntry, SetField,
-        input_parsing::title::SessionTitle,
     },
-    session::set::Set,
+    session::{session_title::SessionTitle, set::Set},
 };
 use tokio::time::Duration;
 
