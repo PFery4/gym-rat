@@ -21,22 +21,24 @@ impl SessionDisplayWidget {
             .expect("self.state should always be Some(SessionEditState)");
         let buffer = &mut session_edit_state.buffer;
 
+        let session_file = self
+            .session_file
+            .as_mut()
+            .expect("self.session_file should always be Some(SessionFile)");
+
         match buffer {
             // Edit a field
             Some(string) => {
                 match key_event.code {
                     // Save a field value
                     KeyCode::Enter => {
-                        let session = self
-                            .session
-                            .as_mut()
-                            .expect("self.session should always be initialized");
+                        let session = session_file.get_mut_session();
 
                         match (&session_edit_state.entry, &session_edit_state.field) {
                             (SessionEntry::NonSet(non_set_entry), _) => match non_set_entry {
                                 NonSetEntry::Title => {
                                     let new_title = SessionTitle::from(string.as_str());
-                                    self.title = Some(new_title);
+                                    session_file.set_session_title(new_title);
                                 }
                                 NonSetEntry::Repeat => {
                                     let repeat_value = string
@@ -114,16 +116,13 @@ impl SessionDisplayWidget {
                     }
                     KeyCode::Char('s') if key_event.modifiers == KeyModifiers::CONTROL => {
                         return Some(SelectScreenEvent::SaveSessionFile(
-                            self.create_session_file().expect("todo: handle better..."),
+                            self.take_session_file().expect("todo: handle better..."),
                         ));
                     }
                     KeyCode::Backspace => {
                         if let Some(session_edit_state) = &self.state {
                             if let SessionEntry::Set(set_entry) = &session_edit_state.entry {
-                                let session = self
-                                    .session
-                                    .as_mut()
-                                    .expect("self.session should always be initialized");
+                                let session = session_file.get_mut_session();
                                 match set_entry {
                                     SetEntry::StartSet => {
                                         session.remove_start_set();
@@ -146,18 +145,14 @@ impl SessionDisplayWidget {
                             if let SessionEntry::Set(SetEntry::Set(idx)) = &session_edit_state.entry
                             {
                                 if key_event.modifiers == KeyModifiers::CONTROL {
-                                    // insert above
-                                    self.session
-                                        .as_mut()
-                                        .expect("self.session should always be initialized")
+                                    session_file
+                                        .get_mut_session()
                                         .get_mut_setblock()
                                         .get_mut_sets()
                                         .insert(*idx, Set::default());
                                 } else {
-                                    // insert below
-                                    self.session
-                                        .as_mut()
-                                        .expect("self.session should always be initialized")
+                                    session_file
+                                        .get_mut_session()
                                         .get_mut_setblock()
                                         .get_mut_sets()
                                         .insert(*idx + 1, Set::default());
