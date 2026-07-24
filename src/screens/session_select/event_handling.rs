@@ -44,16 +44,17 @@ fn handle_events_in_default_state(
         }
         KeyCode::Char('k') | KeyCode::Up => {
             session_select_screen.select_previous_session();
-            session_select_screen.update_session_display_widget()?;
+            session_select_screen.load_selected_session_into_display_widget()?;
             return Ok(None);
         }
         KeyCode::Char('j') | KeyCode::Down => {
             session_select_screen.select_next_session();
-            session_select_screen.update_session_display_widget()?;
+            session_select_screen.load_selected_session_into_display_widget()?;
             return Ok(None);
         }
         KeyCode::Char('h') | KeyCode::Left => {
             session_select_screen.list_state.select(None);
+            session_select_screen.load_selected_session_into_display_widget()?;
             return Ok(None);
         }
         KeyCode::Char('l') | KeyCode::Right => {
