@@ -4,12 +4,12 @@ use crate::{
     screens::session_select::editable_session_display_widget::{
         NonSetEntry, SessionDisplayWidget, SessionEntry, SetEntry, SetField,
     },
-    session::{session_title::SessionTitle, set::Set},
+    session::{session_file::SessionFile, session_title::SessionTitle, set::Set},
 };
 use tokio::time::Duration;
 
 pub enum SelectScreenEvent {
-    SaveSessionToFile,
+    SaveSessionFile(SessionFile),
     StopEditingSession,
 }
 
@@ -113,7 +113,9 @@ impl SessionDisplayWidget {
                         return Some(SelectScreenEvent::StopEditingSession);
                     }
                     KeyCode::Char('s') if key_event.modifiers == KeyModifiers::CONTROL => {
-                        return Some(SelectScreenEvent::SaveSessionToFile);
+                        return Some(SelectScreenEvent::SaveSessionFile(
+                            self.create_session_file().expect("todo: handle better..."),
+                        ));
                     }
                     KeyCode::Backspace => {
                         if let Some(session_edit_state) = &self.state {
