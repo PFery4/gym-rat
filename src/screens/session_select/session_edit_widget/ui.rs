@@ -1,6 +1,6 @@
 use crate::{
-    screens::session_select::editable_session_display_widget::{
-        NonSetEntry, SessionDisplayWidget, SessionEntry, SetEntry, SetField,
+    screens::session_select::session_edit_widget::{
+        NonSetEntry, SessionEditWidget, SessionEntry, SetEntry, SetField,
     },
     session::{set::Set, time_period::TimePeriod},
     time::{hhmmss::HhMmSs, mmss::MmSs},
@@ -26,7 +26,7 @@ const COLOR_BG: Color = Color::Black;
 const COLOR_FG: Color = Color::Reset;
 const COLOR_FG_DESCRIPTION_LINE: Color = Color::Gray;
 
-impl SessionDisplayWidget {
+impl SessionEditWidget {
     fn get_ui_title(&self) -> String {
         self.session_file
             .as_ref()
@@ -58,7 +58,7 @@ impl SessionDisplayWidget {
     }
 }
 
-impl Widget for &SessionDisplayWidget {
+impl Widget for &SessionEditWidget {
     fn render(self, area: Rect, buf: &mut ratatui::prelude::Buffer)
     where
         Self: Sized,

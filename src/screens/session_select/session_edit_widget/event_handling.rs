@@ -1,8 +1,8 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use crate::{
-    screens::session_select::editable_session_display_widget::{
-        NonSetEntry, SessionDisplayWidget, SessionEntry, SetEntry, SetField,
+    screens::session_select::session_edit_widget::{
+        NonSetEntry, SessionEditWidget, SessionEntry, SetEntry, SetField,
     },
     session::{session_file::SessionFile, session_title::SessionTitle, set::Set},
 };
@@ -13,7 +13,7 @@ pub enum SelectScreenEvent {
     StopEditingSession,
 }
 
-impl SessionDisplayWidget {
+impl SessionEditWidget {
     pub fn handle_events(&mut self, key_event: KeyEvent) -> Option<SelectScreenEvent> {
         let session_edit_state = self
             .state

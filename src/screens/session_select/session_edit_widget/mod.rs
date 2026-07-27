@@ -47,12 +47,12 @@ impl Default for SessionEditState {
 }
 
 #[derive(Debug, Default)]
-pub struct SessionDisplayWidget {
+pub struct SessionEditWidget {
     session_file: Option<SessionFile>,
     state: Option<SessionEditState>,
 }
 
-impl SessionDisplayWidget {
+impl SessionEditWidget {
     pub fn new(session_file: Option<SessionFile>, state: Option<SessionEditState>) -> Self {
         Self {
             session_file,

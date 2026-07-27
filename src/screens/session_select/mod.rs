@@ -8,12 +8,12 @@ use std::{
 use crate::{
     app::parse::list_valid_session_files,
     config::directories_config::DirectoriesConfig,
-    screens::session_select::editable_session_display_widget::SessionDisplayWidget,
+    screens::session_select::session_edit_widget::SessionEditWidget,
     session::{session_file::SessionFile, session_title::SessionTitle},
 };
 
-pub mod editable_session_display_widget;
 pub mod event_handling;
+pub mod session_edit_widget;
 pub mod ui;
 
 #[derive(Debug, Default)]
@@ -29,7 +29,7 @@ pub struct SessionSelectScreen {
     session_files: Vec<PathBuf>,
     list_state: ListState,
     state: ScreenState,
-    session_display_widget: SessionDisplayWidget,
+    session_display_widget: SessionEditWidget,
     directory: PathBuf,
     default_session_file: PathBuf,
     pub show_hints: bool,
@@ -41,7 +41,7 @@ impl SessionSelectScreen {
             session_files: list_valid_session_files(dir_config.get_data_dir())?,
             list_state: ListState::default(),
             state: ScreenState::default(),
-            session_display_widget: SessionDisplayWidget::default(),
+            session_display_widget: SessionEditWidget::default(),
             directory: dir_config.get_data_dir().to_path_buf(),
             default_session_file: dir_config.get_default_session_filepath(),
             show_hints: false,

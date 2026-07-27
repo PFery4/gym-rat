@@ -5,7 +5,7 @@ use crate::{
         event_handling::EventHandler,
         session_select::{
             ScreenState, SessionSelectScreen,
-            editable_session_display_widget::event_handling::SelectScreenEvent,
+            session_edit_widget::event_handling::SelectScreenEvent,
         },
     },
     session::session_file::SessionFile,
