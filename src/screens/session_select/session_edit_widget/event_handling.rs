@@ -188,13 +188,9 @@ fn handle_events_in_edit_mode(
 
 impl SessionEditWidget {
     pub fn handle_events(&mut self, key_event: KeyEvent) -> Option<SelectScreenEvent> {
-        let session_edit_state = self
-            .state
-            .as_mut()?;
+        let session_edit_state = self.state.as_mut()?;
 
-        let session_file = self
-            .session_file
-            .as_mut()?;
+        let session_file = self.session_file.as_mut()?;
 
         match &mut session_edit_state.buffer {
             // Edit a field
