@@ -4,7 +4,7 @@ use ratatui::{buffer::Buffer, layout::{Constraint, Rect}, style::{Modifier, Styl
 const MINIMUM_HEIGHT: u16 = 20;
 const MINIMUM_WIDTH: u16 = 80;
 
-fn window_size_warning_render(area: Rect, buf: &mut Buffer) {
+fn render_window_size_warning(area: Rect, buf: &mut Buffer) {
     let info_text = |current_dim: u16, minimum_dim: u16| {
         if current_dim < minimum_dim {
             Span::styled(
@@ -48,7 +48,7 @@ impl Widget for &mut App {
     fn render(self, area: Rect, buf: &mut Buffer) {
 
         if area.width < MINIMUM_WIDTH || area.height < MINIMUM_HEIGHT {
-            window_size_warning_render(area, buf);
+            render_window_size_warning(area, buf);
             return ();
         }
 
