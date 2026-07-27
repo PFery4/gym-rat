@@ -1,5 +1,11 @@
 use crate::app::{App, CurrentScreen};
-use ratatui::{buffer::Buffer, layout::{Constraint, Rect}, style::{Modifier, Style, Stylize}, text::{Line, Span, Text}, widgets::Widget};
+use ratatui::{
+    buffer::Buffer,
+    layout::{Constraint, Rect},
+    style::{Modifier, Style, Stylize},
+    text::{Line, Span, Text},
+    widgets::Widget,
+};
 
 const MINIMUM_HEIGHT: u16 = 20;
 const MINIMUM_WIDTH: u16 = 80;
@@ -11,13 +17,12 @@ fn render_window_size_warning(area: Rect, buf: &mut Buffer) {
                 format!("{} (< {})", current_dim, minimum_dim),
                 Style::new()
                     .fg(ratatui::style::Color::Red)
-                    .add_modifier(Modifier::BOLD)
+                    .add_modifier(Modifier::BOLD),
             )
         } else {
             Span::styled(
                 format!("{} (>= {})", current_dim, minimum_dim),
-                Style::new()
-                    .fg(ratatui::style::Color::Green)
+                Style::new().fg(ratatui::style::Color::Green),
             )
         }
     };
@@ -46,7 +51,6 @@ impl Widget for &mut App {
     // - https://docs.rs/ratatui/latest/ratatui/widgets/index.html
     // - https://github.com/ratatui/ratatui/tree/master/examples
     fn render(self, area: Rect, buf: &mut Buffer) {
-
         if area.width < MINIMUM_WIDTH || area.height < MINIMUM_HEIGHT {
             render_window_size_warning(area, buf);
             return ();
