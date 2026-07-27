@@ -4,7 +4,7 @@ use color_eyre::eyre::{self, OptionExt, eyre};
 use sanitize_filename;
 use stringcase;
 
-#[derive(Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct SessionTitle(String);
 
 fn filename(value: &str) -> String {

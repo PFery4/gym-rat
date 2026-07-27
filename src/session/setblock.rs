@@ -3,7 +3,7 @@ use color_eyre::eyre::{self, OptionExt};
 use tokio::time::Duration;
 use toml_edit;
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct SetBlock {
     sets: Vec<Set>,
     repeat: usize,

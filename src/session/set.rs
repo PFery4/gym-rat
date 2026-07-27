@@ -5,7 +5,7 @@ use toml_edit;
 
 const MAXIMUM_SET_DURATION: Duration = Duration::from_hours(1);
 
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct Set {
     name: String,
     duration: Duration,

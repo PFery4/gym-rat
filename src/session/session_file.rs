@@ -3,7 +3,7 @@ use color_eyre::eyre;
 use std::{fs, path::Path};
 use toml_edit::{DocumentMut, Table};
 
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct SessionFile {
     session_title: SessionTitle,
     session: Session,
