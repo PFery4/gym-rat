@@ -11,7 +11,10 @@ pub struct Set {
 
 impl Set {
     pub fn new(name: &str, duration: Duration) -> Self {
-        Self { name: name.to_string(), duration }
+        Self {
+            name: name.to_string(),
+            duration,
+        }
     }
 
     pub fn get_name(&self) -> &str {
