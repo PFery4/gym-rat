@@ -2,7 +2,8 @@ use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use crate::{
     screens::session_select::session_edit_widget::{
-        NonSetEntry, SessionEditState, SessionEditWidget, SessionEntry, SetEntry, SetField,
+        ErrorWarning, NonSetEntry, SessionEditState, SessionEditWidget, SessionEntry, SetEntry,
+        SetField,
     },
     session::{session_file::SessionFile, session_title::SessionTitle, set::Set},
 };
@@ -43,7 +44,6 @@ fn handle_events_in_browse_mode(
                     }
                 }
             }
-            return None;
         }
         KeyCode::Char('n') => {
             if let SessionEntry::Set(SetEntry::Set(idx)) = &session_edit_state.entry {
@@ -62,25 +62,20 @@ fn handle_events_in_browse_mode(
                     session_edit_state.entry = SessionEntry::Set(SetEntry::Set(idx + 1));
                 }
             }
-            return None;
         }
         KeyCode::Char('k') | KeyCode::Up => {
             session_edit_state
                 .select_previous_entry(session_file.get_session().get_setblock().get_sets());
-            return None;
         }
         KeyCode::Char('j') | KeyCode::Down => {
             session_edit_state
                 .select_next_entry(session_file.get_session().get_setblock().get_sets());
-            return None;
         }
         KeyCode::Tab => {
             session_edit_state.toggle_set_field();
-            return None;
         }
         KeyCode::Right if matches!(session_edit_state.field, SetField::Name) => {
             session_edit_state.toggle_set_field();
-            return None;
         }
         KeyCode::Left => match session_edit_state.field {
             SetField::Name => {
@@ -88,23 +83,21 @@ fn handle_events_in_browse_mode(
             }
             SetField::Duration => {
                 session_edit_state.toggle_set_field();
-                return None;
             }
         },
         KeyCode::Char('e') | KeyCode::Enter => {
             // begin writing into a buffer
             session_edit_state.buffer = Some(String::default());
-            return None;
         }
-        _ => {
-            return None;
-        }
+        _ => {}
     }
+    return None;
 }
 
 fn handle_events_in_edit_mode(
     session_edit_state: &mut SessionEditState,
     session_file: &mut SessionFile,
+    error_warning: &mut Option<ErrorWarning>,
     key_event: KeyEvent,
 ) {
     let buffer_content = session_edit_state.buffer.as_mut().expect(
@@ -121,14 +114,19 @@ fn handle_events_in_edit_mode(
                     NonSetEntry::Title => {
                         let new_title = SessionTitle::from(buffer_content.as_str());
                         session_file.set_session_title(new_title);
+                        session_edit_state.buffer = None;
                     }
-                    NonSetEntry::Repeat => {
-                        let repeat_value = buffer_content.parse::<usize>().expect(
-                            "todo: replace this with a loop that exits upon a correct title.",
-                        );
-
-                        session.get_mut_setblock().set_repeat(repeat_value);
-                    }
+                    NonSetEntry::Repeat => match buffer_content.parse::<usize>() {
+                        Ok(repeat_value) => {
+                            session.get_mut_setblock().set_repeat(repeat_value);
+                            *error_warning = None;
+                            session_edit_state.buffer = None;
+                        }
+                        Err(_e) => {
+                            buffer_content.clear();
+                            *error_warning = Some(ErrorWarning::RepeatError);
+                        }
+                    },
                 },
                 (SessionEntry::Set(set_entry), set_field) => {
                     let set_to_modify = match set_entry {
@@ -160,23 +158,28 @@ fn handle_events_in_edit_mode(
                         SetField::Name => {
                             set_to_modify.set_name(buffer_content);
                         }
-                        SetField::Duration => {
-                            let seconds = buffer_content.parse::<u64>().expect(
-                                "todo: replace this with a loop that exits upon a correct title.",
-                            );
-                            let duration = Duration::from_secs(seconds);
-                            set_to_modify.set_duration(duration);
-                        }
+                        SetField::Duration => match buffer_content.parse::<u64>() {
+                            Ok(seconds) => {
+                                let duration = Duration::from_secs(seconds);
+                                set_to_modify.set_duration(duration);
+                                *error_warning = None;
+                                session_edit_state.buffer = None;
+                            }
+                            Err(_e) => {
+                                buffer_content.clear();
+                                *error_warning = Some(ErrorWarning::DurationError);
+                            }
+                        },
                     }
                 }
             }
-            session_edit_state.buffer = None;
         }
         KeyCode::Backspace => {
             buffer_content.pop();
         }
         // Return to field browsing
         KeyCode::Esc => {
+            *error_warning = None;
             session_edit_state.buffer = None;
         }
         KeyCode::Char(value) => {
@@ -195,7 +198,13 @@ impl SessionEditWidget {
         match &mut session_edit_state.buffer {
             // Edit a field
             Some(_) => {
-                handle_events_in_edit_mode(session_edit_state, session_file, key_event);
+                let error_warning = &mut self.show_error_warning;
+                handle_events_in_edit_mode(
+                    session_edit_state,
+                    session_file,
+                    error_warning,
+                    key_event,
+                );
                 None
             }
             // Browse fields
