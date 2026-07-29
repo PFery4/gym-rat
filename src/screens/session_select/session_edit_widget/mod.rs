@@ -109,10 +109,17 @@ impl Default for SessionEditState {
     }
 }
 
+#[derive(Debug)]
+pub enum ErrorWarning {
+    RepeatError,
+    DurationError,
+}
+
 #[derive(Debug, Default)]
 pub struct SessionEditWidget {
     session_file: Option<SessionFile>,
     state: Option<SessionEditState>,
+    show_error_warning: Option<ErrorWarning>,
 }
 
 impl SessionEditWidget {
@@ -120,6 +127,7 @@ impl SessionEditWidget {
         Self {
             session_file,
             state,
+            show_error_warning: None,
         }
     }
 
