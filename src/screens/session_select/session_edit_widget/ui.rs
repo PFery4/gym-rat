@@ -1,15 +1,17 @@
 use crate::{
     screens::session_select::session_edit_widget::{
-        NonSetEntry, SessionEditWidget, SessionEntry, SetEntry, SetField,
+        ErrorWarning, NonSetEntry, SessionEditWidget, SessionEntry, SetEntry, SetField,
     },
     session::{set::Set, time_period::TimePeriod},
     time::{hhmmss::HhMmSs, mmss::MmSs},
 };
 use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
-    style::{Color, Modifier, Style},
+    style::{Color, Modifier, Style, Stylize},
     text::{Line, Text},
-    widgets::{Cell, Paragraph, Row, StatefulWidget, Table, TableState, Widget},
+    widgets::{
+        Block, Borders, Cell, Clear, Paragraph, Row, StatefulWidget, Table, TableState, Widget,
+    },
 };
 
 const DEFAULT_TITLE: &str = "";
@@ -191,7 +193,7 @@ impl Widget for &SessionEditWidget {
                     start_set_table_state.select_cell(Some((0, 0)));
                 }
                 (SessionEntry::Set(SetEntry::StartSet), SetField::Duration) => {
-                    start_set_table_state.select_cell(Some((0, 2)));
+                    start_set_table_state.select_cell(Some((0, 1)));
                 }
                 (SessionEntry::Set(SetEntry::Set(idx)), SetField::Name) => {
                     setblock_table_state.select_cell(Some((*idx, 0)));
@@ -247,6 +249,39 @@ impl Widget for &SessionEditWidget {
             &mut intermission_table_state,
         );
         Widget::render(summary_info_table, sections[6], buf);
+
+        if let Some(error_warning) = &self.show_error_warning {
+            let popup_block = Block::default()
+                .borders(Borders::NONE)
+                .style(Style::default());
+
+            let (popup_text, location_idx) = match error_warning {
+                ErrorWarning::RepeatError => {
+                    ("Incorrect input\n(repeat should be a number)", 5_usize)
+                }
+                ErrorWarning::DurationError => {
+                    (
+                        "Incorrect input\n(duration should be a number of seconds)",
+                        0, // TODO: properly place the warning within the widget
+                    )
+                }
+            };
+
+            let popup_par = Paragraph::new(Text::styled(popup_text, Style::default()))
+                .block(popup_block)
+                .fg(Color::Red)
+                .bg(Color::LightBlue);
+
+            let popup_area = Rect::new(
+                sections[location_idx].x + 2,
+                sections[location_idx].y,
+                50,
+                2,
+            );
+
+            Clear.render(popup_area, buf);
+            popup_par.render(popup_area, buf);
+        }
     }
 }
 
