@@ -62,7 +62,7 @@ impl App {
             session_select_screen: SessionSelectScreen::try_new(&dir_config)?,
             countdown_timer_screen: None,
             events: EventHandler::new(&app_config),
-            audio_player: AudioPlayer::new(&sound_config),
+            audio_player: AudioPlayer::try_new(&sound_config)?,
         })
     }
 

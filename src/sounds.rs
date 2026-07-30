@@ -1,4 +1,5 @@
 use crate::config::sound_config::SoundConfig;
+use color_eyre::eyre;
 use rodio::{
     MixerDeviceSink, Player,
     source::{Amplify, SineWave, Source, TakeDuration},
@@ -56,17 +57,16 @@ impl Debug for AudioPlayer {
 }
 
 impl AudioPlayer {
-    pub fn new(sound_config: &SoundConfig) -> Self {
+    pub fn try_new(sound_config: &SoundConfig) -> eyre::Result<Self> {
         // _stream must live as long as the sink
-        let handle =
-            rodio::DeviceSinkBuilder::open_default_sink().expect("open default audio stream");
+        let handle = rodio::DeviceSinkBuilder::open_default_sink()?;
         let player = rodio::Player::connect_new(&handle.mixer());
 
-        Self {
+        Ok(Self {
             device_sink_handle: handle,
             player: player,
             tick_sound: TickSound::new(sound_config),
-        }
+        })
     }
 
     fn play_sound(&self) {
