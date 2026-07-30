@@ -77,13 +77,10 @@ impl DirectoriesConfig {
 
     fn create_dir_if_non_existent(path: &Path) -> eyre::Result<()> {
         if path.exists() {
-            eprintln!(
-                "Directory exists already:\n{:?}",
-                path.to_str().expect("Path should be valid unicode.")
-            );
+            eprintln!("Directory exists already:\n{:?}", path);
             Ok(())
         } else {
-            eprintln!("Creating directory:\n{:?}", path.to_str());
+            eprintln!("Creating directory:\n{:?}", path);
             fs::create_dir(path)?;
             Ok(())
         }
