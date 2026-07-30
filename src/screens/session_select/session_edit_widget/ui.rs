@@ -3,7 +3,7 @@ use crate::{
         ErrorWarning, NonSetEntry, SessionEditWidget, SessionEntry, SetEntry, SetField,
     },
     session::{set::Set, time_period::TimePeriod},
-    time::{hhmmss::HhMmSs, mmss::MmSs},
+    time::duration_display::DurationDisplay,
 };
 use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
@@ -54,7 +54,7 @@ impl SessionEditWidget {
 
     fn get_set_fields<'a>(&self, opt_set: Option<&'a Set>) -> (&'a str, String) {
         match opt_set {
-            Some(set) => (set.get_name(), format!("({})", MmSs::from(set))),
+            Some(set) => (set.get_name(), format!("({})", DurationDisplay::from(set))),
             None => ("Nothing", String::default()),
         }
     }
@@ -172,9 +172,7 @@ impl Widget for &SessionEditWidget {
             format!(
                 "{} ({})",
                 DESCRIPTION_TOTAL_DURATION,
-                HhMmSs::try_from(session.get_total_duration())
-                    .map(|hhmmss| hhmmss.to_string())
-                    .unwrap_or("99:59:59+".to_string()),
+                DurationDisplay::from(session.get_total_duration())
             ),
         ]);
         let summary_info_table = Table::new(
