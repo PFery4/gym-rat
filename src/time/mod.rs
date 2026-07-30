@@ -1,3 +1,2 @@
-pub mod hhmmss;
-pub mod mmss;
+pub mod duration_display;
 pub mod timer;
