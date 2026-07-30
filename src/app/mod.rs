@@ -8,7 +8,7 @@ use crate::{
     session::Session,
     sounds::{AudioEvent, AudioPlayer},
 };
-use color_eyre::eyre;
+use color_eyre::eyre::{self, OptionExt};
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
 
@@ -140,7 +140,7 @@ impl App {
                     CurrentScreen::CountDownTimer => event_handling::EventHandler::handle_events(
                         self.countdown_timer_screen
                             .as_mut()
-                            .expect("Uninstantiated countdown_timer_screen!"),
+                            .ok_or_eyre("Uninstantiated countdown_timer_screen!")?,
                         key_event,
                     )?,
                 } {
