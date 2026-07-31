@@ -10,9 +10,8 @@ pub mod time;
 
 #[tokio::main]
 async fn main() -> color_eyre::Result<()> {
-    let config = Config::try_new()?;
-
     color_eyre::install()?;
+    let config = Config::try_new()?;
     let terminal = ratatui::init();
     let result = App::try_new(config)?.run(terminal).await;
     ratatui::restore();
