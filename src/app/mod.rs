@@ -124,7 +124,7 @@ impl App {
             KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 self.events.send(AppEvent::Quit);
             }
-            KeyCode::Char('h' | 'H') if key_event.modifiers == KeyModifiers::CONTROL => {
+            KeyCode::F(1) if key_event.modifiers == KeyModifiers::SHIFT => {
                 self.events.send(AppEvent::ToggleHintsEvent);
             }
             _ => {
