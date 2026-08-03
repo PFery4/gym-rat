@@ -2,11 +2,13 @@ use serde::Deserialize;
 use tokio::time::Duration;
 
 use crate::config::defaults;
+use crate::serde::deserialize_duration_from_secs;
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct SoundConfig {
     pub frequency: f32,
     pub amplification: f32,
+    #[serde(deserialize_with = "deserialize_duration_from_secs")]
     pub duration: Duration,
 }
 
@@ -17,5 +19,21 @@ impl Default for SoundConfig {
             amplification: defaults::sounds::AMPLIFICATION,
             duration: defaults::sounds::DURATION,
         }
+    }
+}
+
+impl From<&SoundConfig> for toml_edit::Table {
+    fn from(value: &SoundConfig) -> Self {
+        let mut table = toml_edit::Table::new();
+        table.insert("frequency", toml_edit::value(value.frequency as f64));
+        table.insert(
+            "amplification",
+            toml_edit::value(value.amplification as f64),
+        );
+        table.insert(
+            "duration",
+            toml_edit::value(value.duration.as_secs() as i64),
+        );
+        table
     }
 }
