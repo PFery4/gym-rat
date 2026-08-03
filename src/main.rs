@@ -4,6 +4,7 @@ pub mod app;
 pub mod config;
 pub mod event;
 pub mod screens;
+pub mod serde;
 pub mod session;
 pub mod sounds;
 pub mod time;
