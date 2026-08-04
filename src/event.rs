@@ -4,7 +4,7 @@ use futures::{FutureExt, StreamExt};
 use std::{path::PathBuf, time::Duration};
 use tokio::sync::mpsc;
 
-use crate::{app::CurrentScreen, config::app_config::AppConfig, sounds::AudioEvent};
+use crate::{config::app_config::AppConfig, sounds::AudioEvent};
 
 /// Representation of all possible events.
 #[derive(Clone, Debug)]
@@ -25,6 +25,13 @@ pub enum Event {
     App(AppEvent),
 }
 
+#[derive(Clone, Debug)]
+pub enum NewScreenEvent {
+    MainMenu,
+    SessionSelect,
+    TimerFrom(PathBuf),
+}
+
 /// Application events.
 ///
 /// You can extend this enum with your own custom events.
@@ -35,9 +42,7 @@ pub enum AppEvent {
     /// Audio related events.
     AudioEvent(AudioEvent),
     /// Switch screens.
-    SwitchScreenEvent(CurrentScreen),
-    /// Instantiate a HIIT session.
-    SetupSessionEvent(Option<PathBuf>),
+    SwitchScreenEvent(NewScreenEvent),
     /// Toggle command hints on/off.
     ToggleHintsEvent,
 }
