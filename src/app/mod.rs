@@ -1,14 +1,14 @@
 use crate::{
     config::Config,
-    event::{AppEvent, Event, EventHandler},
+    event::{AppEvent, Event, EventHandler, NewScreenEvent},
     screens::{
-        event_handling, main_menu::MainMenuScreen, session_select::SessionSelectScreen,
-        timer::CountDownTimerScreen,
+        event_handling::KeyEventHandler, main_menu::MainMenuScreen,
+        session_select::SessionSelectScreen, timer::CountDownTimerScreen,
     },
     session::Session,
     sounds::{AudioEvent, AudioPlayer},
 };
-use color_eyre::eyre::{self, OptionExt};
+use color_eyre::eyre;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
 
@@ -16,11 +16,11 @@ pub mod parse;
 pub mod ui;
 
 /// Application Screens.
-#[derive(Clone, Debug)]
-pub enum CurrentScreen {
-    MainMenu,
-    SessionSelect,
-    CountDownTimer,
+#[derive(Debug)]
+pub enum Screen {
+    MainMenu(MainMenuScreen),
+    SessionSelect(SessionSelectScreen),
+    CountDownTimer(CountDownTimerScreen),
 }
 
 /// Application.
@@ -33,13 +33,7 @@ pub struct App {
     /// Configurations.
     pub config: Config,
     /// Current Screen.
-    pub current_screen: CurrentScreen,
-    /// Main Menu Screen.
-    pub main_menu_screen: MainMenuScreen,
-    /// Session Selection Screen.
-    pub session_select_screen: SessionSelectScreen,
-    /// CountDown Timer Screen.
-    pub countdown_timer_screen: Option<CountDownTimerScreen>,
+    pub current_screen: Screen,
     /// Event handler.
     pub events: EventHandler,
     /// Audio Player.
@@ -50,17 +44,13 @@ impl App {
     /// Constructs a new instance of [`App`].
     pub fn try_new(config: Config) -> eyre::Result<Self> {
         let app_config = config.get_app_config().clone();
-        let dir_config = config.get_dir_config().clone();
         let sound_config = config.get_app_config().sound_config.clone();
 
         Ok(Self {
             running: true,
             show_hints: false,
             config,
-            current_screen: CurrentScreen::MainMenu,
-            main_menu_screen: MainMenuScreen::new(),
-            session_select_screen: SessionSelectScreen::try_new(&dir_config)?,
-            countdown_timer_screen: None,
+            current_screen: Screen::MainMenu(MainMenuScreen::new()),
             events: EventHandler::new(&app_config),
             audio_player: AudioPlayer::try_new(&sound_config)?,
         })
@@ -85,31 +75,37 @@ impl App {
                     AppEvent::AudioEvent(audio_event) => {
                         self.audio_player.handle_event(audio_event)
                     }
-                    AppEvent::SwitchScreenEvent(switch_screen_event) => {
-                        self.current_screen = switch_screen_event
-                    }
-                    AppEvent::SetupSessionEvent(session_option) => match session_option {
-                        Some(session_file) => {
+                    AppEvent::SwitchScreenEvent(new_screen_event) => match new_screen_event {
+                        NewScreenEvent::MainMenu => {
+                            self.current_screen = Screen::MainMenu(MainMenuScreen::new())
+                        }
+                        NewScreenEvent::SessionSelect => {
+                            self.current_screen = Screen::SessionSelect(
+                                SessionSelectScreen::try_new(self.config.get_dir_config())?,
+                            )
+                        }
+                        NewScreenEvent::TimerFrom(session_file) => {
                             let countdowntimerscreen = CountDownTimerScreen::new(
                                 Session::try_from(session_file.as_path())?,
                                 self.config.get_app_config().init_delay_duration,
                                 self.config.get_app_config().ff_rb_duration,
                             );
-
-                            self.countdown_timer_screen = Some(countdowntimerscreen);
-                            self.current_screen = CurrentScreen::CountDownTimer;
-                        }
-                        None => {
-                            self.countdown_timer_screen = None;
-                            self.current_screen = CurrentScreen::MainMenu;
+                            self.current_screen = Screen::CountDownTimer(countdowntimerscreen);
                         }
                     },
                     AppEvent::ToggleHintsEvent => {
                         self.show_hints = !self.show_hints;
-                        self.main_menu_screen.show_hints = self.show_hints;
-                        self.session_select_screen.show_hints = self.show_hints;
-                        if let Some(countdown_timer_screen) = &mut self.countdown_timer_screen {
-                            countdown_timer_screen.show_hints = self.show_hints;
+
+                        match &mut self.current_screen {
+                            Screen::MainMenu(main_menu_screen) => {
+                                main_menu_screen.show_hints = self.show_hints
+                            }
+                            Screen::SessionSelect(session_select_screen) => {
+                                session_select_screen.show_hints = self.show_hints
+                            }
+                            Screen::CountDownTimer(countdown_timer_screen) => {
+                                countdown_timer_screen.show_hints = self.show_hints
+                            }
                         }
                     }
                 },
@@ -128,21 +124,16 @@ impl App {
                 self.events.send(AppEvent::ToggleHintsEvent);
             }
             _ => {
-                if let Some(app_event) = match self.current_screen {
-                    CurrentScreen::MainMenu => event_handling::EventHandler::handle_events(
-                        &mut self.main_menu_screen,
-                        key_event,
-                    )?,
-                    CurrentScreen::SessionSelect => event_handling::EventHandler::handle_events(
-                        &mut self.session_select_screen,
-                        key_event,
-                    )?,
-                    CurrentScreen::CountDownTimer => event_handling::EventHandler::handle_events(
-                        self.countdown_timer_screen
-                            .as_mut()
-                            .ok_or_eyre("Uninstantiated countdown_timer_screen!")?,
-                        key_event,
-                    )?,
+                if let Some(app_event) = match &mut self.current_screen {
+                    Screen::MainMenu(main_menu_screen) => {
+                        main_menu_screen.handle_events(key_event)?
+                    }
+                    Screen::SessionSelect(session_select_screen) => {
+                        session_select_screen.handle_events(key_event)?
+                    }
+                    Screen::CountDownTimer(countdown_timer_screen) => {
+                        countdown_timer_screen.handle_events(key_event)?
+                    }
                 } {
                     self.events.send(app_event);
                 }
@@ -156,7 +147,7 @@ impl App {
     /// The tick event is where you can update the state of your application with any logic that
     /// needs to be updated at a fixed frame rate. E.g. polling a server, updating an animation.
     pub fn tick(&mut self) {
-        if let Some(countdowntimerscreen) = &mut self.countdown_timer_screen {
+        if let Screen::CountDownTimer(countdowntimerscreen) = &mut self.current_screen {
             let session_changes_sets = countdowntimerscreen.tick();
 
             if session_changes_sets {
