@@ -1,5 +1,5 @@
-use crate::event::AppEvent;
-use crate::screens::{event_handling::EventHandler, timer::CountDownTimerScreen};
+use crate::event::{AppEvent, NewScreenEvent};
+use crate::screens::{event_handling::KeyEventHandler, timer::CountDownTimerScreen};
 use crate::time::timer::TimerEvent;
 use color_eyre::eyre;
 use crossterm::event::{KeyCode, KeyEvent};
@@ -15,7 +15,7 @@ fn handle_events(
 
     match key_event.code {
         KeyCode::Backspace | KeyCode::Esc | KeyCode::Char('q') => {
-            return Some(AppEvent::SetupSessionEvent(None));
+            return Some(AppEvent::SwitchScreenEvent(NewScreenEvent::SessionSelect));
         }
         KeyCode::Right => {
             timer.handle_event(TimerEvent::FastForward(
@@ -45,7 +45,7 @@ fn handle_events(
     };
 }
 
-impl EventHandler for CountDownTimerScreen {
+impl KeyEventHandler for CountDownTimerScreen {
     fn handle_events(&mut self, key_event: KeyEvent) -> eyre::Result<Option<AppEvent>> {
         Ok(handle_events(self, key_event))
     }

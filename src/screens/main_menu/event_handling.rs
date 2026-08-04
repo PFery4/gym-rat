@@ -1,7 +1,6 @@
-use crate::app::CurrentScreen;
-use crate::event::AppEvent;
+use crate::event::{AppEvent, NewScreenEvent};
 use crate::screens::{
-    event_handling::EventHandler,
+    event_handling::KeyEventHandler,
     main_menu::{MainMenuScreen, SubMenuOption},
 };
 use color_eyre::eyre;
@@ -22,7 +21,7 @@ fn handle_events(main_menu_screen: &mut MainMenuScreen, key_event: KeyEvent) -> 
         }
         KeyCode::Char(' ') | KeyCode::Enter => match main_menu_screen.active_index {
             val if val == SubMenuOption::SessionSelect as usize => {
-                return Some(AppEvent::SwitchScreenEvent(CurrentScreen::SessionSelect));
+                return Some(AppEvent::SwitchScreenEvent(NewScreenEvent::SessionSelect));
             }
             val if val == SubMenuOption::Options as usize => {
                 todo!();
@@ -40,7 +39,7 @@ fn handle_events(main_menu_screen: &mut MainMenuScreen, key_event: KeyEvent) -> 
     }
 }
 
-impl EventHandler for MainMenuScreen {
+impl KeyEventHandler for MainMenuScreen {
     fn handle_events(&mut self, key_event: KeyEvent) -> eyre::Result<Option<AppEvent>> {
         Ok(handle_events(self, key_event))
     }

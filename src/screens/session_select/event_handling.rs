@@ -1,8 +1,7 @@
 use crate::{
-    app::CurrentScreen,
-    event::AppEvent,
+    event::{AppEvent, NewScreenEvent},
     screens::{
-        event_handling::EventHandler,
+        event_handling::KeyEventHandler,
         session_select::{
             ScreenState, SessionSelectScreen,
             session_edit_widget::event_handling::SelectScreenEvent,
@@ -40,7 +39,7 @@ fn handle_events_in_default_state(
     match key_event.code {
         KeyCode::Backspace | KeyCode::Esc => {
             session_select_screen.list_state = ListState::default();
-            return Ok(Some(AppEvent::SwitchScreenEvent(CurrentScreen::MainMenu)));
+            return Ok(Some(AppEvent::SwitchScreenEvent(NewScreenEvent::MainMenu)));
         }
         KeyCode::Char('k') | KeyCode::Up => {
             session_select_screen.select_previous_session();
@@ -81,9 +80,9 @@ fn handle_events_in_default_state(
         }
         KeyCode::Char(' ') | KeyCode::Enter => {
             if let Some(session_file) = session_select_screen.get_selected_session_file_path() {
-                return Ok(Some(AppEvent::SetupSessionEvent(Some(
-                    session_file.to_path_buf(),
-                ))));
+                return Ok(Some(AppEvent::SwitchScreenEvent(
+                    NewScreenEvent::TimerFrom(session_file.to_path_buf()),
+                )));
             }
             return Ok(None);
         }
@@ -136,7 +135,7 @@ fn handle_events_in_session_edit_state(
     Ok(())
 }
 
-impl EventHandler for SessionSelectScreen {
+impl KeyEventHandler for SessionSelectScreen {
     fn handle_events(&mut self, key_event: KeyEvent) -> eyre::Result<Option<AppEvent>> {
         match self.state {
             ScreenState::Default => handle_events_in_default_state(self, key_event),
