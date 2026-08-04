@@ -1,4 +1,4 @@
-use crate::app::{App, CurrentScreen};
+use crate::app::{App, Screen};
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Rect},
@@ -56,18 +56,15 @@ impl Widget for &mut App {
             return ();
         }
 
-        match self.current_screen {
-            CurrentScreen::MainMenu => {
-                self.main_menu_screen.render(area, buf);
+        match &mut self.current_screen {
+            Screen::MainMenu(main_menu_screen) => {
+                main_menu_screen.render(area, buf);
             }
-            CurrentScreen::SessionSelect => {
-                self.session_select_screen.render(area, buf);
+            Screen::SessionSelect(session_select_screen) => {
+                session_select_screen.render(area, buf);
             }
-            CurrentScreen::CountDownTimer => {
-                self.countdown_timer_screen
-                    .as_ref()
-                    .expect("Uninstantiated self.countdown_timer_screen!")
-                    .render(area, buf);
+            Screen::CountDownTimer(countdown_timer_screen) => {
+                countdown_timer_screen.render(area, buf);
             }
         }
     }
