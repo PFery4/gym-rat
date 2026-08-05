@@ -14,6 +14,17 @@ const PROJECT_QUALIFIER: &str = "";
 const PROJECT_ORGANIZATION: &str = "";
 const APPLICATION_NAME: &str = "hiit-tui-project";
 
+fn create_dir_if_non_existent(path: &Path) -> eyre::Result<()> {
+    if path.exists() {
+        eprintln!("Directory exists already:\n{:?}", path);
+        Ok(())
+    } else {
+        eprintln!("Creating directory:\n{:?}", path);
+        fs::create_dir(path)?;
+        Ok(())
+    }
+}
+
 fn list_valid_session_files(directory: &Path) -> eyre::Result<Vec<PathBuf>> {
     // list all the valid session files that are present under the provided directory.
     let mut session_files = Vec::new();
@@ -95,20 +106,9 @@ impl DirectoriesConfig {
         Ok(directory)
     }
 
-    fn create_dir_if_non_existent(path: &Path) -> eyre::Result<()> {
-        if path.exists() {
-            eprintln!("Directory exists already:\n{:?}", path);
-            Ok(())
-        } else {
-            eprintln!("Creating directory:\n{:?}", path);
-            fs::create_dir(path)?;
-            Ok(())
-        }
-    }
-
     pub fn create_dirs_if_non_existent(&self) -> eyre::Result<()> {
-        Self::create_dir_if_non_existent(self.get_config_dir())?;
-        Self::create_dir_if_non_existent(self.get_data_dir())?;
+        create_dir_if_non_existent(self.get_config_dir())?;
+        create_dir_if_non_existent(self.get_data_dir())?;
         Ok(())
     }
 
