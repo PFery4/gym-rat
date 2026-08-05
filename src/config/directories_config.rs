@@ -14,22 +14,22 @@ const PROJECT_QUALIFIER: &str = "";
 const PROJECT_ORGANIZATION: &str = "";
 const APPLICATION_NAME: &str = "hiit-tui-project";
 
-fn create_dir_if_non_existent(path: &Path) -> eyre::Result<()> {
-    if path.exists() {
-        eprintln!("Directory exists already:\n{:?}", path);
+fn create_dir_if_non_existent(dir_path: &Path) -> eyre::Result<()> {
+    if dir_path.exists() {
+        eprintln!("Directory exists already:\n{:?}", dir_path);
         Ok(())
     } else {
-        eprintln!("Creating directory:\n{:?}", path);
-        fs::create_dir(path)?;
+        eprintln!("Creating directory:\n{:?}", dir_path);
+        fs::create_dir(dir_path)?;
         Ok(())
     }
 }
 
-fn list_valid_session_files(directory: &Path) -> eyre::Result<Vec<PathBuf>> {
+fn list_valid_session_files(dir_path: &Path) -> eyre::Result<Vec<PathBuf>> {
     // list all the valid session files that are present under the provided directory.
     let mut session_files = Vec::new();
 
-    for entry in fs::read_dir(directory)? {
+    for entry in fs::read_dir(dir_path)? {
         let entry = entry?;
         if entry.file_type()?.is_file() {
             let file_path = entry.path();
@@ -49,29 +49,6 @@ enum AppDirectory {
     Data,
 }
 
-impl AppDirectory {
-    fn get_env_variable(&self) -> &str {
-        match &self {
-            AppDirectory::Config => ENV_CONFIG_DIR,
-            AppDirectory::Data => ENV_DATA_DIR,
-        }
-    }
-
-    fn get_descriptor(&self) -> &str {
-        match &self {
-            AppDirectory::Config => "config",
-            AppDirectory::Data => "data",
-        }
-    }
-
-    fn get_project_dirs_path_method(&self) -> fn(&ProjectDirs) -> &Path {
-        match &self {
-            AppDirectory::Config => ProjectDirs::config_local_dir,
-            AppDirectory::Data => ProjectDirs::data_local_dir,
-        }
-    }
-}
-
 #[derive(Clone, Debug)]
 pub struct DirectoriesConfig {
     config_dir: PathBuf,
@@ -89,17 +66,23 @@ impl DirectoriesConfig {
         })
     }
 
-    fn try_get_dir(dir: AppDirectory) -> eyre::Result<PathBuf> {
-        let directory = if let Ok(s) = std::env::var(dir.get_env_variable()) {
+    fn try_get_dir(app_dir: AppDirectory) -> eyre::Result<PathBuf> {
+        let (env_var_name, proj_dirs_method, descriptor): (&str, fn(&ProjectDirs) -> &Path, &str) =
+            match app_dir {
+                AppDirectory::Config => (ENV_CONFIG_DIR, ProjectDirs::config_local_dir, "config"),
+                AppDirectory::Data => (ENV_DATA_DIR, ProjectDirs::data_local_dir, "data"),
+            };
+
+        let directory = if let Ok(s) = std::env::var(env_var_name) {
             PathBuf::from(s)
         } else if let Some(proj_dirs) =
             ProjectDirs::from(PROJECT_QUALIFIER, PROJECT_ORGANIZATION, APPLICATION_NAME)
         {
-            dir.get_project_dirs_path_method()(&proj_dirs).to_path_buf()
+            proj_dirs_method(&proj_dirs).to_path_buf()
         } else {
             return Err(eyre::eyre!(
                 "Unable to find {} directory for {}",
-                dir.get_descriptor(),
+                descriptor,
                 APPLICATION_NAME,
             ));
         };
