@@ -102,10 +102,7 @@ struct EventTask {
 impl EventTask {
     /// Constructs a new instance of [`EventThread`].
     fn new(sender: mpsc::UnboundedSender<Event>, tick_fps: f64) -> Self {
-        Self {
-            sender,
-            tick_fps,
-        }
+        Self { sender, tick_fps }
     }
 
     /// Runs the event thread.
