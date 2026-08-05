@@ -60,7 +60,7 @@ impl EventHandler {
     /// Constructs a new instance of [`EventHandler`] and spawns a new thread to handle events.
     pub fn new(app_config: &AppConfig) -> Self {
         let (sender, receiver) = mpsc::unbounded_channel();
-        let actor = EventTask::new(sender.clone(), app_config);
+        let actor = EventTask::new(sender.clone(), app_config.tick_fps);
         tokio::spawn(async { actor.run().await });
         Self { sender, receiver }
     }
@@ -101,10 +101,10 @@ struct EventTask {
 
 impl EventTask {
     /// Constructs a new instance of [`EventThread`].
-    fn new(sender: mpsc::UnboundedSender<Event>, app_config: &AppConfig) -> Self {
+    fn new(sender: mpsc::UnboundedSender<Event>, tick_fps: f64) -> Self {
         Self {
             sender,
-            tick_fps: app_config.tick_fps,
+            tick_fps,
         }
     }
 
