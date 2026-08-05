@@ -1,6 +1,9 @@
 use crate::screens::{
     command_hints,
-    main_menu::{MainMenuScreen, State},
+    main_menu::{
+        MainMenuScreen, SubMenuOption,
+        ui::themes::{ACTIVE, INACTIVE, Theme},
+    },
 };
 use ratatui::{
     buffer::Buffer,
@@ -16,14 +19,14 @@ const TITLE_COLOR: Color = Color::White;
 const BANNER_COLOR: Color = Color::Rgb(149, 6, 6);
 const BUTTON_LABELS: [&str; 3] = ["Select a HIIT Session", "Options", "Quit"];
 
-#[derive(Debug, Clone)]
-pub struct Theme {
-    fg: Color,
-    bg: Color,
-}
-
 pub mod themes {
     use super::*;
+
+    #[derive(Debug, Clone)]
+    pub struct Theme {
+        pub fg: Color,
+        pub bg: Color,
+    }
 
     pub const INACTIVE: Theme = Theme {
         fg: Color::Black,
@@ -38,24 +41,21 @@ pub mod themes {
 #[derive(Debug, Clone)]
 struct MainMenuButton<'a> {
     label: Line<'a>,
-    theme: Theme,
+    is_selected: bool,
 }
 
 impl<'a> MainMenuButton<'a> {
     pub fn new<T: Into<Line<'a>>>(label: T) -> Self {
         Self {
             label: label.into(),
-            theme: themes::INACTIVE,
+            is_selected: false,
         }
     }
 }
 
 impl MainMenuButton<'_> {
-    pub fn set_theme(&mut self, state: State) {
-        self.theme = match state {
-            State::Inactive => themes::INACTIVE,
-            State::Active => themes::ACTIVE,
-        }
+    pub fn get_theme(&self) -> Theme {
+        if self.is_selected { ACTIVE } else { INACTIVE }
     }
 }
 
@@ -64,7 +64,9 @@ impl Widget for &MainMenuButton<'_> {
     where
         Self: Sized,
     {
-        buf.set_style(area, Style::new().bg(self.theme.bg).fg(self.theme.fg));
+        let theme = self.get_theme();
+
+        buf.set_style(area, Style::new().bg(theme.bg).fg(theme.fg));
 
         // render the button label
         buf.set_line(
@@ -117,9 +119,12 @@ impl Widget for &MainMenuScreen {
         let button_rects: [Rect; BUTTON_LABELS.len()] = body_sections[0].layout(&button_layout);
         let mut buttons: [MainMenuButton; BUTTON_LABELS.len()] =
             array::from_fn(|i| MainMenuButton::new(BUTTON_LABELS[i]));
-        for (button, state) in zip(&mut buttons, self.button_states) {
-            button.set_theme(state);
-        }
+        let selected_idx = match self.selected_menu_option {
+            SubMenuOption::SessionSelect => 0,
+            SubMenuOption::Options => 1,
+            SubMenuOption::Quit => 2,
+        };
+        buttons[selected_idx].is_selected = true;
 
         // ratatui logo on the right side.
         let artblock = Block::default()

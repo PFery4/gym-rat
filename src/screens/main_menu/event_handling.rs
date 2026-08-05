@@ -12,25 +12,22 @@ fn handle_events(main_menu_screen: &mut MainMenuScreen, key_event: KeyEvent) -> 
             return Some(AppEvent::Quit);
         }
         KeyCode::Char('k') | KeyCode::Up => {
-            main_menu_screen.move_up();
+            main_menu_screen.select_previous_menu_option();
             return None;
         }
         KeyCode::Char('j') | KeyCode::Down => {
-            main_menu_screen.move_down();
+            main_menu_screen.select_next_menu_option();
             return None;
         }
-        KeyCode::Char(' ') | KeyCode::Enter => match main_menu_screen.active_index {
-            val if val == SubMenuOption::SessionSelect as usize => {
+        KeyCode::Char(' ') | KeyCode::Enter => match main_menu_screen.selected_menu_option {
+            SubMenuOption::SessionSelect => {
                 return Some(AppEvent::SwitchScreenEvent(NewScreenEvent::SessionSelect));
             }
-            val if val == SubMenuOption::Options as usize => {
+            SubMenuOption::Options => {
                 todo!();
             }
-            val if val == SubMenuOption::Quit as usize => {
+            SubMenuOption::Quit => {
                 return Some(AppEvent::Quit);
-            }
-            _ => {
-                panic!("self.active_index cannot fail to match a SubMenuOption.");
             }
         },
         _ => {
