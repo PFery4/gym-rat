@@ -21,8 +21,8 @@ pub struct AppConfig {
 }
 
 impl AppConfig {
-    pub fn try_new(file_path: &Path) -> eyre::Result<Self> {
-        let file_contents = fs::read_to_string(file_path.join(CONFIG_FILE_NAME))?;
+    pub fn try_new(config_file_directory: &Path) -> eyre::Result<Self> {
+        let file_contents = fs::read_to_string(config_file_directory.join(CONFIG_FILE_NAME))?;
         Ok(toml_edit::de::from_str(&file_contents)?)
     }
 }
