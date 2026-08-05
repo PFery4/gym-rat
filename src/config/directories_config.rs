@@ -5,12 +5,32 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use crate::session::session_file::SessionFile;
+
 const DEFAULT_SESSION_FILE_NAME: &str = "default_session.toml";
 const ENV_DATA_DIR: &str = "HIIT_TUI_DATA_DIR";
 const ENV_CONFIG_DIR: &str = "HIIT_TUI_CONFIG_DIR";
 const PROJECT_QUALIFIER: &str = "";
 const PROJECT_ORGANIZATION: &str = "";
 const APPLICATION_NAME: &str = "hiit-tui-project";
+
+fn list_valid_session_files(directory: &Path) -> eyre::Result<Vec<PathBuf>> {
+    // list all the valid session files that are present under the provided directory.
+    let mut session_files = Vec::new();
+
+    for entry in fs::read_dir(directory)? {
+        let entry = entry?;
+        if entry.file_type()?.is_file() {
+            let file_path = entry.path();
+            if let Ok(_) = SessionFile::try_from(file_path.as_path()) {
+                session_files.push(file_path);
+            }
+        }
+    }
+
+    session_files.sort();
+    Ok(session_files)
+}
 
 #[derive(Debug)]
 enum AppDirectory {
@@ -98,6 +118,10 @@ impl DirectoriesConfig {
 
     pub fn get_data_dir(&self) -> &Path {
         self.data_dir.as_path()
+    }
+
+    pub fn list_valid_session_files(&self) -> eyre::Result<Vec<PathBuf>> {
+        list_valid_session_files(&self.data_dir)
     }
 
     pub fn get_default_session_filepath(&self) -> PathBuf {

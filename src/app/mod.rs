@@ -12,7 +12,6 @@ use color_eyre::eyre;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
 
-pub mod parse;
 pub mod ui;
 
 /// Application Screens.
@@ -80,9 +79,9 @@ impl App {
                             self.screen = Screen::MainMenu(MainMenuScreen::new())
                         }
                         NewScreenEvent::SessionSelect => {
-                            self.screen = Screen::SessionSelect(
-                                SessionSelectScreen::try_new(self.config.get_dir_config())?,
-                            )
+                            self.screen = Screen::SessionSelect(SessionSelectScreen::try_new(
+                                self.config.get_dir_config(),
+                            )?)
                         }
                         NewScreenEvent::TimerFrom(session_file) => {
                             let countdowntimerscreen = CountDownTimerScreen::new(
