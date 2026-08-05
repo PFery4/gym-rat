@@ -56,7 +56,7 @@ impl Widget for &mut App {
             return ();
         }
 
-        match &mut self.current_screen {
+        match &mut self.screen {
             Screen::MainMenu(main_menu_screen) => {
                 main_menu_screen.render(area, buf);
             }

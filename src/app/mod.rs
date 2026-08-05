@@ -33,7 +33,7 @@ pub struct App {
     /// Configurations.
     pub config: Config,
     /// Current Screen.
-    pub current_screen: Screen,
+    pub screen: Screen,
     /// Event handler.
     pub events: EventHandler,
     /// Audio Player.
@@ -50,7 +50,7 @@ impl App {
             running: true,
             show_hints: false,
             config,
-            current_screen: Screen::MainMenu(MainMenuScreen::new()),
+            screen: Screen::MainMenu(MainMenuScreen::new()),
             events: EventHandler::new(&app_config),
             audio_player: AudioPlayer::try_new(&sound_config)?,
         })
@@ -77,10 +77,10 @@ impl App {
                     }
                     AppEvent::SwitchScreenEvent(new_screen_event) => match new_screen_event {
                         NewScreenEvent::MainMenu => {
-                            self.current_screen = Screen::MainMenu(MainMenuScreen::new())
+                            self.screen = Screen::MainMenu(MainMenuScreen::new())
                         }
                         NewScreenEvent::SessionSelect => {
-                            self.current_screen = Screen::SessionSelect(
+                            self.screen = Screen::SessionSelect(
                                 SessionSelectScreen::try_new(self.config.get_dir_config())?,
                             )
                         }
@@ -90,13 +90,13 @@ impl App {
                                 self.config.get_app_config().init_delay_duration,
                                 self.config.get_app_config().ff_rb_duration,
                             );
-                            self.current_screen = Screen::CountDownTimer(countdowntimerscreen);
+                            self.screen = Screen::CountDownTimer(countdowntimerscreen);
                         }
                     },
                     AppEvent::ToggleHintsEvent => {
                         self.show_hints = !self.show_hints;
 
-                        match &mut self.current_screen {
+                        match &mut self.screen {
                             Screen::MainMenu(main_menu_screen) => {
                                 main_menu_screen.show_hints = self.show_hints
                             }
@@ -124,7 +124,7 @@ impl App {
                 self.events.send(AppEvent::ToggleHintsEvent);
             }
             _ => {
-                if let Some(app_event) = match &mut self.current_screen {
+                if let Some(app_event) = match &mut self.screen {
                     Screen::MainMenu(main_menu_screen) => {
                         main_menu_screen.handle_events(key_event)?
                     }
@@ -147,7 +147,7 @@ impl App {
     /// The tick event is where you can update the state of your application with any logic that
     /// needs to be updated at a fixed frame rate. E.g. polling a server, updating an animation.
     pub fn tick(&mut self) {
-        if let Screen::CountDownTimer(countdowntimerscreen) = &mut self.current_screen {
+        if let Screen::CountDownTimer(countdowntimerscreen) = &mut self.screen {
             let session_changes_sets = countdowntimerscreen.tick();
 
             if session_changes_sets {
