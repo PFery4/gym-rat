@@ -6,7 +6,6 @@ use std::{
 };
 
 use crate::{
-    app::parse::list_valid_session_files,
     config::directories_config::DirectoriesConfig,
     screens::session_select::session_edit_widget::SessionEditWidget,
     session::{session_file::SessionFile, session_title::SessionTitle},
@@ -26,30 +25,28 @@ pub enum ScreenState {
 
 #[derive(Debug)]
 pub struct SessionSelectScreen {
+    dir_config: DirectoriesConfig,
     session_files: Vec<PathBuf>,
     list_state: ListState,
     state: ScreenState,
     session_display_widget: SessionEditWidget,
-    directory: PathBuf,
-    default_session_file: PathBuf,
     pub show_hints: bool,
 }
 
 impl SessionSelectScreen {
     pub fn try_new(dir_config: &DirectoriesConfig) -> eyre::Result<Self> {
         Ok(Self {
-            session_files: list_valid_session_files(dir_config.get_data_dir())?,
+            dir_config: dir_config.clone(),
+            session_files: dir_config.list_valid_session_files()?,
             list_state: ListState::default(),
             state: ScreenState::default(),
             session_display_widget: SessionEditWidget::default(),
-            directory: dir_config.get_data_dir().to_path_buf(),
-            default_session_file: dir_config.get_default_session_filepath(),
             show_hints: false,
         })
     }
 
     pub fn update_session_files(&mut self) -> eyre::Result<()> {
-        self.session_files = list_valid_session_files(&self.directory)?;
+        self.session_files = self.dir_config.list_valid_session_files()?;
         self.list_state = ListState::default();
         Ok(())
     }
@@ -74,7 +71,10 @@ impl SessionSelectScreen {
     }
 
     pub fn get_session_file_index(&self, session_title: &SessionTitle) -> Option<usize> {
-        let file_path = self.directory.join(session_title.get_filename());
+        let file_path = self
+            .dir_config
+            .get_data_dir()
+            .join(session_title.get_filename());
         self.session_files
             .iter()
             .position(|elem| *elem == file_path)
@@ -123,7 +123,7 @@ impl SessionSelectScreen {
             }
         };
 
-        session_file.save(&self.directory)?;
+        session_file.save(self.dir_config.get_data_dir())?;
         Ok(())
     }
 }

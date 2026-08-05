@@ -61,7 +61,9 @@ fn handle_events_in_default_state(
                 session_select_screen
                     .session_display_widget
                     .load_session_file(SessionFile::try_from_file_otherwise_default(
-                        &session_select_screen.default_session_file,
+                        &session_select_screen
+                            .dir_config
+                            .get_default_session_filepath(),
                     ));
             }
 
