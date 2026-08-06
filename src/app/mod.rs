@@ -86,8 +86,7 @@ impl App {
                         NewScreenEvent::TimerFrom(session_file) => {
                             let countdowntimerscreen = CountDownTimerScreen::new(
                                 Session::try_from(session_file.as_path())?,
-                                self.config.get_app_config().init_delay_duration,
-                                self.config.get_app_config().ff_rb_duration,
+                                self.config.get_app_config(),
                             );
                             self.screen = Screen::CountDownTimer(countdowntimerscreen);
                         }

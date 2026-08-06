@@ -1,6 +1,5 @@
 use crate::{
-    session::{Session, time_period::TimePeriod},
-    time::timer::{SimpleCountDownTimer, TimerEvent},
+    config::app_config::AppConfig, session::{Session, time_period::TimePeriod}, time::timer::{SimpleCountDownTimer, TimerEvent},
 };
 use tokio::time::Duration;
 
@@ -18,7 +17,10 @@ pub struct CountDownTimerScreen {
 }
 
 impl CountDownTimerScreen {
-    pub fn new(session: Session, initial_delay: Duration, ff_rb_duration: Duration) -> Self {
+    pub fn new(session: Session, app_config: &AppConfig) -> Self {
+        let initial_delay = app_config.init_delay_duration;
+        let ff_rb_duration = app_config.ff_rb_duration;
+
         let timer = SimpleCountDownTimer::new(session.get_total_duration());
         let initial_delay_timer = if initial_delay != Duration::ZERO {
             Some(SimpleCountDownTimer::new(initial_delay))
