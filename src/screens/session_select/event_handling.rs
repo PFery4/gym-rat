@@ -39,7 +39,7 @@ fn handle_events_in_default_state(
     match key_event.code {
         KeyCode::Backspace | KeyCode::Esc => {
             session_select_screen.list_state = ListState::default();
-            return Ok(Some(AppEvent::SwitchScreenEvent(NewScreenEvent::MainMenu)));
+            return Ok(Some(AppEvent::Quit));
         }
         KeyCode::Char('k') | KeyCode::Up => {
             session_select_screen.select_previous_session();

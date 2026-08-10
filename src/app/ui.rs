@@ -57,9 +57,6 @@ impl Widget for &mut App {
         }
 
         match &mut self.screen {
-            Screen::MainMenu(main_menu_screen) => {
-                main_menu_screen.render(area, buf);
-            }
             Screen::SessionSelect(session_select_screen) => {
                 session_select_screen.render(area, buf);
             }

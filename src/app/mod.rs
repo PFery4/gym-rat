@@ -2,8 +2,8 @@ use crate::{
     config::Config,
     event::{AppEvent, Event, EventHandler, NewScreenEvent},
     screens::{
-        event_handling::KeyEventHandler, main_menu::MainMenuScreen,
-        session_select::SessionSelectScreen, timer::CountDownTimerScreen,
+        event_handling::KeyEventHandler, session_select::SessionSelectScreen,
+        timer::CountDownTimerScreen,
     },
     session::Session,
     sounds::{AudioEvent, AudioPlayer},
@@ -17,7 +17,6 @@ pub mod ui;
 /// Application Screens.
 #[derive(Debug)]
 pub enum Screen {
-    MainMenu(MainMenuScreen),
     SessionSelect(SessionSelectScreen),
     CountDownTimer(CountDownTimerScreen),
 }
@@ -43,13 +42,14 @@ impl App {
     /// Constructs a new instance of [`App`].
     pub fn try_new(config: Config) -> eyre::Result<Self> {
         let app_config = config.get_app_config().clone();
+        let dir_config = config.get_dir_config().clone();
         let sound_config = config.get_app_config().sound_config.clone();
 
         Ok(Self {
             running: true,
             show_hints: false,
             config,
-            screen: Screen::MainMenu(MainMenuScreen::new()),
+            screen: Screen::SessionSelect(SessionSelectScreen::try_new(&dir_config)?),
             events: EventHandler::new(&app_config),
             audio_player: AudioPlayer::try_new(&sound_config)?,
         })
@@ -75,9 +75,6 @@ impl App {
                         self.audio_player.handle_event(audio_event)
                     }
                     AppEvent::SwitchScreenEvent(new_screen_event) => match new_screen_event {
-                        NewScreenEvent::MainMenu => {
-                            self.screen = Screen::MainMenu(MainMenuScreen::new())
-                        }
                         NewScreenEvent::SessionSelect => {
                             self.screen = Screen::SessionSelect(SessionSelectScreen::try_new(
                                 self.config.get_dir_config(),
@@ -95,9 +92,6 @@ impl App {
                         self.show_hints = !self.show_hints;
 
                         match &mut self.screen {
-                            Screen::MainMenu(main_menu_screen) => {
-                                main_menu_screen.show_hints = self.show_hints
-                            }
                             Screen::SessionSelect(session_select_screen) => {
                                 session_select_screen.show_hints = self.show_hints
                             }
@@ -123,9 +117,6 @@ impl App {
             }
             _ => {
                 if let Some(app_event) = match &mut self.screen {
-                    Screen::MainMenu(main_menu_screen) => {
-                        main_menu_screen.handle_events(key_event)?
-                    }
                     Screen::SessionSelect(session_select_screen) => {
                         session_select_screen.handle_events(key_event)?
                     }

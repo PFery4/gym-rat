@@ -1,5 +1,7 @@
 use crate::{
-    config::app_config::AppConfig, session::{Session, time_period::TimePeriod}, time::timer::{SimpleCountDownTimer, TimerEvent},
+    config::app_config::AppConfig,
+    session::{Session, time_period::TimePeriod},
+    time::timer::{SimpleCountDownTimer, TimerEvent},
 };
 use tokio::time::Duration;
 
