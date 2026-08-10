@@ -1,2 +1,0 @@
-↑ / k: move up        ↓ / j: move down
-<Enter> / <Space>: enter submenu    <Esc> / q / <Ctrl + C>: quit
