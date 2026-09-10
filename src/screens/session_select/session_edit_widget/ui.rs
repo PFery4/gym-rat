@@ -88,7 +88,7 @@ impl Widget for &SessionEditWidget {
                 .border_type(BorderType::Rounded)
                 .borders(Borders::ALL)
                 .merge_borders(MergeStrategy::Fuzzy)
-                .padding(Padding::horizontal(2))
+                .padding(Padding::horizontal(1))
         };
 
         let [
