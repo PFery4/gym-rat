@@ -47,18 +47,18 @@ impl SessionEditState {
             }
             SessionEntry::Set(SetEntry::Set(idx)) => {
                 if idx == session_sets.len() - 1 {
-                    self.entry = SessionEntry::Set(SetEntry::EndSet);
+                    self.entry = SessionEntry::NonSet(NonSetEntry::Repeat);
                 } else {
                     self.entry = SessionEntry::Set(SetEntry::Set(idx + 1));
                 }
-            }
-            SessionEntry::Set(SetEntry::EndSet) => {
-                self.entry = SessionEntry::NonSet(NonSetEntry::Repeat);
             }
             SessionEntry::NonSet(NonSetEntry::Repeat) => {
                 self.entry = SessionEntry::Set(SetEntry::Intermission);
             }
             SessionEntry::Set(SetEntry::Intermission) => {
+                self.entry = SessionEntry::Set(SetEntry::EndSet);
+            }
+            SessionEntry::Set(SetEntry::EndSet) => {
                 self.entry = SessionEntry::NonSet(NonSetEntry::Title);
             }
         }
@@ -67,7 +67,7 @@ impl SessionEditState {
     pub fn select_previous_entry(&mut self, session_sets: &Vec<Set>) {
         match self.entry {
             SessionEntry::NonSet(NonSetEntry::Title) => {
-                self.entry = SessionEntry::Set(SetEntry::Intermission);
+                self.entry = SessionEntry::Set(SetEntry::EndSet);
             }
             SessionEntry::Set(SetEntry::StartSet) => {
                 self.entry = SessionEntry::NonSet(NonSetEntry::Title);
@@ -79,14 +79,14 @@ impl SessionEditState {
                     self.entry = SessionEntry::Set(SetEntry::Set(idx - 1));
                 }
             }
-            SessionEntry::Set(SetEntry::EndSet) => {
-                self.entry = SessionEntry::Set(SetEntry::Set(session_sets.len() - 1));
-            }
             SessionEntry::NonSet(NonSetEntry::Repeat) => {
-                self.entry = SessionEntry::Set(SetEntry::EndSet);
+                self.entry = SessionEntry::Set(SetEntry::Set(session_sets.len() - 1));
             }
             SessionEntry::Set(SetEntry::Intermission) => {
                 self.entry = SessionEntry::NonSet(NonSetEntry::Repeat);
+            }
+            SessionEntry::Set(SetEntry::EndSet) => {
+                self.entry = SessionEntry::Set(SetEntry::Intermission);
             }
         }
     }
