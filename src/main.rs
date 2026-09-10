@@ -8,6 +8,7 @@ pub mod serde;
 pub mod session;
 pub mod sounds;
 pub mod time;
+pub mod ui;
 
 #[tokio::main]
 async fn main() -> color_eyre::Result<()> {
