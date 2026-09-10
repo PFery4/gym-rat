@@ -28,8 +28,6 @@ const DESCRIPTION_SETBLOCK: &str = "Sets";
 const DESCRIPTION_REPEAT: &str = "Repeat # times";
 const DESCRIPTION_INTERMISSION: &str = "In Between Sets";
 const DESCRIPTION_END_SET: &str = "End Set";
-const DESCRIPTION_NUMBER_OF_SETS: &str = "# of Sets:";
-const DESCRIPTION_TOTAL_DURATION: &str = "Session Duration:";
 
 impl SessionEditWidget {
     fn get_ui_title(&self) -> String {
@@ -217,17 +215,15 @@ impl Widget for &SessionEditWidget {
         let mut intermission_table_state = TableState::default();
 
         let summary_info_row = Row::new(vec![
-            format!(
-                "{} {}",
-                DESCRIPTION_NUMBER_OF_SETS,
+            Cell::from(Line::from(format!(
+                "{} sets",
                 session.get_total_amount_of_sets()
-            ),
-            format!(
-                "{} ({})",
-                DESCRIPTION_TOTAL_DURATION,
+            ))),
+            Cell::from(Line::from(format!(
+                "Total Duration ({})",
                 DurationDisplay::from(session.get_total_duration())
-            ),
-        ]);
+            )).right_aligned()),
+        ]).style(Style::default().italic());
         let summary_info_table = Table::new(
             [summary_info_row],
             [Constraint::Percentage(50), Constraint::Percentage(50)],
