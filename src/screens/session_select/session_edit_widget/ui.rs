@@ -299,57 +299,6 @@ impl Widget for &SessionEditWidget {
         end_set_tab.render(end_set_area, buf);
 
         Widget::render(summary_info_table, summary_info_area, buf);
-
-        // title_text.render(sections[0], buf);
-        // StatefulWidget::render(
-        //     start_set_table,
-        //     sections[1],
-        //     buf,
-        //     &mut start_set_table_state,
-        // );
-        // StatefulWidget::render(setblock_table, sections[2], buf, &mut setblock_table_state);
-        // StatefulWidget::render(end_set_table, sections[3], buf, &mut end_set_table_state);
-        // StatefulWidget::render(repeat_table, sections[4], buf, &mut repeat_table_state);
-        // StatefulWidget::render(
-        //     intermission_table,
-        //     sections[5],
-        //     buf,
-        //     &mut intermission_table_state,
-        // );
-        // Widget::render(summary_info_table, sections[6], buf);
-
-        // if let Some(error_warning) = &self.show_error_warning {
-        //     let popup_block = Block::default()
-        //         .borders(Borders::NONE)
-        //         .style(Style::default());
-
-        //     let (popup_text, location_idx) = match error_warning {
-        //         ErrorWarning::RepeatError => {
-        //             ("Incorrect input\n(repeat should be a number)", 5_usize)
-        //         }
-        //         ErrorWarning::DurationError => {
-        //             (
-        //                 "Incorrect input\n(duration should be a number of seconds)",
-        //                 0, // TODO: properly place the warning within the widget
-        //             )
-        //         }
-        //     };
-
-        //     let popup_par = Paragraph::new(Text::styled(popup_text, Style::default()))
-        //         .block(popup_block)
-        //         .fg(Color::Red)
-        //         .bg(Color::LightBlue);
-
-        //     let popup_area = Rect::new(
-        //         sections[location_idx].x + 2,
-        //         sections[location_idx].y,
-        //         50,
-        //         2,
-        //     );
-
-        //     Clear.render(popup_area, buf);
-        //     popup_par.render(popup_area, buf);
-        // }
     }
 }
 
