@@ -270,11 +270,9 @@ impl Widget for &SessionEditWidget {
             }
         }
 
-        // let title_par = Paragraph::new(Span::raw("- My Session Name")).block(title_block);
         title_par.render(title_area, buf);
         title_tab.render(title_area, buf);
 
-        // let start_set_par = Paragraph::new(Span::raw("- Warm UP!")).block(start_set_block);
         StatefulWidget::render(
             start_set_table,
             start_set_area,
