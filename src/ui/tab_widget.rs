@@ -31,13 +31,17 @@ impl<'a> TabWidget<'a> {
         self
     }
 
-    fn get_render_rect_from(&self, block_area: Rect) -> Rect {
+    pub fn compute_render_area_from_block_area(&self, block_area: Rect) -> Rect {
         Rect::new(
             block_area.left() + 1 + self.offset,
             block_area.top() - 1,
             self.title.graphemes(true).count() as u16 + 4,
             2,
         )
+    }
+
+    pub fn render_from_block_area(self, block_area: Rect, buf: &mut ratatui::prelude::Buffer) {
+        self.render(self.compute_render_area_from_block_area(block_area), buf);
     }
 }
 
@@ -46,20 +50,18 @@ impl<'a> Widget for &TabWidget<'a> {
     where
         Self: Sized,
     {
-        let tab_area = self.get_render_rect_from(area);
-
-        let y_top = tab_area.top();
+        let y_top = area.top();
         let y_bottom = y_top + 1;
 
-        let x_left = tab_area.left();
-        let x_right = tab_area.right() - 1;
+        let x_left = area.left();
+        let x_right = area.right() - 1;
 
-        let tab_top_width = tab_area.width - 2;
-        let text_width = tab_area.width - 4;
+        let tab_top_width = area.width - 2;
+        let text_width = area.width - 4;
 
         let text_area = Rect::new(x_left + 2, y_bottom, text_width, 1);
 
-        Clear.render(tab_area, buf);
+        Clear.render(area, buf);
 
         buf[(x_left, y_top)].set_symbol(self.border_set.top_left);
         buf[(x_left, y_bottom)].set_symbol(self.border_set.bottom_right);
