@@ -17,26 +17,31 @@ use ratatui::{
     },
 };
 
-const MINIMUM_SETS_SHOWN: u16 = 5;
-const X_TAB_LEFT_OFFSET: u16 = 1;
+mod layout {
+    pub const MINIMUM_SETS_SHOWN: u16 = 5;
+    pub const TAB_LEFT_OFFSET: u16 = 1;
+    pub const PREFIX_WIDTH: u16 = 2;
+    pub const SET_TIME_DISPLAY_WIDTH: u16 = 5;
 
-const DESCRIPTION_TITLE: &str = "Title";
-const DESCRIPTION_START_SET: &str = "Start Set";
-const DESCRIPTION_SETBLOCK: &str = "Sets";
-const DESCRIPTION_INTERMISSION: &str = "In Between Sets";
-const DESCRIPTION_END_SET: &str = "End Set";
-const DESCRIPTION_ABSENT_SET: &str = "Nothing";
+    pub mod description {
+        pub const TITLE: &str = "Title";
+        pub const START_SET: &str = "Start Set";
+        pub const SETBLOCK: &str = "Sets";
+        pub const INTERMISSION: &str = "In Between Sets";
+        pub const END_SET: &str = "End Set";
+        pub const ABSENT_SET: &str = "Nothing";
+    }
 
-const PREFIX_WIDTH: u16 = 2;
-const UNSELECTED_ITEM_PREFIX: &str = " •";
-const SELECTED_ITEM_PREFIX: &str = " ●";
-const FIRST_SETBLOCK_SET_PREFIX: &str = "╭─";
-const OTHER_SETBLOCK_SET_PREFIX: &str = "├─";
-const REPEAT_PREFIX: &str = "╰─";
-
-const SETBLOCK_REPEAT_LIST_LINK: &str = "│";
-
-const SET_TIME_DISPLAY_WIDTH: u16 = 5;
+    pub mod prefix {
+        pub const UNSELECTED_ITEM: &str = " •";
+        pub const SELECTED_ITEM: &str = " ●";
+        pub const FIRST_SETBLOCK_SET: &str = "╭─";
+        pub const OTHER_SETBLOCK_SET: &str = "├─";
+        pub const REPEAT: &str = "╰─";
+    }
+    
+    pub const SETBLOCK_REPEAT_LIST_LINK: &str = "│";
+}
 
 impl SessionEditWidget {
     fn get_title_table<'a>(session_title: &'a SessionTitle, prefix: &'a str) -> Table<'a> {
@@ -45,7 +50,7 @@ impl SessionEditWidget {
                 Cell::from(Line::from(prefix)),
                 Cell::from(Line::from(session_title.get_title())),
             ])],
-            [Constraint::Length(PREFIX_WIDTH), Constraint::Fill(1)],
+            [Constraint::Length(layout::PREFIX_WIDTH), Constraint::Fill(1)],
         )
     }
 
@@ -59,9 +64,9 @@ impl SessionEditWidget {
 
     fn get_set_table_cell_widths() -> [Constraint; 3] {
         [
-            Constraint::Length(PREFIX_WIDTH),
+            Constraint::Length(layout::PREFIX_WIDTH),
             Constraint::Fill(1),
-            Constraint::Length(SET_TIME_DISPLAY_WIDTH),
+            Constraint::Length(layout::SET_TIME_DISPLAY_WIDTH),
         ]
     }
 
@@ -92,11 +97,11 @@ impl SessionEditWidget {
             mut start_set_prefix,
             mut intermission_prefix,
             mut end_set_prefix,
-        ] = [UNSELECTED_ITEM_PREFIX; 4];
+        ] = [layout::prefix::UNSELECTED_ITEM; 4];
 
         if let Some(edit_state) = state {
             match &edit_state.entry {
-                SessionEntry::NonSet(NonSetEntry::Title) => title_prefix = SELECTED_ITEM_PREFIX,
+                SessionEntry::NonSet(NonSetEntry::Title) => title_prefix = layout::prefix::SELECTED_ITEM,
                 SessionEntry::Set(set_entry) => {
                     let (opt_set, prefix) = match set_entry {
                         SetEntry::StartSet => (session.get_start_set(), &mut start_set_prefix),
@@ -110,10 +115,10 @@ impl SessionEditWidget {
                     match opt_set {
                         Some(_set) => {
                             if let SetField::Name = edit_state.field {
-                                *prefix = SELECTED_ITEM_PREFIX;
+                                *prefix = layout::prefix::SELECTED_ITEM;
                             }
                         }
-                        None => *prefix = SELECTED_ITEM_PREFIX,
+                        None => *prefix = layout::prefix::SELECTED_ITEM,
                     }
                 }
                 _ => {}
@@ -137,9 +142,9 @@ impl SessionEditWidget {
             None => Table::new(
                 [Row::new([
                     Cell::from(Line::from(prefix)),
-                    Cell::from(Line::from(DESCRIPTION_ABSENT_SET)),
+                    Cell::from(Line::from(layout::description::ABSENT_SET)),
                 ])],
-                [Constraint::Length(PREFIX_WIDTH), Constraint::Fill(1)],
+                [Constraint::Length(layout::PREFIX_WIDTH), Constraint::Fill(1)],
             ),
         }
     }
@@ -168,12 +173,12 @@ impl SessionEditWidget {
         let repeat_value_char_length = (repeat.checked_ilog10().unwrap_or(1) + 1) as u16;
         Table::new(
             [Row::new(vec![
-                Cell::from(Line::from(format!("{} Repeat", REPEAT_PREFIX))),
+                Cell::from(Line::from(format!("{} Repeat", layout::prefix::REPEAT))),
                 Cell::from(Line::from(repeat.to_string())),
                 Cell::from(Line::from("times")),
             ])],
             [
-                Constraint::Length(PREFIX_WIDTH + 7),
+                Constraint::Length(layout::PREFIX_WIDTH + 7),
                 Constraint::Length(repeat_value_char_length),
                 Constraint::Fill(1),
             ],
@@ -280,7 +285,7 @@ impl Widget for &SessionEditWidget {
         let session_title = session_file.get_session_title();
 
         let sets_min_constraint =
-            MINIMUM_SETS_SHOWN.min(session.get_setblock().get_sets().len() as u16);
+            layout::MINIMUM_SETS_SHOWN.min(session.get_setblock().get_sets().len() as u16);
 
         let [
             _margin_for_title_tab_area,
@@ -333,15 +338,15 @@ impl Widget for &SessionEditWidget {
             intermission_tab,
             end_set_tab,
         ] = [
-            DESCRIPTION_TITLE,
-            DESCRIPTION_START_SET,
-            DESCRIPTION_SETBLOCK,
-            DESCRIPTION_INTERMISSION,
-            DESCRIPTION_END_SET,
+            layout::description::TITLE,
+            layout::description::START_SET,
+            layout::description::SETBLOCK,
+            layout::description::INTERMISSION,
+            layout::description::END_SET,
         ]
         .map(|tab_name| {
             TabWidget::new(tab_name)
-                .offset(X_TAB_LEFT_OFFSET)
+                .offset(layout::TAB_LEFT_OFFSET)
                 .border_type(BorderType::Rounded)
         });
 
@@ -354,8 +359,8 @@ impl Widget for &SessionEditWidget {
 
         let sets_prefixes = SessionEditWidget::get_set_table_prefixes(
             session.get_setblock().get_sets().len(),
-            FIRST_SETBLOCK_SET_PREFIX,
-            OTHER_SETBLOCK_SET_PREFIX,
+            layout::prefix::FIRST_SETBLOCK_SET,
+            layout::prefix::OTHER_SETBLOCK_SET,
         );
 
         let title_table = SessionEditWidget::get_title_table(session_title, title_prefix)
@@ -421,7 +426,7 @@ impl Widget for &SessionEditWidget {
         start_set_tab.render_from_block_area(start_set_block_area, buf);
 
         for y_coord in sets_area.top()..repeat_area.top() {
-            buf[(sets_area.left(), y_coord)].set_symbol(SETBLOCK_REPEAT_LIST_LINK);
+            buf[(sets_area.left(), y_coord)].set_symbol(layout::SETBLOCK_REPEAT_LIST_LINK);
         }
         StatefulWidget::render(setblock_table, sets_area, buf, &mut setblock_table_state);
         StatefulWidget::render(repeat_table, repeat_area, buf, &mut repeat_table_state);
