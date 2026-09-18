@@ -39,7 +39,7 @@ mod layout {
         pub const OTHER_SETBLOCK_SET: &str = "├─";
         pub const REPEAT: &str = "╰─";
     }
-    
+
     pub const SETBLOCK_REPEAT_LIST_LINK: &str = "│";
 }
 
@@ -50,7 +50,10 @@ impl SessionEditWidget {
                 Cell::from(Line::from(prefix)),
                 Cell::from(Line::from(session_title.get_title())),
             ])],
-            [Constraint::Length(layout::PREFIX_WIDTH), Constraint::Fill(1)],
+            [
+                Constraint::Length(layout::PREFIX_WIDTH),
+                Constraint::Fill(1),
+            ],
         )
     }
 
@@ -101,7 +104,9 @@ impl SessionEditWidget {
 
         if let Some(edit_state) = state {
             match &edit_state.entry {
-                SessionEntry::NonSet(NonSetEntry::Title) => title_prefix = layout::prefix::SELECTED_ITEM,
+                SessionEntry::NonSet(NonSetEntry::Title) => {
+                    title_prefix = layout::prefix::SELECTED_ITEM
+                }
                 SessionEntry::Set(set_entry) => {
                     let (opt_set, prefix) = match set_entry {
                         SetEntry::StartSet => (session.get_start_set(), &mut start_set_prefix),
@@ -144,7 +149,10 @@ impl SessionEditWidget {
                     Cell::from(Line::from(prefix)),
                     Cell::from(Line::from(layout::description::ABSENT_SET)),
                 ])],
-                [Constraint::Length(layout::PREFIX_WIDTH), Constraint::Fill(1)],
+                [
+                    Constraint::Length(layout::PREFIX_WIDTH),
+                    Constraint::Fill(1),
+                ],
             ),
         }
     }
