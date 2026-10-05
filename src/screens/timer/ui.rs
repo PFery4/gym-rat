@@ -1,36 +1,170 @@
 use crate::{
     screens::{
         command_hints,
-        timer::{
-            CountDownTimerScreen,
-            seven_segment_display::{self, NUM_DISPLAY_HEIGHT, NUM_DISPLAY_WIDTH},
-        },
+        timer::{CountDownTimerScreen, seven_segment_display},
     },
-    session::time_period::TimePeriod,
-    time::duration_display::DurationDisplay,
+    session::{Session, time_period::TimePeriod},
+    time::{duration_display::DurationDisplay, timer::SimpleCountDownTimer},
 };
 use ratatui::{
     buffer::Buffer,
-    layout::{Constraint, Direction, Flex, Layout, Rect},
+    layout::{Constraint, Flex, Layout, Offset, Rect, Size, Spacing},
     style::{Color, Style, Stylize},
+    symbols::merge::MergeStrategy,
     text::{Line, Text},
-    widgets::{Block, Borders, Clear, Paragraph, Widget},
+    widgets::{Block, BorderType, Borders, Cell, Clear, Padding, Paragraph, Row, Table, Widget},
 };
 use tokio::time::Duration;
 
-const SEVEN_SEGMENT_DISPLAY_SPACING: u16 = 2;
-const GET_READY_ASCII: &str = include_str!("../../../data/ascii/get_ready.txt");
+mod layout {
 
-fn get_num_display_paragraph<'a>(content: &'a str) -> Paragraph<'a> {
-    Paragraph::new(Text::styled(content, Style::default().bold()))
-        .block(
-            Block::default()
-                .borders(Borders::NONE)
-                .style(Style::default()),
+    pub const TOTAL_WIDTH: u16 =
+        seven_segment_display::TOTAL_DISPLAY_WIDTH + 2 * (timer_block::LEFT_RIGHT_MARGIN + 1);
+    pub const TOTAL_HEIGHT: u16 = timer_block::HEIGHT + info_block::HEIGHT - 1;
+
+    pub mod seven_segment_display {
+        pub use crate::screens::timer::seven_segment_display::{HEIGHT, SEP_WIDTH, WIDTH};
+        const SPACING: u16 = 2;
+        pub const TOTAL_DISPLAY_WIDTH: u16 = 4 * (WIDTH + SPACING) + SEP_WIDTH;
+    }
+
+    pub mod timer_block {
+        pub const LEFT_RIGHT_MARGIN: u16 = 5;
+        pub const UP_DOWN_MARGIN: u16 = 1;
+        pub const HEIGHT: u16 = super::seven_segment_display::HEIGHT + 2 * UP_DOWN_MARGIN + 2 + 1;
+    }
+
+    pub mod current_set_info_block {
+        pub use super::TOTAL_WIDTH;
+        pub const LEFT_RIGHT_MARGIN: u16 = 2;
+        pub const WIDTH: u16 = TOTAL_WIDTH - 2 * LEFT_RIGHT_MARGIN;
+        pub const HEIGHT: u16 = 3;
+    }
+
+    pub mod info_block {
+        pub const LEFT_RIGHT_MARGIN: u16 = 5;
+        pub const TEXT_HEIGHT: u16 = 2;
+        pub const TEXT_WIDTH: u16 = super::TOTAL_WIDTH - 2 * (LEFT_RIGHT_MARGIN + 1);
+        pub const HEIGHT: u16 = TEXT_HEIGHT + 1 + 2;
+    }
+}
+
+impl CountDownTimerScreen {
+    fn get_ui_elements<'a>(
+        initial_delay_timer: Option<&SimpleCountDownTimer>,
+        session: &'a Session,
+    ) -> (Duration, &'a str, usize, &'a str) {
+        let (duration_to_display, current_set_msg, current_set_idx, next_set_msg) =
+            match initial_delay_timer {
+                Some(timer) => (
+                    timer.get_remaining_duration(),
+                    "GET READY!",
+                    0,
+                    session
+                        .get_set(0)
+                        .map(|set| set.get_name())
+                        .unwrap_or("END"),
+                ),
+                None => (
+                    session
+                        .get_remaining_duration_until_next_set()
+                        .unwrap_or(Duration::ZERO),
+                    session
+                        .get_current_set()
+                        .map(|set| set.get_name())
+                        .unwrap_or("END"),
+                    session
+                        .get_current_set_index()
+                        .map(|idx| idx + 1)
+                        .unwrap_or(session.get_total_amount_of_sets()),
+                    session
+                        .get_next_set()
+                        .map(|set| set.get_name())
+                        .unwrap_or("END"),
+                ),
+            };
+        (
+            duration_to_display,
+            current_set_msg,
+            current_set_idx,
+            next_set_msg,
         )
-        .fg(Color::White)
-        // .bg(Color::Black)
-        .centered()
+    }
+
+    fn get_nums_displays(duration_to_display: Duration) -> [Paragraph<'static>; 5] {
+        let [_hh, _h, _mm, _m, ss, s, ds, cs, _ms] =
+            DurationDisplay::from(duration_to_display).get_clock_display_digits();
+        let ss_par = CountDownTimerScreen::get_num_display_paragraph(ss);
+        let s_par = CountDownTimerScreen::get_num_display_paragraph(s);
+        let sep = CountDownTimerScreen::get_num_display_paragraph(seven_segment_display::SEPARATOR);
+        let ds_par = CountDownTimerScreen::get_num_display_paragraph(ds);
+        let cs_par = CountDownTimerScreen::get_num_display_paragraph(cs);
+
+        [ss_par, s_par, sep, ds_par, cs_par]
+    }
+
+    fn get_current_set_paragraph<'a>(current_set_msg: &'a str) -> Paragraph<'a> {
+        Paragraph::new(current_set_msg.to_uppercase()).centered()
+    }
+
+    fn get_info_table_1(
+        current_set_idx: usize,
+        total_amount_of_sets: usize,
+        next_set_msg: &str,
+    ) -> Table<'_> {
+        Table::new(
+            [Row::new([
+                Cell::from(Line::from(format!(
+                    "{} / {}",
+                    current_set_idx, total_amount_of_sets,
+                ))),
+                Cell::from(Line::from(format!("Up Next: {}", next_set_msg)).right_aligned()),
+            ])],
+            [Constraint::Length(12), Constraint::Fill(1)],
+        )
+    }
+
+    fn get_info_table_2(
+        elapsed_duration: Duration,
+        remaining_duration: Duration,
+        total_duration: Duration,
+    ) -> Table<'static> {
+        Table::new(
+            [Row::new([
+                Cell::from(Line::from(format!(
+                    "{} / {}",
+                    DurationDisplay::from(elapsed_duration),
+                    DurationDisplay::from(total_duration)
+                ))),
+                Cell::from(
+                    Line::from(format!("(-{})", DurationDisplay::from(remaining_duration)))
+                        .right_aligned(),
+                ),
+            ])],
+            [Constraint::Length(19), Constraint::Fill(1)],
+        )
+    }
+
+    fn get_num_display_paragraph<'a>(content: &'a str) -> Paragraph<'a> {
+        Paragraph::new(Text::styled(content, Style::default().bold()))
+            .block(
+                Block::default()
+                    .borders(Borders::NONE)
+                    .style(Style::default()),
+            )
+            .fg(Color::White)
+            // .bg(Color::Black)
+            .centered()
+    }
+
+    fn get_block() -> Block<'static> {
+        Block::default()
+            .border_style(Style::default())
+            .border_type(BorderType::Rounded)
+            .borders(Borders::ALL)
+            .merge_borders(MergeStrategy::Fuzzy)
+            .padding(Padding::horizontal(1))
+    }
 }
 
 impl Widget for &CountDownTimerScreen {
@@ -38,110 +172,80 @@ impl Widget for &CountDownTimerScreen {
     where
         Self: Sized,
     {
-        let centered_display_banner = Layout::default()
-            .direction(Direction::Vertical)
-            .constraints([
-                Constraint::Length(NUM_DISPLAY_HEIGHT),
-                Constraint::Length(1),
-                Constraint::Length(3),
-            ])
-            .flex(Flex::Center)
-            .split(area);
+        let [timer_block_area, info_block_area] = Layout::vertical([
+            Constraint::Length(layout::timer_block::HEIGHT),
+            Constraint::Length(layout::info_block::HEIGHT),
+        ])
+        .spacing(Spacing::Overlap(1))
+        .flex(Flex::Center)
+        .areas(area.centered(
+            Constraint::Length(layout::TOTAL_WIDTH),
+            Constraint::Length(layout::TOTAL_HEIGHT),
+        ));
+        let current_set_block_area = Rect::from(info_block_area)
+            .offset(Offset::new(0, -1))
+            .resize(Size::new(
+                info_block_area.width,
+                layout::current_set_info_block::HEIGHT,
+            ))
+            .centered_horizontally(Constraint::Length(layout::current_set_info_block::WIDTH));
+        let clock_area = Rect::from(timer_block_area)
+            .offset(Offset::new(0, 2))
+            .resize(Size::new(
+                timer_block_area.width,
+                layout::seven_segment_display::HEIGHT,
+            ))
+            .centered_horizontally(Constraint::Length(
+                layout::seven_segment_display::TOTAL_DISPLAY_WIDTH,
+            ));
+        let [ss_area, s_area, colon_area, ds_area, cs_area] = Layout::horizontal([
+            Constraint::Length(layout::seven_segment_display::WIDTH),
+            Constraint::Length(layout::seven_segment_display::WIDTH),
+            Constraint::Length(layout::seven_segment_display::SEP_WIDTH),
+            Constraint::Length(layout::seven_segment_display::WIDTH),
+            Constraint::Length(layout::seven_segment_display::WIDTH),
+        ])
+        .flex(Flex::SpaceBetween)
+        .areas(clock_area);
+        let info_area_1 = Rect::from(info_block_area)
+            .offset(Offset::new(0, 2))
+            .resize(Size::new(info_block_area.width, 1))
+            .centered_horizontally(Constraint::Length(layout::info_block::TEXT_WIDTH));
+        let info_area_2 = Rect::from(info_area_1).offset(Offset::new(0, 1));
 
-        let clock_banner = centered_display_banner[0];
-        let info_display_banner = centered_display_banner[2];
+        let [timer_block, info_block, current_set_block] =
+            core::array::from_fn(|_| CountDownTimerScreen::get_block());
 
-        let clock_rect = Layout::default()
-            .direction(Direction::Horizontal)
-            .constraints([Constraint::Length(
-                4 * NUM_DISPLAY_WIDTH + 4 * SEVEN_SEGMENT_DISPLAY_SPACING + 2,
-            )])
-            .flex(Flex::Center)
-            .split(clock_banner);
-        let seven_segment_displays = Layout::default()
-            .direction(Direction::Horizontal)
-            .constraints([
-                Constraint::Length(NUM_DISPLAY_WIDTH),
-                Constraint::Length(NUM_DISPLAY_WIDTH),
-                Constraint::Length(2),
-                Constraint::Length(NUM_DISPLAY_WIDTH),
-                Constraint::Length(NUM_DISPLAY_WIDTH),
-            ])
-            .flex(Flex::SpaceBetween)
-            .split(clock_rect[0]);
+        let (duration_to_display, current_set_msg, current_set_idx, next_set_msg) =
+            CountDownTimerScreen::get_ui_elements(self.initial_delay_timer.as_ref(), &self.session);
+        let [ss_par, s_par, sep, ds_par, cs_par] =
+            CountDownTimerScreen::get_nums_displays(duration_to_display);
+        let current_set_par = CountDownTimerScreen::get_current_set_paragraph(current_set_msg);
+        let info_table_1 = CountDownTimerScreen::get_info_table_1(
+            current_set_idx,
+            self.session.get_total_amount_of_sets(),
+            next_set_msg,
+        );
+        let info_table_2 = CountDownTimerScreen::get_info_table_2(
+            self.timer.get_elapsed_duration(),
+            self.timer.get_remaining_duration(),
+            self.session.get_total_duration(),
+        );
 
-        let duration_display = match &self.initial_delay_timer {
-            Some(timer) => {
-                let get_ready_paragraph =
-                    Paragraph::new(Text::styled(GET_READY_ASCII, Style::default())).centered();
+        ss_par.render(ss_area, buf);
+        s_par.render(s_area, buf);
+        sep.render(colon_area, buf);
+        ds_par.render(ds_area, buf);
+        cs_par.render(cs_area, buf);
+        timer_block.render(timer_block_area, buf);
 
-                get_ready_paragraph.render(info_display_banner, buf);
+        info_block.render(info_block_area, buf);
+        info_table_1.render(info_area_1, buf);
+        info_table_2.render(info_area_2, buf);
 
-                DurationDisplay::from(timer.get_remaining_duration())
-            }
-            None => {
-                let set_info_line = Line::from(format!(
-                    "{}/{} - {}",
-                    self.session
-                        .get_current_set_index()
-                        .unwrap_or(self.session.get_total_amount_of_sets() - 1)
-                        + 1,
-                    self.session.get_total_amount_of_sets(),
-                    self.session
-                        .get_current_set_name()
-                        .unwrap_or("END")
-                        .to_uppercase(),
-                ))
-                .style(Style::default())
-                .centered();
-                let up_next_line = Line::from(format!(
-                    "(up next: {})",
-                    if let Some(set_index) = self.session.get_current_set_index() {
-                        if let Some(set) = self.session.get_set(set_index + 1) {
-                            set.get_name()
-                        } else {
-                            "END"
-                        }
-                    } else {
-                        "END"
-                    }
-                ))
-                .style(Style::default())
-                .centered();
-                let time_info_text = Line::from(format!(
-                    "{} / {} {} {}",
-                    DurationDisplay::from(self.timer.get_elapsed_duration()),
-                    DurationDisplay::from(self.session.get_total_duration()),
-                    if self.timer.is_paused() { "⏵" } else { "⏸" },
-                    DurationDisplay::from(self.timer.get_remaining_duration()),
-                ))
-                .style(Style::default())
-                .centered();
-
-                let info_paragraph =
-                    Paragraph::new(vec![set_info_line, up_next_line, time_info_text]).centered();
-                info_paragraph.render(info_display_banner, buf);
-
-                DurationDisplay::from(
-                    self.session
-                        .get_remaining_duration_until_next_set()
-                        .unwrap_or(Duration::ZERO),
-                )
-            }
-        };
-        let [_, _, mm, m, ss, s] = duration_display.get_clock_display_digits();
-
-        let mm_par = get_num_display_paragraph(mm);
-        let m_par = get_num_display_paragraph(m);
-        let colon = get_num_display_paragraph(seven_segment_display::COLON);
-        let ss_par = get_num_display_paragraph(ss);
-        let s_par = get_num_display_paragraph(s);
-
-        mm_par.render(seven_segment_displays[0], buf);
-        m_par.render(seven_segment_displays[1], buf);
-        colon.render(seven_segment_displays[2], buf);
-        ss_par.render(seven_segment_displays[3], buf);
-        s_par.render(seven_segment_displays[4], buf);
+        Clear.render(current_set_block_area, buf);
+        current_set_par.render(current_set_block.inner(current_set_block_area), buf);
+        current_set_block.render(current_set_block_area, buf);
 
         if self.show_hints {
             let command_hint_block = Block::default();
