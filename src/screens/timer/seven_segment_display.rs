@@ -1,7 +1,8 @@
 use color_eyre::eyre::{self, eyre};
 
-pub const NUM_DISPLAY_HEIGHT: u16 = 7;
-pub const NUM_DISPLAY_WIDTH: u16 = 8;
+pub const HEIGHT: u16 = 7;
+pub const WIDTH: u16 = 8;
+pub const SEP_WIDTH: u16 = 2;
 
 pub const ZERO: &str =
     include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/0.txt");
@@ -23,8 +24,8 @@ pub const EIGHT: &str =
     include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/8.txt");
 pub const NINE: &str =
     include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/9.txt");
-pub const COLON: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/colon.txt");
+pub const SEPARATOR: &str =
+    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/separator.txt");
 
 pub fn get_num_string(num: u64) -> eyre::Result<&'static str> {
     match num {
