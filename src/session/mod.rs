@@ -133,19 +133,21 @@ impl Session {
         self.get_set_index(self.elapsed_duration)
     }
 
+    pub fn get_current_set(&self) -> Option<&Set> {
+        self.get_current_set_index().map(|idx| self.get_set(idx))?
+    }
+
+    pub fn get_next_set(&self) -> Option<&Set> {
+        self.get_current_set_index()
+            .map(|idx| self.get_set(idx + 1))?
+    }
+
     pub fn get_remaining_duration_until_next_set(&self) -> Option<Duration> {
         Some(
             self.get_cumulative_set_durations_iterator()
                 .nth(self.get_current_set_index()?)?
                 .saturating_sub(self.elapsed_duration),
         )
-    }
-
-    pub fn get_current_set_name(&self) -> Option<&str> {
-        match self.get_current_set_index() {
-            Some(idx) => Some(self.get_set(idx)?.get_name()),
-            None => None,
-        }
     }
 
     pub fn update(&mut self, duration: Duration) -> bool {
