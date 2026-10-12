@@ -86,6 +86,18 @@ fn handle_events_in_browse_mode(
             }
         },
         KeyCode::Char('e') | KeyCode::Enter => {
+            if let SessionEntry::Set(set_entry) = &session_edit_state.entry {
+                if let None = match set_entry {
+                    SetEntry::StartSet => session_file.get_session().get_start_set(),
+                    SetEntry::Set(idx) => session_file.get_session().get_setblock().get_set(*idx),
+                    SetEntry::Intermission => {
+                        session_file.get_session().get_setblock().get_intermission()
+                    }
+                    SetEntry::EndSet => session_file.get_session().get_end_set(),
+                } {
+                    session_edit_state.field = SetField::Name;
+                };
+            };
             // begin writing into a buffer
             session_edit_state.buffer = Some(String::default());
         }
