@@ -89,7 +89,10 @@ fn handle_events_in_browse_mode(
             if let SessionEntry::Set(set_entry) = &session_edit_state.entry {
                 if let None = match set_entry {
                     SetEntry::StartSet => session_file.get_session().get_start_set(),
-                    SetEntry::Set(idx) => session_file.get_session().get_setblock().get_set(*idx),
+                    SetEntry::Set(idx) => session_file
+                        .get_session()
+                        .get_setblock()
+                        .get_set(*idx, true),
                     SetEntry::Intermission => {
                         session_file.get_session().get_setblock().get_intermission()
                     }
