@@ -1,5 +1,6 @@
 use crate::session::{set::Set, time_period::TimePeriod};
 use color_eyre::eyre::{self, OptionExt};
+use std::iter;
 use tokio::time::Duration;
 use toml_edit;
 
@@ -31,6 +32,10 @@ impl SetBlock {
         self.repeat
     }
 
+    pub fn set_repeat(&mut self, repeat: usize) {
+        self.repeat = repeat;
+    }
+
     pub fn get_intermission(&self) -> Option<&Set> {
         self.intermission.as_ref()
     }
@@ -47,33 +52,58 @@ impl SetBlock {
         self.intermission = None;
     }
 
-    pub fn get_set(&self, idx: usize) -> Option<&Set> {
-        if idx >= self.get_total_amount_of_sets() {
-            return None;
-        }
-        match &self.intermission {
-            Some(set) => {
-                if idx % 2 == 0 {
-                    return self.sets.get((idx / 2) % self.sets.len());
-                } else {
-                    return Some(set);
-                }
+    pub fn iter(&self, skip_intermissions: bool) -> impl Iterator<Item = &Set> {
+        let mut sets_vec = vec![];
+        for set in iter::repeat_n(self.get_sets(), self.repeat).flatten() {
+            sets_vec.push(set);
+            if !skip_intermissions && let Some(intermission_set) = self.get_intermission() {
+                sets_vec.push(intermission_set);
             }
-            None => self.sets.get(idx % self.sets.len()),
+        }
+
+        if !skip_intermissions && let Some(_intermission_set) = self.get_intermission() {
+            sets_vec.pop();
+        }
+
+        sets_vec.into_iter()
+    }
+
+    pub fn get_set(&self, idx: usize, skip_intermissions: bool) -> Option<&Set> {
+        match skip_intermissions {
+            true => self.sets.get(idx),
+            false => self.iter(skip_intermissions).nth(idx),
         }
     }
 
-    pub fn get_total_amount_of_sets(&self) -> usize {
-        let intermissions_count = match &self.intermission {
-            Some(_) => (self.sets.len() * self.repeat) - 1,
-            None => 0,
-        };
-
-        self.sets.len() * self.repeat + intermissions_count
+    pub fn get_total_amount_of_sets(&self, count_intermissions: bool) -> usize {
+        match (count_intermissions, &self.intermission) {
+            (true, Some(_set)) => (self.sets.len() * self.repeat) * 2 - 1,
+            (_, _) => self.sets.len() * self.repeat,
+        }
     }
 
-    pub fn set_repeat(&mut self, repeat: usize) {
-        self.repeat = repeat;
+    pub fn get_timestamps_iterator<'a>(
+        &'a self,
+        timestamped_intermissions: bool,
+    ) -> impl Iterator<Item = Duration> {
+        // this method provides an iterator over each set's beginning and end timestamps.
+        // if (timestamped_intermissions == false), then the beginning timestamps of the intermissions will be omitted.
+        let timestamps_vec = iter::once(Duration::ZERO).chain(self.iter(false).scan(
+            Duration::ZERO,
+            |cumsum, set| {
+                *cumsum += set.get_total_duration();
+                Some(*cumsum)
+            },
+        ));
+
+        match timestamped_intermissions {
+            true => timestamps_vec.collect::<Vec<Duration>>().into_iter(),
+            false => timestamps_vec
+                .step_by(2)
+                .chain(iter::once(self.get_total_duration()))
+                .collect::<Vec<Duration>>()
+                .into_iter(),
+        }
     }
 }
 
