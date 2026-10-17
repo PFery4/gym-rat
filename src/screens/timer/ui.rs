@@ -3,8 +3,8 @@ use crate::{
         command_hints,
         timer::{CountDownTimerScreen, seven_segment_display},
     },
-    session::{Session, time_period::TimePeriod},
-    time::{duration_display::DurationDisplay, timer::SimpleCountDownTimer},
+    session::time_period::TimePeriod,
+    time::duration_display::DurationDisplay,
 };
 use ratatui::{
     buffer::Buffer,
@@ -50,37 +50,44 @@ mod layout {
 }
 
 impl CountDownTimerScreen {
-    fn get_ui_elements<'a>(
-        initial_delay_timer: Option<&SimpleCountDownTimer>,
-        session: &'a Session,
-    ) -> (Duration, &'a str, usize, &'a str) {
+    fn get_remaining_duration_until_next_set(&self) -> Option<Duration> {
+        self.sets_timestamps_w_inter
+            .get(self.get_current_set_idx(false)?)
+            .map(|(_begin, end)| end.saturating_sub(self.timer.get_elapsed_duration()))
+    }
+
+    fn get_current_set_name(&self) -> Option<&str> {
+        self.session
+            .get_set(self.get_current_set_idx(false)?, false)
+            .map(|set| set.get_name())
+    }
+
+    fn get_next_non_intermission_set_name(&self) -> Option<&str> {
+        self.session
+            .get_set(self.get_current_set_idx(true)? + 1, true)
+            .map(|set| set.get_name())
+    }
+
+    fn get_ui_elements<'a>(&'a self) -> (Duration, &'a str, usize, &'a str) {
         let (duration_to_display, current_set_msg, current_set_idx, next_set_msg) =
-            match initial_delay_timer {
+            match &self.initial_delay_timer {
                 Some(timer) => (
                     timer.get_remaining_duration(),
                     "GET READY!",
                     0,
-                    session
-                        .get_set(0)
+                    self.session
+                        .get_set(0, true)
                         .map(|set| set.get_name())
                         .unwrap_or("END"),
                 ),
                 None => (
-                    session
-                        .get_remaining_duration_until_next_set()
+                    self.get_remaining_duration_until_next_set()
                         .unwrap_or(Duration::ZERO),
-                    session
-                        .get_current_set()
-                        .map(|set| set.get_name())
-                        .unwrap_or("END"),
-                    session
-                        .get_current_set_index()
+                    self.get_current_set_name().unwrap_or("END"),
+                    self.get_current_set_idx(true)
                         .map(|idx| idx + 1)
-                        .unwrap_or(session.get_total_amount_of_sets()),
-                    session
-                        .get_next_set()
-                        .map(|set| set.get_name())
-                        .unwrap_or("END"),
+                        .unwrap_or(self.session.get_total_amount_of_sets(false)),
+                    self.get_next_non_intermission_set_name().unwrap_or("END"),
                 ),
             };
         (
@@ -217,13 +224,13 @@ impl Widget for &CountDownTimerScreen {
             core::array::from_fn(|_| CountDownTimerScreen::get_block());
 
         let (duration_to_display, current_set_msg, current_set_idx, next_set_msg) =
-            CountDownTimerScreen::get_ui_elements(self.initial_delay_timer.as_ref(), &self.session);
+            self.get_ui_elements();
         let [ss_par, s_par, sep, ds_par, cs_par] =
             CountDownTimerScreen::get_nums_displays(duration_to_display);
         let current_set_par = CountDownTimerScreen::get_current_set_paragraph(current_set_msg);
         let info_table_1 = CountDownTimerScreen::get_info_table_1(
             current_set_idx,
-            self.session.get_total_amount_of_sets(),
+            self.session.get_total_amount_of_sets(false),
             next_set_msg,
         );
         let info_table_2 = CountDownTimerScreen::get_info_table_2(
