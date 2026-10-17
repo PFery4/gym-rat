@@ -162,7 +162,7 @@ impl SessionEditWidget {
             [Row::new(vec![
                 Cell::from(Line::from(format!(
                     "{} sets",
-                    session.get_total_amount_of_sets()
+                    session.get_total_amount_of_sets(false)
                 ))),
                 Cell::from(
                     Line::from(format!(
