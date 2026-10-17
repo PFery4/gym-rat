@@ -11,10 +11,12 @@ pub mod ui;
 
 #[derive(Debug)]
 pub struct CountDownTimerScreen {
-    pub session: Session,
-    pub timer: SimpleCountDownTimer,
-    pub initial_delay_timer: Option<SimpleCountDownTimer>,
-    pub ff_rb_duration: Duration,
+    session: Session,
+    timer: SimpleCountDownTimer,
+    initial_delay_timer: Option<SimpleCountDownTimer>,
+    ff_rb_duration: Duration,
+    sets_timestamps_w_inter: Vec<(Duration, Duration)>,
+    sets_timestamps_wo_inter: Vec<(Duration, Duration)>,
     pub show_hints: bool,
 }
 
@@ -29,13 +31,43 @@ impl CountDownTimerScreen {
         } else {
             None
         };
+        let sets_timestamps_w_inter = Self::sets_timestamps(&session, true);
+        let sets_timestamps_wo_inter = Self::sets_timestamps(&session, false);
+
         Self {
             session,
             timer,
             initial_delay_timer,
             ff_rb_duration,
+            sets_timestamps_w_inter,
+            sets_timestamps_wo_inter,
             show_hints: false,
         }
+    }
+
+    fn sets_timestamps(
+        session: &Session,
+        timestamped_intermissions: bool,
+    ) -> Vec<(Duration, Duration)> {
+        session
+            .get_timestamps_iterator(timestamped_intermissions)
+            .collect::<Vec<Duration>>()
+            .windows(2)
+            .map(|timestamps_pair| (timestamps_pair[0], timestamps_pair[1]))
+            .collect()
+    }
+
+    fn get_current_set_idx(&self, skip_intermissions: bool) -> Option<usize> {
+        let elapsed_duration = self.timer.get_elapsed_duration();
+
+        let sets_timestamps = match skip_intermissions {
+            true => &self.sets_timestamps_wo_inter,
+            false => &self.sets_timestamps_w_inter,
+        };
+
+        sets_timestamps
+            .iter()
+            .position(|(begin, end)| *begin <= elapsed_duration && elapsed_duration < *end)
     }
 
     pub fn tick(&mut self) -> bool {
@@ -51,8 +83,9 @@ impl CountDownTimerScreen {
                 false
             }
         } else {
+            let current_set_idx = self.get_current_set_idx(false);
             self.timer.update();
-            self.session.update(self.timer.get_elapsed_duration())
+            self.get_current_set_idx(false) != current_set_idx
         }
     }
 }
