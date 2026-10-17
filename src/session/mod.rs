@@ -1,5 +1,5 @@
 use color_eyre::eyre::{self, OptionExt};
-use std::{fs, path::Path};
+use std::{fs, iter, path::Path};
 use tokio::time::Duration;
 use toml_edit;
 
@@ -18,7 +18,6 @@ pub struct Session {
     set_block: SetBlock,
     start_set: Option<Set>,
     end_set: Option<Set>,
-    elapsed_duration: Duration,
 }
 
 impl Session {
@@ -27,7 +26,6 @@ impl Session {
             set_block,
             start_set,
             end_set,
-            elapsed_duration: Duration::ZERO,
         }
     }
 
@@ -71,39 +69,27 @@ impl Session {
         self.end_set = None;
     }
 
-    fn iter(&self) -> SessionIter<'_> {
-        SessionIter {
-            session: self,
-            idx: 0,
+    pub fn iter(&self, skip_intermissions: bool) -> impl Iterator<Item = &Set> {
+        let mut iters: Vec<Box<dyn Iterator<Item = &Set>>> = vec![];
+
+        if let Some(start_set) = self.get_start_set() {
+            iters.push(Box::new(iter::once(start_set)));
         }
+
+        iters.push(Box::new(self.set_block.iter(skip_intermissions)));
+
+        if let Some(end_set) = self.get_end_set() {
+            iters.push(Box::new(iter::once(end_set)));
+        }
+
+        iters.into_iter().flatten()
     }
 
-    pub fn get_set(&self, idx: usize) -> Option<&Set> {
-        if idx >= self.get_total_amount_of_sets() {
-            return None;
-        }
-
-        if idx == 0
-            && let Some(start_set) = &self.start_set
-        {
-            return Some(start_set);
-        }
-
-        if idx == self.get_total_amount_of_sets() - 1
-            && let Some(end_set) = &self.end_set
-        {
-            return Some(end_set);
-        }
-
-        let set_block_idx = match &self.start_set {
-            Some(_) => idx - 1,
-            None => idx,
-        };
-
-        self.set_block.get_set(set_block_idx)
+    pub fn get_set(&self, idx: usize, skip_intermissions: bool) -> Option<&Set> {
+        self.iter(skip_intermissions).nth(idx)
     }
 
-    pub fn get_total_amount_of_sets(&self) -> usize {
+    pub fn get_total_amount_of_sets(&self, count_intermissions: bool) -> usize {
         let start: usize = match &self.start_set {
             Some(_) => 1,
             None => 0,
@@ -114,50 +100,39 @@ impl Session {
             None => 0,
         };
 
-        start + self.set_block.get_total_amount_of_sets() + end
+        start + self.set_block.get_total_amount_of_sets(count_intermissions) + end
     }
 
-    fn get_cumulative_set_durations_iterator(&self) -> impl Iterator<Item = Duration> {
-        self.iter().scan(Duration::ZERO, |cumsum, set| {
-            *cumsum += set.get_total_duration();
-            Some(*cumsum)
-        })
-    }
+    pub fn get_timestamps_iterator(
+        &self,
+        timestamped_intermissions: bool,
+    ) -> impl Iterator<Item = Duration> {
+        // this method provides an iterator over each set's beginning and end timestamps.
+        // if (timestamped_intermissions == false), then the beginning timestamps of the intermissions will be omitted.
+        let mut timestamps_vec = vec![];
 
-    fn get_set_index(&self, d: Duration) -> Option<usize> {
-        self.get_cumulative_set_durations_iterator()
-            .position(|x| x > d)
-    }
+        match self.get_start_set() {
+            Some(start_set) => {
+                timestamps_vec.push(Duration::ZERO);
+                timestamps_vec.extend(
+                    self.get_setblock()
+                        .get_timestamps_iterator(timestamped_intermissions)
+                        .map(|timestamp| timestamp + start_set.get_total_duration()),
+                );
+            }
+            None => {
+                timestamps_vec.extend(
+                    self.get_setblock()
+                        .get_timestamps_iterator(timestamped_intermissions),
+                );
+            }
+        }
 
-    pub fn get_current_set_index(&self) -> Option<usize> {
-        self.get_set_index(self.elapsed_duration)
-    }
+        if let Some(_end_set) = self.get_end_set() {
+            timestamps_vec.push(self.get_total_duration());
+        }
 
-    pub fn get_current_set(&self) -> Option<&Set> {
-        self.get_current_set_index().map(|idx| self.get_set(idx))?
-    }
-
-    pub fn get_next_set(&self) -> Option<&Set> {
-        self.get_current_set_index()
-            .map(|idx| self.get_set(idx + 1))?
-    }
-
-    pub fn get_remaining_duration_until_next_set(&self) -> Option<Duration> {
-        Some(
-            self.get_cumulative_set_durations_iterator()
-                .nth(self.get_current_set_index()?)?
-                .saturating_sub(self.elapsed_duration),
-        )
-    }
-
-    pub fn update(&mut self, duration: Duration) -> bool {
-        // returns a bool, which specifies whether the duration update causes the session
-        // to have a new active set.
-
-        let is_moving_to_a_new_set = self.get_set_index(duration) != self.get_current_set_index();
-        self.elapsed_duration = duration;
-
-        is_moving_to_a_new_set
+        timestamps_vec.into_iter()
     }
 }
 
@@ -248,20 +223,5 @@ impl TimePeriod for Session {
         };
 
         start_duration + self.set_block.get_total_duration() + end_duration
-    }
-}
-
-struct SessionIter<'a> {
-    session: &'a Session,
-    idx: usize,
-}
-
-impl<'a> Iterator for SessionIter<'a> {
-    type Item = &'a Set;
-
-    fn next(&mut self) -> Option<Self::Item> {
-        let set = self.session.get_set(self.idx);
-        self.idx += 1;
-        set
     }
 }
