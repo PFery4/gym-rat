@@ -4,7 +4,7 @@ use std::iter;
 use tokio::time::Duration;
 use toml_edit;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct SetBlock {
     sets: Vec<Set>,
     repeat: usize,
