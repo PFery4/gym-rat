@@ -113,13 +113,15 @@ fn handle_events_in_session_edit_state(
             SelectScreenEvent::StopEditingSession => {
                 session_select_screen.state = ScreenState::Default;
 
-                let selected_file_path = session_select_screen.get_selected_session_file_path();
-                match selected_file_path {
+                match session_select_screen
+                    .list_state
+                    .selected()
+                    .map(|idx| session_select_screen.session_files[idx].as_path())
+                {
                     Some(file_path) => {
-                        let session_file = SessionFile::try_from(file_path)?;
                         session_select_screen
                             .session_display_widget
-                            .load_session_file(session_file);
+                            .load_session_file_from_path(file_path)?;
                     }
                     None => {
                         session_select_screen
