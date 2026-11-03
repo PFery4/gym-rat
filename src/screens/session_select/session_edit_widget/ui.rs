@@ -16,6 +16,7 @@ use ratatui::{
         TableState, Widget,
     },
 };
+use unicode_segmentation::UnicodeSegmentation;
 
 mod layout {
     pub const MINIMUM_SETS_SHOWN: u16 = 5;
@@ -30,6 +31,7 @@ mod layout {
         pub const INTERMISSION: &str = "In Between Sets";
         pub const END_SET: &str = "End Set";
         pub const ABSENT_SET: &str = "Nothing";
+        pub const UNSAVED: &str = "*unsaved*";
     }
 
     pub mod prefix {
@@ -296,7 +298,7 @@ impl Widget for &SessionEditWidget {
             layout::MINIMUM_SETS_SHOWN.min(session.get_setblock().get_sets().len() as u16);
 
         let [
-            _margin_for_title_tab_area,
+            margin_for_title_tab_area,
             title_block_area,
             start_set_block_area,
             setblock_block_area,
@@ -480,6 +482,22 @@ impl Widget for &SessionEditWidget {
                 );
                 popup_widget.render(popup_area, buf);
             }
+        }
+
+        if !self.session_file_is_saved() {
+            let unsaved_indication = layout::description::UNSAVED;
+            let indication_width = unsaved_indication.graphemes(true).count() as u16;
+
+            let unsaved_indicator_area = Rect::new(
+                margin_for_title_tab_area.right() - (indication_width + 1),
+                margin_for_title_tab_area.y,
+                indication_width,
+                1,
+            );
+            let unsaved_indicator =
+                Paragraph::new(unsaved_indication).style(Style::default().italic());
+
+            unsaved_indicator.render(unsaved_indicator_area, buf);
         }
     }
 }
