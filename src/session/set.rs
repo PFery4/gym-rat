@@ -3,7 +3,7 @@ use color_eyre::eyre::{self, OptionExt};
 use tokio::time::Duration;
 use toml_edit;
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Set {
     name: String,
     duration: Duration,
