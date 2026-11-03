@@ -1,3 +1,7 @@
+use std::path::{Path, PathBuf};
+
+use color_eyre::eyre;
+
 use crate::session::{session_file::SessionFile, set::Set};
 
 pub mod event_handling;
@@ -118,16 +122,16 @@ pub enum ErrorWarning {
 #[derive(Debug, Default)]
 pub struct SessionEditWidget {
     session_file: Option<SessionFile>,
+    saved_session_file: Option<PathBuf>,
     state: Option<SessionEditState>,
     show_error_warning: Option<ErrorWarning>,
 }
 
 impl SessionEditWidget {
-    pub fn new(session_file: Option<SessionFile>, state: Option<SessionEditState>) -> Self {
-        Self {
-            session_file,
-            state,
-            show_error_warning: None,
+    fn session_file_is_saved(&self) -> bool {
+        match (&self.session_file, &self.saved_session_file) {
+            (Some(session_file), Some(file_path)) => session_file.matches_filepath(&file_path),
+            (_, _) => false,
         }
     }
 
@@ -135,8 +139,12 @@ impl SessionEditWidget {
         self.session_file = Some(session_file);
     }
 
-    pub fn take_session_file(&mut self) -> Option<SessionFile> {
-        self.session_file.take()
+    pub fn load_session_file_from_path(&mut self, file_path: &Path) -> eyre::Result<()> {
+        let session_file = SessionFile::try_from(file_path)?;
+
+        self.saved_session_file = Some(file_path.to_path_buf());
+        self.session_file = Some(session_file);
+        Ok(())
     }
 
     pub fn reset_session_file(&mut self) {
