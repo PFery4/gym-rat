@@ -52,10 +52,14 @@ impl SessionSelectScreen {
     }
 
     pub fn load_selected_session_into_display_widget(&mut self) -> eyre::Result<()> {
-        match self.get_selected_session_file_path() {
+        match self
+            .list_state
+            .selected()
+            .map(|idx| self.session_files[idx].as_path())
+        {
             Some(file_path) => {
-                let session_file = SessionFile::try_from(file_path)?;
-                self.session_display_widget.load_session_file(session_file);
+                self.session_display_widget
+                    .load_session_file_from_path(file_path)?;
             }
             None => {
                 self.session_display_widget.reset_session_file();
