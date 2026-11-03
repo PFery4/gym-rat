@@ -3,7 +3,7 @@ use color_eyre::eyre;
 use std::{fs, path::Path};
 use toml_edit::{DocumentMut, Table};
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct SessionFile {
     session_title: SessionTitle,
     session: Session,
@@ -54,6 +54,13 @@ impl SessionFile {
         );
         fs::write(path, contents.to_string())?;
         Ok(())
+    }
+
+    pub fn matches_filepath(&self, file_path: &Path) -> bool {
+        let Ok(target) = Self::try_from(file_path) else {
+            return false;
+        };
+        *self == target
     }
 }
 
