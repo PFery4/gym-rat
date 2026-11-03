@@ -13,7 +13,7 @@ pub mod time_period;
 
 const DEFAULT_SESSION_TOML_FILE: &str = include_str!("../../data/session/default_session.toml");
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Session {
     set_block: SetBlock,
     start_set: Option<Set>,
