@@ -72,7 +72,11 @@ impl SessionEditWidget {
         Table::new(
             std::iter::zip(sets.iter(), prefixes.iter())
                 .map(|(set, prefix)| Self::get_set_table_row(set, prefix)),
-            Self::get_set_table_cell_widths(),
+            [
+                Constraint::Length(layout::spacing::PREFIX_WIDTH),
+                Constraint::Fill(1),
+                Constraint::Length(layout::spacing::SET_TIME_DISPLAY_WIDTH),
+            ],
         )
         .cell_highlight_style(Style::default().reversed())
     }
@@ -126,7 +130,11 @@ impl SessionEditWidget {
         let table = match opt_set {
             Some(set) => Table::new(
                 [Self::get_set_table_row(set, prefix)],
-                Self::get_set_table_cell_widths(),
+                [
+                    Constraint::Length(layout::spacing::PREFIX_WIDTH),
+                    Constraint::Fill(1),
+                    Constraint::Length(layout::spacing::SET_TIME_DISPLAY_WIDTH),
+                ],
             ),
             None => Table::new(
                 [Row::new([

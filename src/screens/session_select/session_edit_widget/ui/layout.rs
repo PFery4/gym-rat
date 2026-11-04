@@ -35,14 +35,6 @@ pub mod spacing {
 pub const MINIMUM_SETS_SHOWN: u16 = 5;
 
 impl SessionEditWidget {
-    pub fn get_set_table_cell_widths() -> [Constraint; 3] {
-        [
-            Constraint::Length(spacing::PREFIX_WIDTH),
-            Constraint::Fill(1),
-            Constraint::Length(spacing::SET_TIME_DISPLAY_WIDTH),
-        ]
-    }
-
     pub fn get_layout_areas(area: Rect, session: &Session) -> [Rect; 9] {
         let sets_min_constraint =
             MINIMUM_SETS_SHOWN.min(session.get_setblock().get_sets().len() as u16);
