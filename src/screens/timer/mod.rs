@@ -70,6 +70,13 @@ impl CountDownTimerScreen {
             .position(|(begin, end)| *begin <= elapsed_duration && elapsed_duration < *end)
     }
 
+    fn get_current_timer(&self) -> &SimpleCountDownTimer {
+        match &self.initial_delay_timer {
+            Some(timer) => timer,
+            None => &self.timer,
+        }
+    }
+
     pub fn tick(&mut self) -> bool {
         // returns true when the timer update causes the session to change to a new active set.
         if let Some(timer) = &mut self.initial_delay_timer {
