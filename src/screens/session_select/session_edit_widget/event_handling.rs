@@ -172,6 +172,7 @@ fn handle_events_in_edit_mode(
                     match set_field {
                         SetField::Name => {
                             set_to_modify.set_name(buffer_content);
+                            session_edit_state.buffer = None;
                         }
                         SetField::Duration => match buffer_content.parse::<u64>() {
                             Ok(seconds) => {
