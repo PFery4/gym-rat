@@ -220,6 +220,11 @@ impl Widget for &CountDownTimerScreen {
             .centered_horizontally(Constraint::Length(layout::info_block::TEXT_WIDTH));
         let info_area_2 = Rect::from(info_area_1).offset(Offset::new(0, 1));
 
+        let paused_popup_area = Rect::from(clock_area)
+            .offset(Offset::new(0, 2))
+            .resize(Size::new(clock_area.width, 3))
+            .centered_horizontally(Constraint::Length(10));
+
         let [timer_block, info_block, current_set_block] =
             core::array::from_fn(|_| CountDownTimerScreen::get_block());
 
@@ -264,6 +269,17 @@ impl Widget for &CountDownTimerScreen {
             Clear.render(bottom_area, buf);
             let hint_paragraph = Paragraph::new(hint_text).block(command_hint_block);
             hint_paragraph.render(bottom_area, buf);
+        }
+
+        if let Some(timer) = &self.initial_delay_timer
+            && timer.get_elapsed_duration() != Duration::ZERO
+            && self.get_current_timer().is_paused()
+        {
+            let paused_popup_block = CountDownTimerScreen::get_block();
+
+            let paused_popup_paragraph = Paragraph::new("PAUSED").block(paused_popup_block);
+            Clear.render(paused_popup_area, buf);
+            paused_popup_paragraph.render(paused_popup_area, buf);
         }
     }
 }
