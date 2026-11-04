@@ -3,7 +3,7 @@ use crate::{
     ui::{popup::Popup, tab_widget::TabWidget},
 };
 use ratatui::{
-    layout::{Constraint, Flex, Layout, Rect, Spacing},
+    layout::Rect,
     style::Style,
     widgets::{BorderType, Paragraph, StatefulWidget, TableState, Widget},
 };
@@ -25,29 +25,17 @@ impl Widget for &SessionEditWidget {
         let session = session_file.get_session();
         let session_title = session_file.get_session_title();
 
-        let sets_min_constraint =
-            layout::MINIMUM_SETS_SHOWN.min(session.get_setblock().get_sets().len() as u16);
-
         let [
             margin_for_title_tab_area,
             title_block_area,
             start_set_block_area,
             setblock_block_area,
+            sets_area,
+            repeat_area,
             intermission_block_area,
             end_set_block_area,
             summary_info_block_area,
-        ] = Layout::vertical([
-            Constraint::Length(0 + 2),
-            Constraint::Length(2 + 2),
-            Constraint::Length(2 + 2),
-            Constraint::Min(sets_min_constraint + 3 + 2),
-            Constraint::Length(2 + 2),
-            Constraint::Length(1 + 2),
-            Constraint::Length(1 + 2),
-        ])
-        .spacing(Spacing::Overlap(1))
-        .flex(Flex::Start)
-        .areas(area);
+        ] = SessionEditWidget::get_layout_areas(area, session);
 
         let [
             title_block,
@@ -57,20 +45,6 @@ impl Widget for &SessionEditWidget {
             end_set_block,
             summary_info_block,
         ] = core::array::from_fn(|_| SessionEditWidget::get_block());
-
-        let [
-            sets_area,
-            _margin_sets_repeat_1,
-            repeat_area,
-            _margin_sets_repeat_2,
-        ] = Layout::vertical([
-            Constraint::Min(sets_min_constraint),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
-        ])
-        .flex(Flex::Start)
-        .areas(setblock_block.inner(setblock_block_area));
 
         let [
             title_tab,
