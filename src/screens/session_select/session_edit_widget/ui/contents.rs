@@ -43,7 +43,7 @@ impl SessionEditWidget {
                 Cell::from(Line::from(session_title.get_title())),
             ])],
             [
-                Constraint::Length(layout::PREFIX_WIDTH),
+                Constraint::Length(layout::spacing::PREFIX_WIDTH),
                 Constraint::Fill(1),
             ],
         )
@@ -132,7 +132,7 @@ impl SessionEditWidget {
                     Cell::from(Line::from(description::ABSENT_SET)),
                 ])],
                 [
-                    Constraint::Length(layout::PREFIX_WIDTH),
+                    Constraint::Length(layout::spacing::PREFIX_WIDTH),
                     Constraint::Fill(1),
                 ],
             ),
@@ -168,7 +168,7 @@ impl SessionEditWidget {
                 Cell::from(Line::from("times")),
             ])],
             [
-                Constraint::Length(layout::PREFIX_WIDTH + 7),
+                Constraint::Length(layout::spacing::PREFIX_WIDTH + 7),
                 Constraint::Length(repeat_value_char_length),
                 Constraint::Fill(1),
             ],
@@ -218,6 +218,8 @@ impl SessionEditWidget {
             .border_type(BorderType::Rounded)
             .borders(Borders::ALL)
             .merge_borders(MergeStrategy::Fuzzy)
-            .padding(Padding::horizontal(layout::BLOCK_PADDING))
+            .padding(Padding::horizontal(
+                layout::spacing::BLOCK_HORIZONTAL_PADDING,
+            ))
     }
 }

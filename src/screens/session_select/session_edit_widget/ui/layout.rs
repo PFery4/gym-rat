@@ -7,26 +7,40 @@ use crate::{
     session::Session,
 };
 
+pub mod spacing {
+    pub const BLOCK_HORIZONTAL_PADDING: u16 = 1;
+    // pub const BLOCK_OVERLAP_HEIGHT: u16 = 2;
+    pub const BLOCK_OVERLAP_HEIGHT: u16 = 1;
+
+    pub const TAB_HEIGHT: u16 = 1;
+    pub const TAB_LEFT_OFFSET: u16 = 1;
+
+    pub const PREFIX_WIDTH: u16 = 2;
+
+    pub const ENTRY_LINE_HEIGHT: u16 = 1;
+
+    pub const SET_TIME_DISPLAY_WIDTH: u16 = 5;
+
+    pub const MARGIN_BLOCK_HEIGHT: u16 = 2 * BLOCK_OVERLAP_HEIGHT;
+    pub const LINE_BLOCK_HEIGHT: u16 = ENTRY_LINE_HEIGHT + 2 * BLOCK_OVERLAP_HEIGHT;
+    pub const LINE_ABOVE_TAB_BLOCK_HEIGHT: u16 = LINE_BLOCK_HEIGHT + TAB_HEIGHT;
+    pub const SETBLOCK_MINUS_SETLIST_HEIGHT: u16 =
+        2 * ENTRY_LINE_HEIGHT + TAB_HEIGHT + 2 * BLOCK_OVERLAP_HEIGHT;
+
+    pub const MINIMUM_WIDGET_HEIGHT: u16 = 7 * BLOCK_OVERLAP_HEIGHT
+        + 5 * (TAB_HEIGHT + ENTRY_LINE_HEIGHT)
+        + super::MINIMUM_SETS_SHOWN
+        + 2 * ENTRY_LINE_HEIGHT;
+}
+
 pub const MINIMUM_SETS_SHOWN: u16 = 5;
-pub const TAB_LEFT_OFFSET: u16 = 1;
-pub const PREFIX_WIDTH: u16 = 2;
-pub const SET_TIME_DISPLAY_WIDTH: u16 = 5;
-pub const BLOCK_PADDING: u16 = 1;
-pub const OVERLAP_HEIGHT: u16 = 2;
-pub const MARGIN_HEIGHT: u16 = 0;
-pub const TITLE_BLOCK_HEIGHT: u16 = 2;
-pub const START_SET_BLOCK_HEIGHT: u16 = 2;
-pub const REPEAT_GAP_HEIGHT: u16 = 3;
-pub const INTERMISSION_BLOCK_HEIGHT: u16 = 2;
-pub const END_SET_BLOCK_HEIGHT: u16 = 1;
-pub const SUMMARY_INFO_BLOCK_HEIGHT: u16 = 1;
 
 impl SessionEditWidget {
     pub fn get_set_table_cell_widths() -> [Constraint; 3] {
         [
-            Constraint::Length(PREFIX_WIDTH),
+            Constraint::Length(spacing::PREFIX_WIDTH),
             Constraint::Fill(1),
-            Constraint::Length(SET_TIME_DISPLAY_WIDTH),
+            Constraint::Length(spacing::SET_TIME_DISPLAY_WIDTH),
         ]
     }
 
@@ -43,13 +57,13 @@ impl SessionEditWidget {
             end_set_block_area,
             summary_info_block_area,
         ] = Layout::vertical([
-            Constraint::Length(MARGIN_HEIGHT + OVERLAP_HEIGHT),
-            Constraint::Length(TITLE_BLOCK_HEIGHT + OVERLAP_HEIGHT),
-            Constraint::Length(START_SET_BLOCK_HEIGHT + OVERLAP_HEIGHT),
-            Constraint::Min(sets_min_constraint + REPEAT_GAP_HEIGHT + OVERLAP_HEIGHT),
-            Constraint::Length(INTERMISSION_BLOCK_HEIGHT + OVERLAP_HEIGHT),
-            Constraint::Length(END_SET_BLOCK_HEIGHT + OVERLAP_HEIGHT),
-            Constraint::Length(SUMMARY_INFO_BLOCK_HEIGHT + OVERLAP_HEIGHT),
+            Constraint::Length(spacing::MARGIN_BLOCK_HEIGHT),
+            Constraint::Length(spacing::LINE_ABOVE_TAB_BLOCK_HEIGHT),
+            Constraint::Length(spacing::LINE_ABOVE_TAB_BLOCK_HEIGHT),
+            Constraint::Min(sets_min_constraint + spacing::SETBLOCK_MINUS_SETLIST_HEIGHT),
+            Constraint::Length(spacing::LINE_ABOVE_TAB_BLOCK_HEIGHT),
+            Constraint::Length(spacing::LINE_BLOCK_HEIGHT),
+            Constraint::Length(spacing::LINE_BLOCK_HEIGHT),
         ])
         .spacing(Spacing::Overlap(1))
         .flex(Flex::Start)
@@ -67,7 +81,7 @@ impl SessionEditWidget {
             Constraint::Length(1),
         ])
         .flex(Flex::Start)
-        .areas(setblock_block_area.inner(Margin::new(BLOCK_PADDING + 1, 1)));
+        .areas(setblock_block_area.inner(Margin::new(spacing::BLOCK_HORIZONTAL_PADDING + 1, 1)));
 
         [
             margin_for_title_tab_area,
