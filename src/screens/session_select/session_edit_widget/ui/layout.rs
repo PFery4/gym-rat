@@ -9,7 +9,6 @@ use crate::{
 
 pub mod spacing {
     pub const BLOCK_HORIZONTAL_PADDING: u16 = 1;
-    // pub const BLOCK_OVERLAP_HEIGHT: u16 = 2;
     pub const BLOCK_OVERLAP_HEIGHT: u16 = 1;
 
     pub const TAB_HEIGHT: u16 = 1;
