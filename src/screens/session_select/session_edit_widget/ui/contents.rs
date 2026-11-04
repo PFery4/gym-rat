@@ -218,6 +218,6 @@ impl SessionEditWidget {
             .border_type(BorderType::Rounded)
             .borders(Borders::ALL)
             .merge_borders(MergeStrategy::Fuzzy)
-            .padding(Padding::horizontal(1))
+            .padding(Padding::horizontal(layout::BLOCK_PADDING))
     }
 }
