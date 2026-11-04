@@ -78,34 +78,28 @@ impl Widget for &SessionEditWidget {
             contents::prefix::OTHER_SETBLOCK_SET,
         );
 
-        let title_table = SessionEditWidget::get_title_table(session_title, title_prefix)
-            .cell_highlight_style(Style::default().reversed());
+        let title_table = SessionEditWidget::get_title_table(session_title, title_prefix);
         let mut title_table_state = TableState::default();
 
         let start_set_table =
-            SessionEditWidget::get_optional_set_table(session.get_start_set(), start_set_prefix)
-                .cell_highlight_style(Style::default().reversed());
+            SessionEditWidget::get_optional_set_table(session.get_start_set(), start_set_prefix);
         let mut start_set_table_state = TableState::default();
 
         let setblock_table =
-            SessionEditWidget::get_sets_table(session.get_setblock().get_sets(), sets_prefixes)
-                .cell_highlight_style(Style::default().reversed());
+            SessionEditWidget::get_sets_table(session.get_setblock().get_sets(), sets_prefixes);
         let mut setblock_table_state = TableState::default();
 
         let end_set_table =
-            SessionEditWidget::get_optional_set_table(session.get_end_set(), end_set_prefix)
-                .cell_highlight_style(Style::default().reversed());
+            SessionEditWidget::get_optional_set_table(session.get_end_set(), end_set_prefix);
         let mut end_set_table_state = TableState::default();
 
-        let repeat_table = SessionEditWidget::get_repeat_table(session.get_setblock().get_repeat())
-            .cell_highlight_style(Style::default().reversed());
+        let repeat_table = SessionEditWidget::get_repeat_table(session.get_setblock().get_repeat());
         let mut repeat_table_state = TableState::default();
 
         let intermission_table = SessionEditWidget::get_optional_set_table(
             session.get_setblock().get_intermission(),
             intermission_prefix,
-        )
-        .cell_highlight_style(Style::default().reversed());
+        );
         let mut intermission_table_state = TableState::default();
 
         let summary_info_table = SessionEditWidget::get_summary_table(session);

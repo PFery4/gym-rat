@@ -47,6 +47,7 @@ impl SessionEditWidget {
                 Constraint::Fill(1),
             ],
         )
+        .cell_highlight_style(Style::default().reversed())
     }
 
     fn get_set_table_row<'a>(set: &'a Set, prefix: &'a str) -> Row<'a> {
@@ -73,6 +74,7 @@ impl SessionEditWidget {
                 .map(|(set, prefix)| Self::get_set_table_row(set, prefix)),
             Self::get_set_table_cell_widths(),
         )
+        .cell_highlight_style(Style::default().reversed())
     }
 
     pub fn get_non_setblock_prefixes(
@@ -121,7 +123,7 @@ impl SessionEditWidget {
     }
 
     pub fn get_optional_set_table<'a>(opt_set: Option<&'a Set>, prefix: &'a str) -> Table<'a> {
-        match opt_set {
+        let table = match opt_set {
             Some(set) => Table::new(
                 [Self::get_set_table_row(set, prefix)],
                 Self::get_set_table_cell_widths(),
@@ -136,7 +138,9 @@ impl SessionEditWidget {
                     Constraint::Fill(1),
                 ],
             ),
-        }
+        };
+
+        table.cell_highlight_style(Style::default().reversed())
     }
 
     pub fn get_summary_table<'a>(session: &'a Session) -> Table<'a> {
@@ -173,6 +177,7 @@ impl SessionEditWidget {
                 Constraint::Fill(1),
             ],
         )
+        .cell_highlight_style(Style::default().reversed())
     }
 
     pub fn select_entry_and_field(
