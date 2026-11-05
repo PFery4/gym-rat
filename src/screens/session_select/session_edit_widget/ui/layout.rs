@@ -1,4 +1,4 @@
-use ratatui::layout::{Constraint, Flex, Layout, Margin, Rect, Spacing};
+use ratatui::layout::{Constraint, Flex, Layout, Margin, Rect, Size, Spacing};
 
 use crate::{
     screens::session_select::session_edit_widget::{
@@ -35,7 +35,7 @@ pub mod spacing {
 pub const MINIMUM_SETS_SHOWN: u16 = 5;
 
 impl SessionEditWidget {
-    pub fn get_layout_areas(area: Rect, session: &Session) -> [Rect; 9] {
+    pub fn get_layout_areas(area: Rect, session: &Session) -> [Rect; 14] {
         let sets_min_constraint =
             MINIMUM_SETS_SHOWN.min(session.get_setblock().get_sets().len() as u16);
 
@@ -61,6 +61,22 @@ impl SessionEditWidget {
         .areas(area);
 
         let [
+            title_area,
+            start_set_area,
+            intermission_area,
+            end_set_area,
+            summary_info_area,
+        ] = [
+            &title_block_area,
+            &start_set_block_area,
+            &intermission_block_area,
+            &end_set_block_area,
+            &summary_info_block_area,
+        ]
+        .map(|block_area| block_area.inner(Margin::new(spacing::BLOCK_HORIZONTAL_PADDING + 1, 1)))
+        .map(|block_area| block_area.resize(Size::new(block_area.width, 1)));
+
+        let [
             sets_area,
             _margin_sets_repeat_1,
             repeat_area,
@@ -77,13 +93,18 @@ impl SessionEditWidget {
         [
             margin_for_title_tab_area,
             title_block_area,
+            title_area,
             start_set_block_area,
+            start_set_area,
             setblock_block_area,
             sets_area,
             repeat_area,
             intermission_block_area,
+            intermission_area,
             end_set_block_area,
+            end_set_area,
             summary_info_block_area,
+            summary_info_area,
         ]
     }
 
