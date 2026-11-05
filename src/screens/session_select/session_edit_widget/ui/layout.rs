@@ -110,37 +110,35 @@ impl SessionEditWidget {
 
     pub fn get_popup_area(
         edit_state: &SessionEditState,
-        title_block_area: &Rect,
-        start_set_block_area: &Rect,
-        sets_area: &Rect,
-        repeat_area: &Rect,
-        intermission_block_area: &Rect,
-        end_set_block_area: &Rect,
+        content_areas: [&Rect; 6],
     ) -> Rect {
+        let [
+            title_area,
+            start_set_area,
+            sets_area,
+            repeat_area,
+            intermission_area,
+            end_set_area,
+        ] = content_areas;
+
         match &edit_state.entry {
             SessionEntry::NonSet(non_set_entry) => match non_set_entry {
-                NonSetEntry::Title => Rect::new(
-                    title_block_area.x + 3,
-                    title_block_area.y + 2,
-                    title_block_area.width - 6,
-                    3,
-                ),
+                NonSetEntry::Title => {
+                    Rect::new(title_area.x + 1, title_area.y + 1, title_area.width - 1, 3)
+                }
                 NonSetEntry::Repeat => Rect::new(repeat_area.x + 8, repeat_area.top() + 1, 8, 3),
             },
             SessionEntry::Set(set_entry) => {
                 let y = match set_entry {
-                    SetEntry::StartSet => start_set_block_area.y + 1,
+                    SetEntry::StartSet => start_set_area.y,
                     SetEntry::Set(idx) => sets_area.y + (*idx as u16),
-                    SetEntry::Intermission => intermission_block_area.y + 1,
-                    SetEntry::EndSet => end_set_block_area.y + 1,
+                    SetEntry::Intermission => intermission_area.y,
+                    SetEntry::EndSet => end_set_area.y,
                 } + 1;
 
                 let (x, width) = match edit_state.field {
-                    SetField::Name => (
-                        start_set_block_area.x + 3,
-                        start_set_block_area.width - 2 - 9,
-                    ),
-                    SetField::Duration => (start_set_block_area.right() - 9, 9),
+                    SetField::Name => (start_set_area.x + 1, start_set_area.width - 1),
+                    SetField::Duration => (start_set_area.right() - 7, 9),
                 };
                 Rect::new(x, y, width, 3)
             }

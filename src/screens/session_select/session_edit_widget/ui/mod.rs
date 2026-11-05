@@ -173,12 +173,14 @@ impl Widget for &SessionEditWidget {
                 let popup_widget = Popup::new(string_buffer);
                 let popup_area = SessionEditWidget::get_popup_area(
                     edit_state,
-                    &title_block_area,
-                    &start_set_block_area,
-                    &sets_area,
-                    &repeat_area,
-                    &intermission_block_area,
-                    &end_set_block_area,
+                    [
+                        &title_area,
+                        &start_set_area,
+                        &sets_area,
+                        &repeat_area,
+                        &intermission_area,
+                        &end_set_area,
+                    ],
                 );
                 popup_widget.render(popup_area, buf);
             }
