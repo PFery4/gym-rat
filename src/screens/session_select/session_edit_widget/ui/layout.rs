@@ -1,3 +1,5 @@
+use std::cmp;
+
 use ratatui::layout::{Constraint, Flex, Layout, Margin, Rect, Size, Spacing};
 
 use crate::{
@@ -138,7 +140,7 @@ impl SessionEditWidget {
             SessionEntry::Set(set_entry) => {
                 let y = match set_entry {
                     SetEntry::StartSet => start_set_area.y,
-                    SetEntry::Set(idx) => sets_area.y + (*idx as u16),
+                    SetEntry::Set(idx) => sets_area.y + cmp::min(*idx as u16, sets_area.height - 1),
                     SetEntry::Intermission => intermission_area.y,
                     SetEntry::EndSet => end_set_area.y,
                 } + 2;
