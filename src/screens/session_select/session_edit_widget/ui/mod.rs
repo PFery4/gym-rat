@@ -28,13 +28,18 @@ impl Widget for &SessionEditWidget {
         let [
             margin_for_title_tab_area,
             title_block_area,
+            title_area,
             start_set_block_area,
+            start_set_area,
             setblock_block_area,
             sets_area,
             repeat_area,
             intermission_block_area,
+            intermission_area,
             end_set_block_area,
+            end_set_area,
             summary_info_block_area,
+            summary_info_area,
         ] = SessionEditWidget::get_layout_areas(area, session);
 
         let [
@@ -81,16 +86,25 @@ impl Widget for &SessionEditWidget {
         let title_table = SessionEditWidget::get_title_table(session_title, title_prefix);
         let mut title_table_state = TableState::default();
 
-        let start_set_table =
-            SessionEditWidget::get_optional_set_table(session.get_start_set(), start_set_prefix);
+        let start_set_table = SessionEditWidget::get_optional_set_table(
+            session.get_start_set(),
+            start_set_prefix,
+            start_set_area.width,
+        );
         let mut start_set_table_state = TableState::default();
 
-        let setblock_table =
-            SessionEditWidget::get_sets_table(session.get_setblock().get_sets(), sets_prefixes);
+        let setblock_table = SessionEditWidget::get_sets_table(
+            session.get_setblock().get_sets(),
+            sets_prefixes,
+            sets_area.width,
+        );
         let mut setblock_table_state = TableState::default();
 
-        let end_set_table =
-            SessionEditWidget::get_optional_set_table(session.get_end_set(), end_set_prefix);
+        let end_set_table = SessionEditWidget::get_optional_set_table(
+            session.get_end_set(),
+            end_set_prefix,
+            end_set_area.width,
+        );
         let mut end_set_table_state = TableState::default();
 
         let repeat_table = SessionEditWidget::get_repeat_table(session.get_setblock().get_repeat());
@@ -99,6 +113,7 @@ impl Widget for &SessionEditWidget {
         let intermission_table = SessionEditWidget::get_optional_set_table(
             session.get_setblock().get_intermission(),
             intermission_prefix,
+            intermission_area.width,
         );
         let mut intermission_table_state = TableState::default();
 
@@ -116,18 +131,13 @@ impl Widget for &SessionEditWidget {
             );
         }
 
-        StatefulWidget::render(
-            title_table,
-            title_block.inner(title_block_area),
-            buf,
-            &mut title_table_state,
-        );
+        StatefulWidget::render(title_table, title_area, buf, &mut title_table_state);
         title_block.render(title_block_area, buf);
         title_tab.render_from_block_area(title_block_area, buf);
 
         StatefulWidget::render(
             start_set_table,
-            start_set_block.inner(start_set_block_area),
+            start_set_area,
             buf,
             &mut start_set_table_state,
         );
@@ -144,27 +154,18 @@ impl Widget for &SessionEditWidget {
 
         StatefulWidget::render(
             intermission_table,
-            intermission_block.inner(intermission_block_area),
+            intermission_area,
             buf,
             &mut intermission_table_state,
         );
         intermission_block.render(intermission_block_area, buf);
         intermission_tab.render_from_block_area(intermission_block_area, buf);
 
-        StatefulWidget::render(
-            end_set_table,
-            end_set_block.inner(end_set_block_area),
-            buf,
-            &mut end_set_table_state,
-        );
+        StatefulWidget::render(end_set_table, end_set_area, buf, &mut end_set_table_state);
         end_set_block.render(end_set_block_area, buf);
         end_set_tab.render_from_block_area(end_set_block_area, buf);
 
-        Widget::render(
-            summary_info_table,
-            summary_info_block.inner(summary_info_block_area),
-            buf,
-        );
+        Widget::render(summary_info_table, summary_info_area, buf);
         summary_info_block.render(summary_info_block_area, buf);
 
         if let Some(edit_state) = &self.state {
