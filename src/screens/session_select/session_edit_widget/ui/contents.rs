@@ -38,11 +38,25 @@ pub const SETBLOCK_REPEAT_LIST_LINK: &str = "│";
 pub const TRAILING_SUSPENSION: &str = "...";
 
 impl SessionEditWidget {
-    pub fn get_title_table<'a>(session_title: &'a SessionTitle, prefix: &'a str) -> Table<'a> {
+    pub fn get_title_table<'a>(
+        session_title: &'a SessionTitle,
+        prefix: &'a str,
+        row_width: u16,
+    ) -> Table<'a> {
+        let minimum_width = (row_width - layout::spacing::PREFIX_WIDTH - 1) as usize;
+
+        let title = session_title.get_title();
+        let title = if title.graphemes(true).count() < minimum_width {
+            title.to_string()
+        } else {
+            title[..minimum_width - TRAILING_SUSPENSION.graphemes(true).count()].to_string()
+                + TRAILING_SUSPENSION
+        };
+
         Table::new(
             [Row::new([
                 Cell::from(Line::from(prefix)),
-                Cell::from(Line::from(session_title.get_title())),
+                Cell::from(Line::from(title)),
             ])],
             [
                 Constraint::Length(layout::spacing::PREFIX_WIDTH),
@@ -53,13 +67,13 @@ impl SessionEditWidget {
     }
 
     fn get_set_table_row<'a>(set: &'a Set, prefix: &'a str, row_width: u16) -> Row<'a> {
-        let minimum_width: usize = (row_width
+        let minimum_width = (row_width
             - layout::spacing::PREFIX_WIDTH
             - layout::spacing::SET_TIME_DISPLAY_WIDTH
             - 2) as usize;
 
         let set_name = set.get_name();
-        let row_name = if set_name.graphemes(true).count() < minimum_width {
+        let set_name = if set_name.graphemes(true).count() < minimum_width {
             set_name.to_string()
         } else {
             set_name[..minimum_width - TRAILING_SUSPENSION.graphemes(true).count()].to_string()
@@ -68,7 +82,7 @@ impl SessionEditWidget {
 
         Row::new(vec![
             Cell::from(Line::from(prefix)),
-            Cell::from(Line::from(row_name)),
+            Cell::from(Line::from(set_name)),
             Cell::from(Line::from(format!("{}", DurationDisplay::from(set)))),
         ])
     }

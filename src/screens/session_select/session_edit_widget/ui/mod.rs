@@ -84,7 +84,8 @@ impl Widget for &SessionEditWidget {
             contents::prefix::OTHER_SETBLOCK_SET,
         );
 
-        let title_table = SessionEditWidget::get_title_table(session_title, title_prefix);
+        let title_table =
+            SessionEditWidget::get_title_table(session_title, title_prefix, title_area.width);
         let mut title_table_state = TableState::default();
 
         let start_set_table = SessionEditWidget::get_optional_set_table(
