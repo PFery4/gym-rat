@@ -111,7 +111,8 @@ impl SessionEditWidget {
     pub fn get_popup_area(
         edit_state: &SessionEditState,
         content_areas: [&Rect; 6],
-    ) -> Rect {
+        buffer_text_width: u16,
+    ) -> [Rect; 2] {
         let [
             title_area,
             start_set_area,
@@ -121,12 +122,18 @@ impl SessionEditWidget {
             end_set_area,
         ] = content_areas;
 
-        match &edit_state.entry {
+        let mut x = title_area.x + 3;
+        let y;
+        let width;
+        let mut height = 1;
+
+        (y, width) = match &edit_state.entry {
             SessionEntry::NonSet(non_set_entry) => match non_set_entry {
-                NonSetEntry::Title => {
-                    Rect::new(title_area.x + 1, title_area.y + 1, title_area.width - 1, 3)
+                NonSetEntry::Title => (title_area.y + 2, title_area.width - 5),
+                NonSetEntry::Repeat => {
+                    x = repeat_area.x + 10;
+                    (repeat_area.y + 2, 4)
                 }
-                NonSetEntry::Repeat => Rect::new(repeat_area.x + 8, repeat_area.top() + 1, 8, 3),
             },
             SessionEntry::Set(set_entry) => {
                 let y = match set_entry {
@@ -134,14 +141,23 @@ impl SessionEditWidget {
                     SetEntry::Set(idx) => sets_area.y + (*idx as u16),
                     SetEntry::Intermission => intermission_area.y,
                     SetEntry::EndSet => end_set_area.y,
-                } + 1;
+                } + 2;
 
-                let (x, width) = match edit_state.field {
-                    SetField::Name => (start_set_area.x + 1, start_set_area.width - 1),
-                    SetField::Duration => (start_set_area.right() - 7, 9),
+                let width = match edit_state.field {
+                    SetField::Name => start_set_area.width - 5,
+                    SetField::Duration => {
+                        x = start_set_area.right() - 5;
+                        5
+                    }
                 };
-                Rect::new(x, y, width, 3)
+                (y, width)
             }
-        }
+        };
+
+        height += buffer_text_width / width;
+
+        let content_area = Rect::new(x, y, width, height);
+
+        [content_area, content_area.outer(Margin::new(2, 1))]
     }
 }
