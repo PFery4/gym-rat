@@ -1,11 +1,12 @@
 use crate::{
     screens::session_select::session_edit_widget::SessionEditWidget,
-    ui::{popup::Popup, tab_widget::TabWidget},
+    ui::{popup::PopupBlock, tab_widget::TabWidget},
 };
 use ratatui::{
     layout::Rect,
     style::Style,
-    widgets::{BorderType, Paragraph, StatefulWidget, TableState, Widget},
+    text::Line,
+    widgets::{BorderType, Clear, Paragraph, StatefulWidget, TableState, Widget, Wrap},
 };
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -170,8 +171,8 @@ impl Widget for &SessionEditWidget {
 
         if let Some(edit_state) = &self.state {
             if let Some(string_buffer) = &edit_state.buffer {
-                let popup_widget = Popup::new(string_buffer);
-                let popup_area = SessionEditWidget::get_popup_area(
+                let popup_widget = PopupBlock::default();
+                let [buffer_area, popup_area] = SessionEditWidget::get_popup_area(
                     edit_state,
                     [
                         &title_area,
@@ -181,8 +182,14 @@ impl Widget for &SessionEditWidget {
                         &intermission_area,
                         &end_set_area,
                     ],
+                    string_buffer.graphemes(true).count() as u16,
                 );
+
+                Clear.render(popup_area, buf);
                 popup_widget.render(popup_area, buf);
+                Paragraph::new(Line::from(string_buffer.as_str()))
+                    .wrap(Wrap { trim: true })
+                    .render(buffer_area, buf);
             }
         }
 
