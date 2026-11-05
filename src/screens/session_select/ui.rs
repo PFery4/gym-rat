@@ -3,15 +3,17 @@ use crate::{
         command_hints,
         session_select::{ScreenState, SessionSelectScreen},
     },
-    ui::{popup::Popup, tab_widget::TabWidget},
+    ui::{popup::PopupBlock, tab_widget::TabWidget},
 };
 use ratatui::{
-    layout::{Constraint, Flex, Layout, Rect},
+    layout::{Constraint, Flex, Layout, Margin, Rect},
     style::{Color, Modifier},
+    text::Line,
     widgets::{
         Block, BorderType, Borders, Clear, List, Padding, Paragraph, StatefulWidget, Widget,
     },
 };
+use unicode_segmentation::UnicodeSegmentation;
 
 impl Widget for &mut SessionSelectScreen {
     fn render(self, area: Rect, buf: &mut ratatui::prelude::Buffer)
@@ -64,17 +66,19 @@ impl Widget for &mut SessionSelectScreen {
 
         if let ScreenState::DeletePopup = self.state {
             let popup_content = "Delete this session? (Press d again to confirm)";
-            let popup = Popup::new(popup_content);
+            let popup_block = PopupBlock::default();
 
             let popup_area = Rect::new(
-                session_list_area.x + 2,
-                session_list_area.y + 2 + 1 + self.list_state.selected().unwrap() as u16,
-                51,
-                3,
+                session_list_area.x + 4,
+                session_list_area.y + 4 + self.list_state.selected().unwrap() as u16,
+                popup_content.graphemes(true).count() as u16,
+                1,
             );
+            let popup_block_area = popup_area.outer(Margin::new(2, 1));
 
-            Clear.render(popup_area, buf);
-            popup.render(popup_area, buf);
+            Clear.render(popup_block_area, buf);
+            popup_block.render(popup_block_area, buf);
+            Paragraph::new(Line::from(popup_content)).render(popup_area, buf);
         }
 
         if self.show_hints {
