@@ -5,6 +5,7 @@ use ratatui::{
     text::Line,
     widgets::{Block, BorderType, Borders, Cell, Padding, Row, Table, TableState},
 };
+use unicode_segmentation::UnicodeSegmentation;
 
 use crate::{
     screens::session_select::session_edit_widget::{
@@ -34,6 +35,7 @@ pub mod prefix {
 }
 
 pub const SETBLOCK_REPEAT_LIST_LINK: &str = "│";
+pub const TRAILING_SUSPENSION: &str = "...";
 
 impl SessionEditWidget {
     pub fn get_title_table<'a>(session_title: &'a SessionTitle, prefix: &'a str) -> Table<'a> {
@@ -50,10 +52,23 @@ impl SessionEditWidget {
         .cell_highlight_style(Style::default().reversed())
     }
 
-    fn get_set_table_row<'a>(set: &'a Set, prefix: &'a str) -> Row<'a> {
+    fn get_set_table_row<'a>(set: &'a Set, prefix: &'a str, row_width: u16) -> Row<'a> {
+        let minimum_width: usize = (row_width
+            - layout::spacing::PREFIX_WIDTH
+            - layout::spacing::SET_TIME_DISPLAY_WIDTH
+            - 2) as usize;
+
+        let set_name = set.get_name();
+        let row_name = if set_name.graphemes(true).count() < minimum_width {
+            set_name.to_string()
+        } else {
+            set_name[..minimum_width - TRAILING_SUSPENSION.graphemes(true).count()].to_string()
+                + TRAILING_SUSPENSION
+        };
+
         Row::new(vec![
             Cell::from(Line::from(prefix)),
-            Cell::from(Line::from(set.get_name())),
+            Cell::from(Line::from(row_name)),
             Cell::from(Line::from(format!("{}", DurationDisplay::from(set)))),
         ])
     }
@@ -68,10 +83,14 @@ impl SessionEditWidget {
         sets_prefixes
     }
 
-    pub fn get_sets_table<'a>(sets: &'a Vec<Set>, prefixes: Vec<&'a str>) -> Table<'a> {
+    pub fn get_sets_table<'a>(
+        sets: &'a Vec<Set>,
+        prefixes: Vec<&'a str>,
+        row_width: u16,
+    ) -> Table<'a> {
         Table::new(
             std::iter::zip(sets.iter(), prefixes.iter())
-                .map(|(set, prefix)| Self::get_set_table_row(set, prefix)),
+                .map(|(set, prefix)| Self::get_set_table_row(set, prefix, row_width)),
             [
                 Constraint::Length(layout::spacing::PREFIX_WIDTH),
                 Constraint::Fill(1),
@@ -126,10 +145,14 @@ impl SessionEditWidget {
         ]
     }
 
-    pub fn get_optional_set_table<'a>(opt_set: Option<&'a Set>, prefix: &'a str) -> Table<'a> {
+    pub fn get_optional_set_table<'a>(
+        opt_set: Option<&'a Set>,
+        prefix: &'a str,
+        row_width: u16,
+    ) -> Table<'a> {
         let table = match opt_set {
             Some(set) => Table::new(
-                [Self::get_set_table_row(set, prefix)],
+                [Self::get_set_table_row(set, prefix, row_width)],
                 [
                     Constraint::Length(layout::spacing::PREFIX_WIDTH),
                     Constraint::Fill(1),
