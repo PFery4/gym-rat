@@ -1,9 +1,7 @@
 use crate::{
     screens::{
-        command_hints,
-        session_select::{ScreenState, SessionSelectScreen},
-    },
-    ui::{self, popup::PopupBlock, tab_widget::TabWidget},
+        command_hints, session_select::{ScreenState, SessionSelectScreen, session_edit_widget},
+    }, ui::{self, popup::PopupBlock, tab_widget::TabWidget},
 };
 use ratatui::{
     layout::{Constraint, Flex, Layout, Margin, Rect},
@@ -21,7 +19,7 @@ impl Widget for &mut SessionSelectScreen {
     {
         let [_1, contents_banner_area, _2] = Layout::vertical([
             Constraint::Percentage(10),
-            Constraint::Min(24),
+            Constraint::Min(session_edit_widget::ui::layout::spacing::MINIMUM_WIDGET_HEIGHT),
             Constraint::Percentage(10),
         ])
         .flex(Flex::Center)

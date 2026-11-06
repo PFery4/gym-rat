@@ -10,7 +10,7 @@ use ratatui::{
 };
 
 mod contents;
-mod layout;
+pub mod layout;
 
 impl Widget for &SessionEditWidget {
     fn render(self, area: Rect, buf: &mut ratatui::prelude::Buffer)
