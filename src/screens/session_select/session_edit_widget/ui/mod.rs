@@ -1,6 +1,6 @@
 use crate::{
     screens::session_select::session_edit_widget::SessionEditWidget,
-    ui::{popup::PopupBlock, tab_widget::TabWidget},
+    ui::{self, popup::PopupBlock, tab_widget::TabWidget},
 };
 use ratatui::{
     layout::Rect,
@@ -8,7 +8,6 @@ use ratatui::{
     text::Line,
     widgets::{BorderType, Clear, Paragraph, StatefulWidget, TableState, Widget, Wrap},
 };
-use unicode_segmentation::UnicodeSegmentation;
 
 mod contents;
 mod layout;
@@ -183,7 +182,7 @@ impl Widget for &SessionEditWidget {
                         &intermission_area,
                         &end_set_area,
                     ],
-                    string_buffer.graphemes(true).count() as u16,
+                    ui::get_character_count(string_buffer) as u16,
                 );
 
                 Clear.render(popup_area, buf);
@@ -196,7 +195,7 @@ impl Widget for &SessionEditWidget {
 
         if !self.session_file_is_saved() {
             let unsaved_indication = contents::description::UNSAVED;
-            let indication_width = unsaved_indication.graphemes(true).count() as u16;
+            let indication_width = ui::get_character_count(unsaved_indication) as u16;
 
             let unsaved_indicator_area = Rect::new(
                 margin_for_title_tab_area.right() - (indication_width + 1),
