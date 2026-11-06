@@ -4,7 +4,8 @@ use ratatui::{
     text::Span,
     widgets::{BorderType, Clear, Widget},
 };
-use unicode_segmentation::UnicodeSegmentation;
+
+use crate::ui;
 
 pub struct TabWidget<'a> {
     title: &'a str,
@@ -35,7 +36,7 @@ impl<'a> TabWidget<'a> {
         Rect::new(
             block_area.left() + 1 + self.offset,
             block_area.top() - 1,
-            self.title.graphemes(true).count() as u16 + 4,
+            ui::get_character_count(self.title) as u16 + 4,
             2,
         )
     }
