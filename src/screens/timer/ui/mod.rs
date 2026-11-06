@@ -11,7 +11,7 @@ use ratatui::{
 use tokio::time::Duration;
 
 mod contents;
-mod layout;
+pub mod layout;
 
 impl Widget for &CountDownTimerScreen {
     fn render(self, area: Rect, buf: &mut Buffer)
