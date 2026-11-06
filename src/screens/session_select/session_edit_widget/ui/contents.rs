@@ -5,7 +5,6 @@ use ratatui::{
     text::Line,
     widgets::{Block, BorderType, Borders, Cell, Padding, Row, Table, TableState},
 };
-use unicode_segmentation::UnicodeSegmentation;
 
 use crate::{
     screens::session_select::session_edit_widget::{
@@ -14,6 +13,7 @@ use crate::{
     },
     session::{Session, session_title::SessionTitle, set::Set, time_period::TimePeriod},
     time::duration_display::DurationDisplay,
+    ui,
 };
 
 pub mod description {
@@ -35,7 +35,6 @@ pub mod prefix {
 }
 
 pub const SETBLOCK_REPEAT_LIST_LINK: &str = "│";
-pub const TRAILING_SUSPENSION: &str = "...";
 
 impl SessionEditWidget {
     pub fn get_title_table<'a>(
@@ -43,20 +42,13 @@ impl SessionEditWidget {
         prefix: &'a str,
         row_width: u16,
     ) -> Table<'a> {
-        let minimum_width = (row_width - layout::spacing::PREFIX_WIDTH - 1) as usize;
-
-        let title = session_title.get_title();
-        let title = if title.graphemes(true).count() < minimum_width {
-            title.to_string()
-        } else {
-            title[..minimum_width - TRAILING_SUSPENSION.graphemes(true).count()].to_string()
-                + TRAILING_SUSPENSION
-        };
-
         Table::new(
             [Row::new([
                 Cell::from(Line::from(prefix)),
-                Cell::from(Line::from(title)),
+                Cell::from(Line::from(ui::trim_to_character_limit(
+                    session_title.get_title(),
+                    (row_width - layout::spacing::PREFIX_WIDTH - 1) as usize,
+                ))),
             ])],
             [
                 Constraint::Length(layout::spacing::PREFIX_WIDTH),
@@ -67,22 +59,15 @@ impl SessionEditWidget {
     }
 
     fn get_set_table_row<'a>(set: &'a Set, prefix: &'a str, row_width: u16) -> Row<'a> {
-        let minimum_width = (row_width
-            - layout::spacing::PREFIX_WIDTH
-            - layout::spacing::SET_TIME_DISPLAY_WIDTH
-            - 2) as usize;
-
-        let set_name = set.get_name();
-        let set_name = if set_name.graphemes(true).count() < minimum_width {
-            set_name.to_string()
-        } else {
-            set_name[..minimum_width - TRAILING_SUSPENSION.graphemes(true).count()].to_string()
-                + TRAILING_SUSPENSION
-        };
-
         Row::new(vec![
             Cell::from(Line::from(prefix)),
-            Cell::from(Line::from(set_name)),
+            Cell::from(Line::from(ui::trim_to_character_limit(
+                set.get_name(),
+                (row_width
+                    - layout::spacing::PREFIX_WIDTH
+                    - layout::spacing::SET_TIME_DISPLAY_WIDTH
+                    - 2) as usize,
+            ))),
             Cell::from(Line::from(format!("{}", DurationDisplay::from(set)))),
         ])
     }
