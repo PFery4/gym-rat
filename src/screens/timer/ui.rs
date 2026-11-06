@@ -5,6 +5,7 @@ use crate::{
     },
     session::time_period::TimePeriod,
     time::duration_display::DurationDisplay,
+    ui,
 };
 use ratatui::{
     buffer::Buffer,
@@ -119,6 +120,9 @@ impl CountDownTimerScreen {
         total_amount_of_sets: usize,
         next_set_msg: &str,
     ) -> Table<'_> {
+        let next_set_msg =
+            ui::trim_to_character_limit(next_set_msg, layout::info_block::TEXT_WIDTH as usize - 22);
+
         Table::new(
             [Row::new([
                 Cell::from(Line::from(format!(
@@ -232,7 +236,12 @@ impl Widget for &CountDownTimerScreen {
             self.get_ui_elements();
         let [ss_par, s_par, sep, ds_par, cs_par] =
             CountDownTimerScreen::get_nums_displays(duration_to_display);
-        let current_set_par = CountDownTimerScreen::get_current_set_paragraph(current_set_msg);
+
+        let current_set_msg = ui::trim_to_character_limit(
+            current_set_msg,
+            layout::current_set_info_block::WIDTH as usize - 4,
+        );
+        let current_set_par = CountDownTimerScreen::get_current_set_paragraph(&current_set_msg);
         let info_table_1 = CountDownTimerScreen::get_info_table_1(
             current_set_idx,
             self.session.get_total_amount_of_sets(false),
