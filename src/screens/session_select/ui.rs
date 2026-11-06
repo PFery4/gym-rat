@@ -3,7 +3,7 @@ use crate::{
         command_hints,
         session_select::{ScreenState, SessionSelectScreen},
     },
-    ui::{popup::PopupBlock, tab_widget::TabWidget},
+    ui::{self, popup::PopupBlock, tab_widget::TabWidget},
 };
 use ratatui::{
     layout::{Constraint, Flex, Layout, Margin, Rect},
@@ -13,7 +13,6 @@ use ratatui::{
         Block, BorderType, Borders, Clear, List, Padding, Paragraph, StatefulWidget, Widget,
     },
 };
-use unicode_segmentation::UnicodeSegmentation;
 
 impl Widget for &mut SessionSelectScreen {
     fn render(self, area: Rect, buf: &mut ratatui::prelude::Buffer)
@@ -71,7 +70,7 @@ impl Widget for &mut SessionSelectScreen {
             let popup_area = Rect::new(
                 session_list_area.x + 4,
                 session_list_area.y + 4 + self.list_state.selected().unwrap() as u16,
-                popup_content.graphemes(true).count() as u16,
+                ui::get_character_count(popup_content) as u16,
                 1,
             );
             let popup_block_area = popup_area.outer(Margin::new(2, 1));
