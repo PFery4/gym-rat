@@ -60,7 +60,7 @@ impl Widget for &mut SessionSelectScreen {
         );
         session_list_block.render(session_list_block_area, buf);
         session_list_tab.render_from_block_area(session_list_block_area, buf);
-        self.session_display_widget
+        self.session_edit_widget
             .render(session_display_widget_area, buf);
 
         if let ScreenState::DeletePopup = self.state {

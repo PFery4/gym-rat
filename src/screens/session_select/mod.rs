@@ -29,7 +29,7 @@ pub struct SessionSelectScreen {
     session_files: Vec<PathBuf>,
     list_state: ListState,
     state: ScreenState,
-    session_display_widget: SessionEditWidget,
+    session_edit_widget: SessionEditWidget,
     pub show_hints: bool,
 }
 
@@ -40,7 +40,7 @@ impl SessionSelectScreen {
             session_files: dir_config.list_valid_session_files()?,
             list_state: ListState::default(),
             state: ScreenState::default(),
-            session_display_widget: SessionEditWidget::default(),
+            session_edit_widget: SessionEditWidget::default(),
             show_hints: false,
         })
     }
@@ -58,11 +58,11 @@ impl SessionSelectScreen {
             .map(|idx| self.session_files[idx].as_path())
         {
             Some(file_path) => {
-                self.session_display_widget
+                self.session_edit_widget
                     .load_session_file_from_path(file_path)?;
             }
             None => {
-                self.session_display_widget.reset_session_file();
+                self.session_edit_widget.reset_session_file();
             }
         }
         Ok(())

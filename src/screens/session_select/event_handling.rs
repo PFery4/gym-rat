@@ -59,7 +59,7 @@ fn handle_events_in_default_state(
         KeyCode::Char('l') | KeyCode::Right => {
             if let None = session_select_screen.list_state.selected() {
                 session_select_screen
-                    .session_display_widget
+                    .session_edit_widget
                     .load_session_file(SessionFile::try_from_file_otherwise_default(
                         &session_select_screen
                             .dir_config
@@ -68,7 +68,7 @@ fn handle_events_in_default_state(
             }
 
             session_select_screen
-                .session_display_widget
+                .session_edit_widget
                 .initiate_edit_state();
             session_select_screen.state = ScreenState::SessionEdit;
             return Ok(None);
@@ -99,7 +99,7 @@ fn handle_events_in_session_edit_state(
     key_event: KeyEvent,
 ) -> eyre::Result<()> {
     if let Some(select_screen_event) = session_select_screen
-        .session_display_widget
+        .session_edit_widget
         .handle_events(key_event)
     {
         match select_screen_event {
@@ -120,17 +120,17 @@ fn handle_events_in_session_edit_state(
                 {
                     Some(file_path) => {
                         session_select_screen
-                            .session_display_widget
+                            .session_edit_widget
                             .load_session_file_from_path(file_path)?;
                     }
                     None => {
                         session_select_screen
-                            .session_display_widget
+                            .session_edit_widget
                             .reset_session_file();
                     }
                 }
                 session_select_screen
-                    .session_display_widget
+                    .session_edit_widget
                     .reset_edit_state();
                 return Ok(());
             }
