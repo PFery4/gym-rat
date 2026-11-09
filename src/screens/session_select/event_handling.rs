@@ -58,13 +58,13 @@ fn handle_events_in_default_state(
         }
         KeyCode::Char('l') | KeyCode::Right => {
             if let None = session_select_screen.list_state.selected() {
-                session_select_screen
-                    .session_edit_widget
-                    .load_session_file(SessionFile::try_from_file_otherwise_default(
+                session_select_screen.session_edit_widget.load_session_file(
+                    SessionFile::try_from_file_otherwise_default(
                         &session_select_screen
                             .dir_config
                             .get_default_session_filepath(),
-                    ));
+                    ),
+                );
             }
 
             session_select_screen
@@ -129,9 +129,7 @@ fn handle_events_in_session_edit_state(
                             .reset_session_file();
                     }
                 }
-                session_select_screen
-                    .session_edit_widget
-                    .reset_edit_state();
+                session_select_screen.session_edit_widget.reset_edit_state();
                 return Ok(());
             }
         }
