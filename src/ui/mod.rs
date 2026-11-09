@@ -6,6 +6,10 @@ pub mod tab_widget;
 const TRAILING_SUSPENSION: &str = "...";
 const TRAILING_SUSPENSION_CHAR_COUNT: usize = 3;
 
+pub const fn max(a: u16, b: u16) -> u16 {
+    if a > b { a } else { b }
+}
+
 pub fn get_character_count(msg: &str) -> usize {
     msg.graphemes(true).count()
 }
