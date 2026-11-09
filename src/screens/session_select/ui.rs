@@ -1,7 +1,9 @@
 use crate::{
     screens::{
-        command_hints, session_select::{ScreenState, SessionSelectScreen, session_edit_widget},
-    }, ui::{self, popup::PopupBlock, tab_widget::TabWidget},
+        command_hints,
+        session_select::{ScreenState, SessionSelectScreen, session_edit_widget},
+    },
+    ui::{self, popup::PopupBlock, tab_widget::TabWidget},
 };
 use ratatui::{
     layout::{Constraint, Flex, Layout, Margin, Rect},
