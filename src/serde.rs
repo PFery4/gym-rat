@@ -5,6 +5,7 @@ pub fn deserialize_duration_from_secs<'de, D>(deserializer: D) -> Result<Duratio
 where
     D: de::Deserializer<'de>,
 {
-    let seconds: u64 = de::Deserialize::deserialize(deserializer)?;
-    Ok(Duration::from_secs(seconds))
+    Ok(Duration::from_secs(de::Deserialize::deserialize(
+        deserializer,
+    )?))
 }
