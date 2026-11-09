@@ -20,13 +20,6 @@ pub struct AppConfig {
     pub sound_config: sound_config::SoundConfig,
 }
 
-impl AppConfig {
-    pub fn try_new(config_file_dir: &Path) -> eyre::Result<Self> {
-        let file_contents = fs::read_to_string(config_file_dir.join(CONFIG_FILE_NAME))?;
-        Ok(toml_edit::de::from_str(&file_contents)?)
-    }
-}
-
 impl Default for AppConfig {
     fn default() -> Self {
         Self {
@@ -35,6 +28,15 @@ impl Default for AppConfig {
             init_delay_duration: defaults::session::INITIAL_DELAY,
             sound_config: sound_config::SoundConfig::default(),
         }
+    }
+}
+
+impl TryFrom<&Path> for AppConfig {
+    type Error = eyre::Report;
+
+    fn try_from(value: &Path) -> Result<Self, Self::Error> {
+        let file_contents = fs::read_to_string(value.join(CONFIG_FILE_NAME))?;
+        Ok(toml_edit::de::from_str(&file_contents)?)
     }
 }
 

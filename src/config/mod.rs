@@ -16,7 +16,7 @@ pub struct Config {
 impl Config {
     pub fn try_new() -> eyre::Result<Self> {
         let dir_config = DirectoriesConfig::try_new()?;
-        let app_config = AppConfig::try_new(dir_config.get_config_dir())?;
+        let app_config = AppConfig::try_from(dir_config.get_config_dir())?;
 
         Ok(Self {
             app_config,
