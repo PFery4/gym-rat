@@ -1,4 +1,7 @@
-use crate::{app::{App, Screen}, screens::{session_select::session_edit_widget, timer}};
+use crate::{
+    app::{App, Screen},
+    screens::{session_select::session_edit_widget, timer},
+};
 use ratatui::{
     buffer::Buffer,
     layout::{Constraint, Rect},
@@ -7,7 +10,13 @@ use ratatui::{
     widgets::Widget,
 };
 
-const MINIMUM_HEIGHT: u16 = if session_edit_widget::ui::layout::spacing::MINIMUM_WIDGET_HEIGHT > timer::ui::layout::spacing::TOTAL_HEIGHT {session_edit_widget::ui::layout::spacing::MINIMUM_WIDGET_HEIGHT} else {timer::ui::layout::spacing::TOTAL_HEIGHT};
+const MINIMUM_HEIGHT: u16 = if session_edit_widget::ui::layout::spacing::MINIMUM_WIDGET_HEIGHT
+    > timer::ui::layout::spacing::TOTAL_HEIGHT
+{
+    session_edit_widget::ui::layout::spacing::MINIMUM_WIDGET_HEIGHT
+} else {
+    timer::ui::layout::spacing::TOTAL_HEIGHT
+};
 const MINIMUM_WIDTH: u16 = 80;
 
 fn render_window_size_warning(area: Rect, buf: &mut Buffer) {
