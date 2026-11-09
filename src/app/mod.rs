@@ -49,7 +49,7 @@ impl App {
             running: true,
             show_hints: false,
             config,
-            screen: Screen::SessionSelect(SessionSelectScreen::try_new(&dir_config)?),
+            screen: Screen::SessionSelect(SessionSelectScreen::try_from(&dir_config)?),
             events: EventHandler::new(&app_config),
             audio_player: AudioPlayer::try_new(&sound_config)?,
         })
@@ -76,7 +76,7 @@ impl App {
                     }
                     AppEvent::SwitchScreenEvent(new_screen_event) => match new_screen_event {
                         NewScreenEvent::SessionSelect => {
-                            self.screen = Screen::SessionSelect(SessionSelectScreen::try_new(
+                            self.screen = Screen::SessionSelect(SessionSelectScreen::try_from(
                                 self.config.get_dir_config(),
                             )?)
                         }

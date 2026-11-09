@@ -1,4 +1,4 @@
-use color_eyre::eyre;
+use color_eyre::eyre::{self, Ok};
 use ratatui::widgets::ListState;
 use std::{
     fs,
@@ -34,17 +34,6 @@ pub struct SessionSelectScreen {
 }
 
 impl SessionSelectScreen {
-    pub fn try_new(dir_config: &DirectoriesConfig) -> eyre::Result<Self> {
-        Ok(Self {
-            dir_config: dir_config.clone(),
-            session_files: dir_config.list_valid_session_files()?,
-            list_state: ListState::default(),
-            state: ScreenState::default(),
-            session_edit_widget: SessionEditWidget::default(),
-            show_hints: false,
-        })
-    }
-
     pub fn update_session_files(&mut self) -> eyre::Result<()> {
         self.session_files = self.dir_config.list_valid_session_files()?;
         self.list_state = ListState::default();
@@ -129,5 +118,20 @@ impl SessionSelectScreen {
 
         session_file.save(self.dir_config.get_data_dir())?;
         Ok(())
+    }
+}
+
+impl TryFrom<&DirectoriesConfig> for SessionSelectScreen {
+    type Error = eyre::Report;
+
+    fn try_from(value: &DirectoriesConfig) -> Result<Self, Self::Error> {
+        Ok(Self {
+            dir_config: value.clone(),
+            session_files: value.list_valid_session_files()?,
+            list_state: ListState::default(),
+            state: ScreenState::default(),
+            session_edit_widget: SessionEditWidget::default(),
+            show_hints: false,
+        })
     }
 }
