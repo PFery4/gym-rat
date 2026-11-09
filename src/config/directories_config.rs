@@ -1,4 +1,4 @@
-use color_eyre::eyre;
+use color_eyre::eyre::{self, OptionExt};
 use directories::ProjectDirs;
 use std::{
     fs,
@@ -43,50 +43,79 @@ fn list_valid_session_files(dir_path: &Path) -> eyre::Result<Vec<PathBuf>> {
     Ok(session_files)
 }
 
-#[derive(Debug)]
-enum AppDirectory {
+enum AppDirectoryType {
     Config,
     Data,
 }
 
+impl AppDirectoryType {
+    fn get_path_candidate_access_means(&self) -> (&'static str, fn(&ProjectDirs) -> &Path) {
+        match self {
+            Self::Config => (ENV_CONFIG_DIR, ProjectDirs::config_local_dir),
+            Self::Data => (ENV_DATA_DIR, ProjectDirs::data_local_dir),
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+struct AppDirectory {
+    path: PathBuf,
+}
+
+impl AppDirectory {
+    fn get_path(&self) -> &Path {
+        &self.path
+    }
+}
+
+impl TryFrom<&Path> for AppDirectory {
+    type Error = eyre::Report;
+
+    fn try_from(value: &Path) -> Result<Self, Self::Error> {
+        let Ok(true) = value.try_exists() else {
+            return Err(eyre::eyre!("Error: Path does not exist:\n{:?}", value,));
+        };
+        Ok(Self {
+            path: value.to_path_buf(),
+        })
+    }
+}
+
+impl TryFrom<(&ProjectDirs, AppDirectoryType)> for AppDirectory {
+    type Error = eyre::Report;
+
+    fn try_from(value: (&ProjectDirs, AppDirectoryType)) -> Result<Self, Self::Error> {
+        let (project_dirs, directory_type) = value;
+        let (env_var_name, proj_dirs_method) = directory_type.get_path_candidate_access_means();
+
+        if let Ok(string_path) = std::env::var(env_var_name) {
+            Self::try_from(PathBuf::from(string_path).as_path())
+        } else {
+            Self::try_from(proj_dirs_method(project_dirs))
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct DirectoriesConfig {
-    config_dir: PathBuf,
-    data_dir: PathBuf,
+    config_dir: AppDirectory,
+    data_dir: AppDirectory,
 }
 
 impl DirectoriesConfig {
     pub fn try_new() -> eyre::Result<Self> {
-        let config_dir = Self::try_get_dir(AppDirectory::Config)?;
-        let data_dir = Self::try_get_dir(AppDirectory::Data)?;
-
+        let project_dirs = ProjectDirs::from(
+            PROJECT_QUALIFIER,
+            PROJECT_ORGANIZATION,
+            APPLICATION_NAME,
+        )
+        .ok_or_eyre(
+            "Error: no valid home directory path could be retrieved from the operating system.",
+        )?;
         Ok(Self {
-            config_dir,
-            data_dir,
+            config_dir: AppDirectory::try_from((&project_dirs, AppDirectoryType::Config))?,
+            data_dir: AppDirectory::try_from((&project_dirs, AppDirectoryType::Data))?,
         })
-    }
-
-    fn try_get_dir(app_dir: AppDirectory) -> eyre::Result<PathBuf> {
-        let (env_var_name, proj_dirs_method, descriptor): (&str, fn(&ProjectDirs) -> &Path, &str) =
-            match app_dir {
-                AppDirectory::Config => (ENV_CONFIG_DIR, ProjectDirs::config_local_dir, "config"),
-                AppDirectory::Data => (ENV_DATA_DIR, ProjectDirs::data_local_dir, "data"),
-            };
-
-        let directory = if let Ok(s) = std::env::var(env_var_name) {
-            PathBuf::from(s)
-        } else if let Some(proj_dirs) =
-            ProjectDirs::from(PROJECT_QUALIFIER, PROJECT_ORGANIZATION, APPLICATION_NAME)
-        {
-            proj_dirs_method(&proj_dirs).to_path_buf()
-        } else {
-            return Err(eyre::eyre!(
-                "Unable to find {} directory for {}",
-                descriptor,
-                APPLICATION_NAME,
-            ));
-        };
-        Ok(directory)
     }
 
     pub fn create_dirs_if_non_existent(&self) -> eyre::Result<()> {
@@ -96,18 +125,18 @@ impl DirectoriesConfig {
     }
 
     pub fn get_config_dir(&self) -> &Path {
-        self.config_dir.as_path()
+        self.config_dir.get_path()
     }
 
     pub fn get_data_dir(&self) -> &Path {
-        self.data_dir.as_path()
+        self.data_dir.get_path()
     }
 
     pub fn list_valid_session_files(&self) -> eyre::Result<Vec<PathBuf>> {
-        list_valid_session_files(&self.data_dir)
+        list_valid_session_files(self.data_dir.get_path())
     }
 
     pub fn get_default_session_filepath(&self) -> PathBuf {
-        self.config_dir.join(DEFAULT_SESSION_FILE_NAME)
+        self.config_dir.get_path().join(DEFAULT_SESSION_FILE_NAME)
     }
 }
