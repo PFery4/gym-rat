@@ -47,11 +47,11 @@ impl SessionEditWidget {
                 Cell::from(Line::from(prefix)),
                 Cell::from(Line::from(ui::trim_to_character_limit(
                     session_title.get_title(),
-                    (row_width - layout::spacing::PREFIX_WIDTH - 1) as usize,
+                    (row_width - layout::PREFIX_WIDTH - 1) as usize,
                 ))),
             ])],
             [
-                Constraint::Length(layout::spacing::PREFIX_WIDTH),
+                Constraint::Length(layout::PREFIX_WIDTH),
                 Constraint::Fill(1),
             ],
         )
@@ -63,10 +63,7 @@ impl SessionEditWidget {
             Cell::from(Line::from(prefix)),
             Cell::from(Line::from(ui::trim_to_character_limit(
                 set.get_name(),
-                (row_width
-                    - layout::spacing::PREFIX_WIDTH
-                    - layout::spacing::SET_TIME_DISPLAY_WIDTH
-                    - 2) as usize,
+                (row_width - layout::PREFIX_WIDTH - layout::SET_TIME_DISPLAY_WIDTH - 2) as usize,
             ))),
             Cell::from(Line::from(format!("{}", DurationDisplay::from(set)))),
         ])
@@ -91,9 +88,9 @@ impl SessionEditWidget {
             std::iter::zip(sets.iter(), prefixes.iter())
                 .map(|(set, prefix)| Self::get_set_table_row(set, prefix, row_width)),
             [
-                Constraint::Length(layout::spacing::PREFIX_WIDTH),
+                Constraint::Length(layout::PREFIX_WIDTH),
                 Constraint::Fill(1),
-                Constraint::Length(layout::spacing::SET_TIME_DISPLAY_WIDTH),
+                Constraint::Length(layout::SET_TIME_DISPLAY_WIDTH),
             ],
         )
         .cell_highlight_style(Style::default().reversed())
@@ -153,9 +150,9 @@ impl SessionEditWidget {
             Some(set) => Table::new(
                 [Self::get_set_table_row(set, prefix, row_width)],
                 [
-                    Constraint::Length(layout::spacing::PREFIX_WIDTH),
+                    Constraint::Length(layout::PREFIX_WIDTH),
                     Constraint::Fill(1),
-                    Constraint::Length(layout::spacing::SET_TIME_DISPLAY_WIDTH),
+                    Constraint::Length(layout::SET_TIME_DISPLAY_WIDTH),
                 ],
             ),
             None => Table::new(
@@ -164,7 +161,7 @@ impl SessionEditWidget {
                     Cell::from(Line::from(description::ABSENT_SET)),
                 ])],
                 [
-                    Constraint::Length(layout::spacing::PREFIX_WIDTH),
+                    Constraint::Length(layout::PREFIX_WIDTH),
                     Constraint::Fill(1),
                 ],
             ),
@@ -202,7 +199,7 @@ impl SessionEditWidget {
                 Cell::from(Line::from("times")),
             ])],
             [
-                Constraint::Length(layout::spacing::PREFIX_WIDTH + 7),
+                Constraint::Length(layout::PREFIX_WIDTH + 7),
                 Constraint::Length(repeat_value_char_length),
                 Constraint::Fill(1),
             ],
@@ -253,8 +250,6 @@ impl SessionEditWidget {
             .border_type(BorderType::Rounded)
             .borders(Borders::ALL)
             .merge_borders(MergeStrategy::Fuzzy)
-            .padding(Padding::horizontal(
-                layout::spacing::BLOCK_HORIZONTAL_PADDING,
-            ))
+            .padding(Padding::horizontal(layout::BLOCK_HORIZONTAL_PADDING))
     }
 }

@@ -21,7 +21,7 @@ impl Widget for &mut SessionSelectScreen {
     {
         let [_1, contents_banner_area, _2] = Layout::vertical([
             Constraint::Percentage(10),
-            Constraint::Min(session_edit_widget::ui::layout::spacing::MINIMUM_WIDGET_HEIGHT),
+            Constraint::Min(session_edit_widget::ui::layout::MINIMUM_WIDGET_HEIGHT),
             Constraint::Percentage(10),
         ])
         .flex(Flex::Center)
