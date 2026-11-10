@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use color_eyre::eyre;
 
-use crate::session::{session_file::SessionFile, set::Set};
+use crate::session::session_file::SessionFile;
 
 pub mod event_handling;
 pub mod ui;
@@ -12,6 +12,15 @@ pub enum SetField {
     #[default]
     Name,
     Duration,
+}
+
+impl SetField {
+    fn toggle(&self) -> Self {
+        match self {
+            Self::Name => Self::Duration,
+            Self::Duration => Self::Name,
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -35,6 +44,42 @@ pub enum SessionEntry {
     NonSet(NonSetEntry),
 }
 
+impl SessionEntry {
+    fn next(&self, n_sets: usize) -> Self {
+        match self {
+            Self::NonSet(NonSetEntry::Title) => Self::Set(SetEntry::StartSet),
+            Self::Set(SetEntry::StartSet) => Self::Set(SetEntry::Set(0)),
+            Self::Set(SetEntry::Set(idx)) => {
+                if *idx == n_sets - 1 {
+                    Self::NonSet(NonSetEntry::Repeat)
+                } else {
+                    Self::Set(SetEntry::Set(idx + 1))
+                }
+            }
+            Self::NonSet(NonSetEntry::Repeat) => Self::Set(SetEntry::Intermission),
+            Self::Set(SetEntry::Intermission) => Self::Set(SetEntry::EndSet),
+            Self::Set(SetEntry::EndSet) => Self::NonSet(NonSetEntry::Title),
+        }
+    }
+
+    fn prev(&self, n_sets: usize) -> Self {
+        match self {
+            Self::NonSet(NonSetEntry::Title) => Self::Set(SetEntry::EndSet),
+            Self::Set(SetEntry::StartSet) => Self::NonSet(NonSetEntry::Title),
+            Self::Set(SetEntry::Set(idx)) => {
+                if *idx == 0 {
+                    Self::Set(SetEntry::StartSet)
+                } else {
+                    Self::Set(SetEntry::Set(idx - 1))
+                }
+            }
+            Self::NonSet(NonSetEntry::Repeat) => Self::Set(SetEntry::Set(n_sets - 1)),
+            Self::Set(SetEntry::Intermission) => Self::NonSet(NonSetEntry::Repeat),
+            Self::Set(SetEntry::EndSet) => Self::Set(SetEntry::Intermission),
+        }
+    }
+}
+
 impl Default for SessionEntry {
     fn default() -> Self {
         Self::NonSet(NonSetEntry::default())
@@ -49,65 +94,16 @@ pub struct SessionEditState {
 }
 
 impl SessionEditState {
-    pub fn select_next_entry(&mut self, session_sets: &Vec<Set>) {
-        match self.entry {
-            SessionEntry::NonSet(NonSetEntry::Title) => {
-                self.entry = SessionEntry::Set(SetEntry::StartSet);
-            }
-            SessionEntry::Set(SetEntry::StartSet) => {
-                self.entry = SessionEntry::Set(SetEntry::Set(0));
-            }
-            SessionEntry::Set(SetEntry::Set(idx)) => {
-                if idx == session_sets.len() - 1 {
-                    self.entry = SessionEntry::NonSet(NonSetEntry::Repeat);
-                } else {
-                    self.entry = SessionEntry::Set(SetEntry::Set(idx + 1));
-                }
-            }
-            SessionEntry::NonSet(NonSetEntry::Repeat) => {
-                self.entry = SessionEntry::Set(SetEntry::Intermission);
-            }
-            SessionEntry::Set(SetEntry::Intermission) => {
-                self.entry = SessionEntry::Set(SetEntry::EndSet);
-            }
-            SessionEntry::Set(SetEntry::EndSet) => {
-                self.entry = SessionEntry::NonSet(NonSetEntry::Title);
-            }
-        }
+    pub fn select_next_entry(&mut self, n_session_sets: usize) {
+        self.entry = self.entry.next(n_session_sets);
     }
 
-    pub fn select_previous_entry(&mut self, session_sets: &Vec<Set>) {
-        match self.entry {
-            SessionEntry::NonSet(NonSetEntry::Title) => {
-                self.entry = SessionEntry::Set(SetEntry::EndSet);
-            }
-            SessionEntry::Set(SetEntry::StartSet) => {
-                self.entry = SessionEntry::NonSet(NonSetEntry::Title);
-            }
-            SessionEntry::Set(SetEntry::Set(idx)) => {
-                if idx == 0 {
-                    self.entry = SessionEntry::Set(SetEntry::StartSet);
-                } else {
-                    self.entry = SessionEntry::Set(SetEntry::Set(idx - 1));
-                }
-            }
-            SessionEntry::NonSet(NonSetEntry::Repeat) => {
-                self.entry = SessionEntry::Set(SetEntry::Set(session_sets.len() - 1));
-            }
-            SessionEntry::Set(SetEntry::Intermission) => {
-                self.entry = SessionEntry::NonSet(NonSetEntry::Repeat);
-            }
-            SessionEntry::Set(SetEntry::EndSet) => {
-                self.entry = SessionEntry::Set(SetEntry::Intermission);
-            }
-        }
+    pub fn select_previous_entry(&mut self, n_session_sets: usize) {
+        self.entry = self.entry.prev(n_session_sets);
     }
 
     pub fn toggle_set_field(&mut self) {
-        match self.field {
-            SetField::Name => self.field = SetField::Duration,
-            SetField::Duration => self.field = SetField::Name,
-        }
+        self.field = self.field.toggle();
     }
 }
 
@@ -159,13 +155,15 @@ impl SessionEditWidget {
 
     pub fn select_next_entry(&mut self) {
         if let (Some(edit_state), Some(session_file)) = (&mut self.state, &self.session_file) {
-            edit_state.select_next_entry(session_file.get_session().get_setblock().get_sets());
+            edit_state
+                .select_next_entry(session_file.get_session().get_setblock().get_sets().len());
         }
     }
 
     pub fn select_previous_entry(&mut self) {
         if let (Some(edit_state), Some(session_file)) = (&mut self.state, &self.session_file) {
-            edit_state.select_previous_entry(session_file.get_session().get_setblock().get_sets());
+            edit_state
+                .select_previous_entry(session_file.get_session().get_setblock().get_sets().len());
         }
     }
 

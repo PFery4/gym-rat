@@ -65,11 +65,11 @@ fn handle_events_in_browse_mode(
         }
         KeyCode::Char('k') | KeyCode::Up => {
             session_edit_state
-                .select_previous_entry(session_file.get_session().get_setblock().get_sets());
+                .select_previous_entry(session_file.get_session().get_setblock().get_sets().len());
         }
         KeyCode::Char('j') | KeyCode::Down => {
             session_edit_state
-                .select_next_entry(session_file.get_session().get_setblock().get_sets());
+                .select_next_entry(session_file.get_session().get_setblock().get_sets().len());
         }
         KeyCode::Tab => {
             session_edit_state.toggle_set_field();
