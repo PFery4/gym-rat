@@ -19,18 +19,13 @@ impl Widget for &mut SessionSelectScreen {
     where
         Self: Sized,
     {
-        let [_1, contents_banner_area, _2] = Layout::vertical([
-            Constraint::Percentage(10),
-            Constraint::Min(session_edit_widget::ui::layout::MINIMUM_WIDGET_HEIGHT),
-            Constraint::Percentage(10),
-        ])
-        .flex(Flex::Center)
-        .areas(area);
-
         let [session_list_area, session_display_widget_area] =
             Layout::horizontal([Constraint::Percentage(25), Constraint::Percentage(50)])
                 .flex(Flex::SpaceEvenly)
-                .areas(contents_banner_area);
+                .areas(area.centered_vertically(Constraint::Length(ui::max(
+                    (area.height * 80) / 100,
+                    session_edit_widget::ui::layout::MINIMUM_WIDGET_HEIGHT,
+                ))));
 
         let session_list_block = Block::default()
             .border_type(BorderType::Rounded)
