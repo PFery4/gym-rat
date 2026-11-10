@@ -7,8 +7,9 @@ use crate::session::{session_file::SessionFile, set::Set};
 pub mod event_handling;
 pub mod ui;
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub enum SetField {
+    #[default]
     Name,
     Duration,
 }
@@ -21,8 +22,9 @@ pub enum SetEntry {
     Intermission,
 }
 
-#[derive(Debug)]
+#[derive(Debug, Default)]
 pub enum NonSetEntry {
+    #[default]
     Title,
     Repeat,
 }
@@ -33,7 +35,13 @@ pub enum SessionEntry {
     NonSet(NonSetEntry),
 }
 
-#[derive(Debug)]
+impl Default for SessionEntry {
+    fn default() -> Self {
+        Self::NonSet(NonSetEntry::default())
+    }
+}
+
+#[derive(Debug, Default)]
 pub struct SessionEditState {
     entry: SessionEntry,
     field: SetField,
@@ -99,16 +107,6 @@ impl SessionEditState {
         match self.field {
             SetField::Name => self.field = SetField::Duration,
             SetField::Duration => self.field = SetField::Name,
-        }
-    }
-}
-
-impl Default for SessionEditState {
-    fn default() -> Self {
-        Self {
-            entry: SessionEntry::NonSet(NonSetEntry::Title),
-            field: SetField::Name,
-            buffer: None,
         }
     }
 }
