@@ -13,7 +13,7 @@ use ratatui::{
 
 const MINIMUM_HEIGHT: u16 = max(
     session_edit_widget::ui::layout::MINIMUM_WIDGET_HEIGHT,
-    timer::ui::layout::spacing::TOTAL_HEIGHT,
+    timer::ui::layout::TOTAL_HEIGHT,
 );
 const MINIMUM_WIDTH: u16 = 80;
 

@@ -43,7 +43,7 @@ impl Widget for &CountDownTimerScreen {
 
         let current_set_msg = ui::trim_to_character_limit(
             current_set_msg,
-            layout::spacing::current_set_info_block::WIDTH as usize - 4,
+            layout::current_set_info_block::WIDTH as usize - 4,
         );
         let current_set_par = CountDownTimerScreen::get_current_set_paragraph(&current_set_msg);
         let info_table_1 = CountDownTimerScreen::get_info_table_1(

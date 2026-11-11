@@ -88,10 +88,8 @@ impl CountDownTimerScreen {
         total_amount_of_sets: usize,
         next_set_msg: &str,
     ) -> Table<'_> {
-        let next_set_msg = ui::trim_to_character_limit(
-            next_set_msg,
-            layout::spacing::info_block::TEXT_WIDTH as usize - 22,
-        );
+        let next_set_msg =
+            ui::trim_to_character_limit(next_set_msg, layout::info_block::TEXT_WIDTH as usize - 22);
 
         Table::new(
             [Row::new([
