@@ -11,7 +11,30 @@ pub mod set;
 pub mod setblock;
 pub mod time_period;
 
-const DEFAULT_SESSION_TOML_FILE: &str = include_str!("../../data/session/default_session.toml");
+mod default {
+    pub mod start_set {
+        use std::time::Duration;
+        pub const NAME: &str = "Warm Up";
+        pub const DURATION: Duration = Duration::from_mins(3);
+    }
+
+    pub mod setblock {
+        use std::time::Duration;
+        pub const SET_NAME: &str = "Work";
+        pub const SET_DURATION: Duration = Duration::from_secs(30);
+
+        pub const INTERMISSION_NAME: &str = "Rest";
+        pub const INTERMISSION_DURATION: Duration = Duration::from_secs(30);
+
+        pub const REPEAT: usize = 20;
+    }
+
+    pub mod end_set {
+        use std::time::Duration;
+        pub const NAME: &str = "Cool Down";
+        pub const DURATION: Duration = Duration::from_mins(3);
+    }
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Session {
@@ -138,13 +161,27 @@ impl Session {
 
 impl Default for Session {
     fn default() -> Self {
-        // default Session is generated from a hardcoded session file, which is guaranteed to succeed instantiation
-        Self::try_from(
-            toml_edit::Document::<&str>::parse(DEFAULT_SESSION_TOML_FILE)
-            .expect("Hardcoded default Session file cannot fail to parse into a toml_edit::Document instance")
-            .as_table()
-        )
-        .expect("Hardcoded default Session file cannot fail to convert into a Session instance")
+        let set_block = SetBlock::new(
+            vec![Set::new(
+                default::setblock::SET_NAME,
+                default::setblock::SET_DURATION,
+            )],
+            default::setblock::REPEAT,
+            Some(Set::new(
+                default::setblock::INTERMISSION_NAME,
+                default::setblock::INTERMISSION_DURATION,
+            )),
+        );
+        let start_set = Some(Set::new(
+            default::start_set::NAME,
+            default::start_set::DURATION,
+        ));
+        let end_set = Some(Set::new(default::end_set::NAME, default::end_set::DURATION));
+        Self {
+            set_block,
+            start_set,
+            end_set,
+        }
     }
 }
 
