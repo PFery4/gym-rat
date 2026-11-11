@@ -1,50 +1,46 @@
-use crate::{screens::timer::seven_segment_display::get_num_string, session::set::Set};
+use crate::{
+    screens::timer::seven_segment_display::{self, SingleDigitBase10},
+    session::set::Set,
+};
 use std::fmt::Display;
 use tokio::time::Duration;
 
-const MILLIS_PER_SEC: u128 = 1000;
-const MILLIS_PER_MINUTE: u128 = 60 * MILLIS_PER_SEC;
-const MILLIS_PER_HOUR: u128 = 60 * MILLIS_PER_MINUTE;
-
 pub struct DurationDisplay {
-    hours: u64,
-    minutes: u64,
-    seconds: u64,
-    millis: u64,
+    hours: Vec<SingleDigitBase10>,
+    minutes: [SingleDigitBase10; 2],
+    seconds: [SingleDigitBase10; 2],
+    millis: [SingleDigitBase10; 3],
 }
 
 impl DurationDisplay {
-    fn get_display_digits(&self) -> [u64; 9] {
-        let hh = (self.hours / 10) % 10;
-        let h = self.hours % 10;
-        let mm = self.minutes / 10;
-        let m = self.minutes % 10;
-        let ss = self.seconds / 10;
-        let s = self.seconds % 10;
-        let ds = self.millis / 100;
-        let cs = (self.millis / 10) % 10;
-        let ms = self.millis % 10;
-        [hh, h, mm, m, ss, s, ds, cs, ms]
+    pub fn get_hours(&self) -> &Vec<SingleDigitBase10> {
+        &self.hours
     }
 
-    pub fn get_clock_display_digits(&self) -> [&'static str; 9] {
-        self.get_display_digits()
-            .map(|num| get_num_string(num).expect("input number is a single digit"))
+    pub fn get_minutes(&self) -> &[SingleDigitBase10; 2] {
+        &self.minutes
+    }
+
+    pub fn get_seconds(&self) -> &[SingleDigitBase10; 2] {
+        &self.seconds
+    }
+
+    pub fn get_millis(&self) -> &[SingleDigitBase10; 3] {
+        &self.millis
     }
 }
 
 impl From<Duration> for DurationDisplay {
     fn from(value: Duration) -> Self {
-        let millis = value.as_millis();
-        let (hours, millis) = ((millis / MILLIS_PER_HOUR) as u64, millis % MILLIS_PER_HOUR);
-        let (minutes, millis) = (
-            (millis / MILLIS_PER_MINUTE) as u64,
-            millis % MILLIS_PER_MINUTE,
-        );
-        let (seconds, millis) = (
-            (millis / MILLIS_PER_SEC) as u64,
-            (millis % MILLIS_PER_SEC) as u64,
-        );
+        let millis = value.subsec_millis() as u64;
+        let seconds = value.as_secs();
+        let (minutes, seconds) = (seconds / 60, seconds % 60);
+        let (hours, minutes) = (minutes / 60, minutes % 60);
+
+        let millis = seven_segment_display::split_digits_into_array::<3>(millis);
+        let seconds = seven_segment_display::split_digits_into_array::<2>(seconds);
+        let minutes = seven_segment_display::split_digits_into_array::<2>(minutes);
+        let hours = seven_segment_display::split_digits_into_vec(hours);
 
         Self {
             hours,
@@ -63,9 +59,16 @@ impl From<&Set> for DurationDisplay {
 
 impl Display for DurationDisplay {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        if self.hours != 0 {
-            write!(f, "{:02}:", self.hours)?
+        if self.hours.len() != 0 {
+            for digit in self.hours.iter().rev() {
+                write!(f, "{}", digit)?;
+            }
+            write!(f, ":")?;
         }
-        write!(f, "{:02}:{:02}", self.minutes, self.seconds)
+        write!(
+            f,
+            "{}{}:{}{}",
+            self.minutes[1], self.minutes[0], self.seconds[1], self.seconds[0]
+        )
     }
 }
