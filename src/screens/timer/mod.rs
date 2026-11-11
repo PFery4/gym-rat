@@ -25,9 +25,9 @@ impl CountDownTimerScreen {
         let initial_delay = app_config.init_delay_duration;
         let ff_rb_duration = app_config.ff_rb_duration;
 
-        let timer = SimpleCountDownTimer::new(session.get_total_duration());
+        let timer = SimpleCountDownTimer::from(session.get_total_duration());
         let initial_delay_timer = if initial_delay != Duration::ZERO {
-            Some(SimpleCountDownTimer::new(initial_delay))
+            Some(SimpleCountDownTimer::from(initial_delay))
         } else {
             None
         };

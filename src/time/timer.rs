@@ -19,15 +19,7 @@ pub struct SimpleCountDownTimer {
 }
 
 impl SimpleCountDownTimer {
-    pub fn new(total_duration: Duration) -> Self {
-        Self {
-            start_time: Instant::now(),
-            total_duration: total_duration,
-            elapsed_duration: Duration::ZERO,
-            is_paused: true,
-        }
-    }
-
+    
     pub fn get_elapsed_duration(&self) -> Duration {
         self.elapsed_duration
     }
@@ -104,6 +96,17 @@ impl SimpleCountDownTimer {
             TimerEvent::RollBack(d) => {
                 self.roll_back(d);
             }
+        }
+    }
+}
+
+impl From<Duration> for SimpleCountDownTimer {
+    fn from(value: Duration) -> Self {
+        Self {
+            start_time: Instant::now(),
+            total_duration: value,
+            elapsed_duration: Duration::ZERO,
+            is_paused: true,
         }
     }
 }
