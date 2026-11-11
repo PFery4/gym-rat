@@ -46,12 +46,12 @@ impl Widget for &CountDownTimerScreen {
             layout::current_set_info_block::WIDTH as usize - 4,
         );
         let current_set_par = CountDownTimerScreen::get_current_set_paragraph(&current_set_msg);
-        let info_table_1 = CountDownTimerScreen::get_info_table_1(
+        let info_table_1 = CountDownTimerScreen::get_info_first_line(
             current_set_idx,
             self.session.get_total_amount_of_sets(false),
             next_set_msg,
         );
-        let info_table_2 = CountDownTimerScreen::get_info_table_2(
+        let info_table_2 = CountDownTimerScreen::get_info_second_line(
             self.timer.get_elapsed_duration(),
             self.timer.get_remaining_duration(),
             self.session.get_total_duration(),

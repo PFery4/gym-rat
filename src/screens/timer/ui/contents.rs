@@ -83,7 +83,7 @@ impl CountDownTimerScreen {
         Paragraph::new(current_set_msg.to_uppercase()).centered()
     }
 
-    pub fn get_info_table_1(
+    pub fn get_info_first_line(
         current_set_idx: usize,
         total_amount_of_sets: usize,
         next_set_msg: &str,
@@ -103,7 +103,7 @@ impl CountDownTimerScreen {
         )
     }
 
-    pub fn get_info_table_2(
+    pub fn get_info_second_line(
         elapsed_duration: Duration,
         remaining_duration: Duration,
         total_duration: Duration,
