@@ -19,7 +19,6 @@ pub struct SimpleCountDownTimer {
 }
 
 impl SimpleCountDownTimer {
-    
     pub fn get_elapsed_duration(&self) -> Duration {
         self.elapsed_duration
     }
