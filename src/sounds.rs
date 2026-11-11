@@ -16,23 +16,25 @@ pub struct TickSound {
 
 impl Default for TickSound {
     fn default() -> Self {
-        Self::new(&SoundConfig::default())
+        Self::from(&SoundConfig::default())
     }
 }
 
 impl TickSound {
-    fn new(sound_config: &SoundConfig) -> Self {
-        Self {
-            frequency: sound_config.frequency,
-            amplification: sound_config.amplification,
-            duration: sound_config.duration,
-        }
-    }
-
     fn sound_source(&self) -> Amplify<TakeDuration<SineWave>> {
         SineWave::new(self.frequency)
             .take_duration(self.duration)
             .amplify(self.amplification)
+    }
+}
+
+impl From<&SoundConfig> for TickSound {
+    fn from(value: &SoundConfig) -> Self {
+        Self {
+            frequency: value.frequency,
+            amplification: value.amplification,
+            duration: value.duration,
+        }
     }
 }
 
@@ -57,18 +59,6 @@ impl Debug for AudioPlayer {
 }
 
 impl AudioPlayer {
-    pub fn try_new(sound_config: &SoundConfig) -> eyre::Result<Self> {
-        // _stream must live as long as the sink
-        let handle = rodio::DeviceSinkBuilder::open_default_sink()?;
-        let player = rodio::Player::connect_new(&handle.mixer());
-
-        Ok(Self {
-            device_sink_handle: handle,
-            player: player,
-            tick_sound: TickSound::new(sound_config),
-        })
-    }
-
     fn play_sound(&self) {
         self.player.append(self.tick_sound.sound_source());
 
@@ -83,5 +73,21 @@ impl AudioPlayer {
                 self.play_sound();
             }
         }
+    }
+}
+
+impl TryFrom<&SoundConfig> for AudioPlayer {
+    type Error = eyre::Report;
+
+    fn try_from(value: &SoundConfig) -> Result<Self, Self::Error> {
+        // _stream must live as long as the sink
+        let handle = rodio::DeviceSinkBuilder::open_default_sink()?;
+        let player = rodio::Player::connect_new(&handle.mixer());
+
+        Ok(Self {
+            device_sink_handle: handle,
+            player: player,
+            tick_sound: TickSound::from(value),
+        })
     }
 }

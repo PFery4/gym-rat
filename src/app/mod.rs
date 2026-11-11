@@ -51,7 +51,7 @@ impl App {
             config,
             screen: Screen::SessionSelect(SessionSelectScreen::try_from(&dir_config)?),
             events: EventHandler::new(&app_config),
-            audio_player: AudioPlayer::try_new(&sound_config)?,
+            audio_player: AudioPlayer::try_from(&sound_config)?,
         })
     }
 
