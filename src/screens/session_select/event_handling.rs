@@ -59,11 +59,13 @@ fn handle_events_in_default_state(
         KeyCode::Char('l') | KeyCode::Right => {
             if let None = session_select_screen.list_state.selected() {
                 session_select_screen.session_edit_widget.load_session_file(
-                    SessionFile::try_from_file_otherwise_default(
-                        &session_select_screen
+                    SessionFile::try_from(
+                        session_select_screen
                             .dir_config
-                            .get_default_session_filepath(),
-                    ),
+                            .get_default_session_filepath()
+                            .as_path(),
+                    )
+                    .unwrap_or_default(),
                 );
             }
 
