@@ -41,17 +41,17 @@ pub struct App {
 impl App {
     /// Constructs a new instance of [`App`].
     pub fn try_new(config: Config) -> eyre::Result<Self> {
-        let app_config = config.get_app_config().clone();
-        let dir_config = config.get_dir_config().clone();
-        let sound_config = config.get_app_config().sound_config.clone();
+        let screen = Screen::SessionSelect(SessionSelectScreen::try_from(config.get_dir_config())?);
+        let events = EventHandler::new(config.get_app_config());
+        let audio_player = AudioPlayer::try_from(&config.get_app_config().sound_config)?;
 
         Ok(Self {
             running: true,
             show_hints: false,
             config,
-            screen: Screen::SessionSelect(SessionSelectScreen::try_from(&dir_config)?),
-            events: EventHandler::new(&app_config),
-            audio_player: AudioPlayer::try_from(&sound_config)?,
+            screen,
+            events,
+            audio_player,
         })
     }
 
