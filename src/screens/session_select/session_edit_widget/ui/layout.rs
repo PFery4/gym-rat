@@ -23,7 +23,7 @@ pub const SET_TIME_DISPLAY_WIDTH: u16 = 5;
 
 pub const MARGIN_BLOCK_HEIGHT: u16 = 2 * BLOCK_OVERLAP_HEIGHT;
 pub const LINE_BLOCK_HEIGHT: u16 = ENTRY_LINE_HEIGHT + 2 * BLOCK_OVERLAP_HEIGHT;
-pub const LINE_ABOVE_TAB_BLOCK_HEIGHT: u16 = LINE_BLOCK_HEIGHT + TAB_HEIGHT;
+pub const LINE_BLOCK_WITH_TAB_HEIGHT: u16 = LINE_BLOCK_HEIGHT + TAB_HEIGHT;
 pub const SETBLOCK_MINUS_SETLIST_HEIGHT: u16 =
     2 * ENTRY_LINE_HEIGHT + TAB_HEIGHT + 2 * BLOCK_OVERLAP_HEIGHT;
 
@@ -49,10 +49,10 @@ impl SessionEditWidget {
             summary_info_block_area,
         ] = Layout::vertical([
             Constraint::Length(MARGIN_BLOCK_HEIGHT),
-            Constraint::Length(LINE_ABOVE_TAB_BLOCK_HEIGHT),
-            Constraint::Length(LINE_ABOVE_TAB_BLOCK_HEIGHT),
+            Constraint::Length(LINE_BLOCK_WITH_TAB_HEIGHT),
+            Constraint::Length(LINE_BLOCK_WITH_TAB_HEIGHT),
             Constraint::Min(sets_min_constraint + SETBLOCK_MINUS_SETLIST_HEIGHT),
-            Constraint::Length(LINE_ABOVE_TAB_BLOCK_HEIGHT),
+            Constraint::Length(LINE_BLOCK_WITH_TAB_HEIGHT),
             Constraint::Length(LINE_BLOCK_HEIGHT),
             Constraint::Length(LINE_BLOCK_HEIGHT),
         ])
