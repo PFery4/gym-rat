@@ -1,6 +1,7 @@
 use crate::{
     screens::{command_hints, timer::CountDownTimerScreen},
     session::time_period::TimePeriod,
+    time::duration_display::DurationDisplay,
     ui,
 };
 use ratatui::{
@@ -38,7 +39,7 @@ impl Widget for &CountDownTimerScreen {
         let (duration_to_display, current_set_msg, current_set_idx, next_set_msg) =
             self.get_ui_elements();
         let [ss_par, s_par, sep, ds_par, cs_par] =
-            CountDownTimerScreen::get_nums_displays(duration_to_display);
+            CountDownTimerScreen::get_nums_displays(DurationDisplay::from(duration_to_display));
 
         let current_set_msg = ui::trim_to_character_limit(
             current_set_msg,
