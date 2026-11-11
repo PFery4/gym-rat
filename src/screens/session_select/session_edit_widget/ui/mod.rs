@@ -18,7 +18,7 @@ impl Widget for &SessionEditWidget {
         Self: Sized,
     {
         let Some(session_file) = self.session_file.as_ref() else {
-            render_no_session(area, buf);
+            // do not render anything when no SessionFile is available to display.
             return ();
         };
 
@@ -209,9 +209,4 @@ impl Widget for &SessionEditWidget {
             unsaved_indicator.render(unsaved_indicator_area, buf);
         }
     }
-}
-
-fn render_no_session(area: Rect, buf: &mut ratatui::prelude::Buffer) {
-    let text = Paragraph::new("WIP").style(Style::default()).centered();
-    text.render(area, buf);
 }
