@@ -14,14 +14,6 @@ pub struct TabWidget<'a> {
 }
 
 impl<'a> TabWidget<'a> {
-    pub const fn new(title: &'a str) -> Self {
-        Self {
-            title,
-            offset: 0,
-            border_set: BorderType::Plain.to_border_set(),
-        }
-    }
-
     pub const fn offset(mut self, offset: u16) -> Self {
         self.offset = offset;
         self
@@ -43,6 +35,16 @@ impl<'a> TabWidget<'a> {
 
     pub fn render_from_block_area(self, block_area: Rect, buf: &mut ratatui::prelude::Buffer) {
         self.render(self.compute_render_area_from_block_area(block_area), buf);
+    }
+}
+
+impl<'a> From<&'a str> for TabWidget<'a> {
+    fn from(value: &'a str) -> Self {
+        Self {
+            title: value,
+            offset: 0,
+            border_set: BorderType::Plain.to_border_set(),
+        }
     }
 }
 

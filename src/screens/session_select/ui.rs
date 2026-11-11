@@ -31,7 +31,7 @@ impl Widget for &mut SessionSelectScreen {
             .border_type(BorderType::Rounded)
             .borders(Borders::ALL)
             .padding(Padding::horizontal(1));
-        let session_list_tab = TabWidget::new("Sessions")
+        let session_list_tab = TabWidget::from("Sessions")
             .border_type(BorderType::Rounded)
             .offset(1);
         let [_margin, session_list_block_area] =

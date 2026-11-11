@@ -65,7 +65,7 @@ impl Widget for &SessionEditWidget {
             contents::description::END_SET,
         ]
         .map(|tab_name| {
-            TabWidget::new(tab_name)
+            TabWidget::from(tab_name)
                 .offset(layout::TAB_LEFT_OFFSET)
                 .border_type(BorderType::Rounded)
         });
