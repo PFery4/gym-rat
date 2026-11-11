@@ -56,7 +56,7 @@ impl SessionEditWidget {
             Constraint::Length(LINE_BLOCK_HEIGHT),
             Constraint::Length(LINE_BLOCK_HEIGHT),
         ])
-        .spacing(Spacing::Overlap(1))
+        .spacing(Spacing::Overlap(BLOCK_OVERLAP_HEIGHT))
         .flex(Flex::Start)
         .areas(area);
 
