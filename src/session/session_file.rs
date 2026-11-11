@@ -18,10 +18,7 @@ impl SessionFile {
     }
 
     pub fn try_from_file_otherwise_default(file_path: &Path) -> Self {
-        match Self::try_from(file_path) {
-            Ok(session_file) => session_file,
-            Err(_) => Self::default(),
-        }
+        Self::try_from(file_path).unwrap_or_default()
     }
 
     pub fn get_session_title(&self) -> &SessionTitle {
