@@ -1,0 +1,56 @@
+use ratatui::{
+    layout::{Constraint, Flex, Layout, Rect, Spacing},
+    widgets::ListState,
+};
+
+use crate::screens::session_select::{
+    session_list_widget::SessionListWidget,
+    ui::layout::{
+        LINE_BLOCK_HEIGHT, MARGIN_BLOCK_HEIGHT, get_inner_content_area, get_outer_block_area,
+    },
+};
+
+pub use crate::screens::session_select::ui::layout::{BLOCK_HORIZONTAL_PADDING, TAB_LEFT_OFFSET};
+
+const DELETE_SESSION_MSG_WIDTH: u16 = 47;
+
+impl SessionListWidget {
+    pub fn get_layout_areas(area: Rect) -> [Rect; 4] {
+        let [
+            _margin_for_tab_area,
+            session_list_block_area,
+            default_session_block_area,
+        ] = Layout::vertical([
+            Constraint::Length(MARGIN_BLOCK_HEIGHT),
+            Constraint::Fill(1),
+            Constraint::Length(LINE_BLOCK_HEIGHT),
+        ])
+        .spacing(Spacing::Overlap(1))
+        .flex(Flex::Start)
+        .areas(area);
+
+        let [session_list_area, default_session_area] =
+            [session_list_block_area, default_session_block_area]
+                .map(|block_area| get_inner_content_area(block_area));
+
+        [
+            session_list_block_area,
+            session_list_area,
+            default_session_block_area,
+            default_session_area,
+        ]
+    }
+
+    pub fn get_delete_session_popup_area(
+        session_list_area: &Rect,
+        list_state: &ListState,
+    ) -> [Rect; 2] {
+        let popup_area = Rect::new(
+            session_list_area.x + 2,
+            session_list_area.y + 2 + list_state.selected().unwrap() as u16,
+            DELETE_SESSION_MSG_WIDTH,
+            1,
+        );
+        [popup_area, get_outer_block_area(popup_area)]
+    }
+}

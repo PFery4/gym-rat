@@ -2,27 +2,24 @@ use std::cmp;
 
 use ratatui::layout::{Constraint, Flex, Layout, Margin, Rect, Size, Spacing};
 
+pub use crate::screens::session_select::ui::layout::{
+    BLOCK_HORIZONTAL_PADDING, BLOCK_OVERLAP_HEIGHT, ENTRY_LINE_HEIGHT, LINE_BLOCK_HEIGHT,
+    MARGIN_BLOCK_HEIGHT, TAB_HEIGHT, TAB_LEFT_OFFSET,
+};
 use crate::{
-    screens::session_select::session_edit_widget::{
-        NonSetEntry, SessionEditState, SessionEditWidget, SessionEntry, SetEntry, SetField,
+    screens::session_select::{
+        session_edit_widget::{
+            NonSetEntry, SessionEditState, SessionEditWidget, SessionEntry, SetEntry, SetField,
+        },
+        ui::layout as session_select_ui_layout,
     },
     session::Session,
 };
 
-pub const BLOCK_HORIZONTAL_PADDING: u16 = 1;
-pub const BLOCK_OVERLAP_HEIGHT: u16 = 1;
-
-pub const TAB_HEIGHT: u16 = 1;
-pub const TAB_LEFT_OFFSET: u16 = 1;
-
 pub const PREFIX_WIDTH: u16 = 2;
-
-pub const ENTRY_LINE_HEIGHT: u16 = 1;
 
 pub const SET_TIME_DISPLAY_WIDTH: u16 = 5;
 
-pub const MARGIN_BLOCK_HEIGHT: u16 = 2 * BLOCK_OVERLAP_HEIGHT;
-pub const LINE_BLOCK_HEIGHT: u16 = ENTRY_LINE_HEIGHT + 2 * BLOCK_OVERLAP_HEIGHT;
 pub const LINE_BLOCK_WITH_TAB_HEIGHT: u16 = LINE_BLOCK_HEIGHT + TAB_HEIGHT;
 pub const SETBLOCK_MINUS_SETLIST_HEIGHT: u16 =
     2 * ENTRY_LINE_HEIGHT + TAB_HEIGHT + 2 * BLOCK_OVERLAP_HEIGHT;
@@ -67,13 +64,13 @@ impl SessionEditWidget {
             end_set_area,
             summary_info_area,
         ] = [
-            &title_block_area,
-            &start_set_block_area,
-            &intermission_block_area,
-            &end_set_block_area,
-            &summary_info_block_area,
+            title_block_area,
+            start_set_block_area,
+            intermission_block_area,
+            end_set_block_area,
+            summary_info_block_area,
         ]
-        .map(|block_area| block_area.inner(Margin::new(BLOCK_HORIZONTAL_PADDING + 1, 1)))
+        .map(|block_area| session_select_ui_layout::get_inner_content_area(block_area))
         .map(|block_area| block_area.resize(Size::new(block_area.width, 1)));
 
         let [
@@ -158,6 +155,9 @@ impl SessionEditWidget {
 
         let content_area = Rect::new(x, y, width, height);
 
-        [content_area, content_area.outer(Margin::new(2, 1))]
+        [
+            content_area,
+            session_select_ui_layout::get_outer_block_area(content_area),
+        ]
     }
 }
