@@ -33,8 +33,7 @@ fn handle_events_in_session_list_state(
                         session_select_screen
                             .session_list_widget
                             .get_dir_config()
-                            .get_default_session_filepath()
-                            .as_path(),
+                            .get_default_session_filepath(),
                     )
                     .unwrap_or_default(),
                 );
