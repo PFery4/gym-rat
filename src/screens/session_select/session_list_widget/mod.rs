@@ -16,7 +16,7 @@ mod ui;
 enum SessionListState {
     #[default]
     BrowseSessionList,
-    // DefaultSession,
+    DefaultSession,
     DeleteSessionPopup,
 }
 
@@ -44,9 +44,15 @@ impl SessionListWidget {
     }
 
     pub fn get_selected_session_file_path(&self) -> Option<&Path> {
-        self.session_list_state
-            .selected()
-            .map(|idx| self.session_files[idx].as_path())
+        match self.state {
+            SessionListState::DefaultSession => {
+                Some(self.dir_config.get_default_session_filepath())
+            }
+            _ => self
+                .session_list_state
+                .selected()
+                .map(|idx| self.session_files[idx].as_path()),
+        }
     }
 
     pub fn get_session_file_index(&self, session_title: &SessionTitle) -> Option<usize> {
@@ -66,31 +72,48 @@ impl SessionListWidget {
     }
 
     pub fn select_next_session(&mut self) {
-        match self.session_list_state.selected() {
-            None => {
+        self.state = match (&self.state, self.session_list_state.selected()) {
+            (SessionListState::BrowseSessionList, None) => {
                 if self.session_files.len() != 0 {
-                    self.session_list_state.select(Some(0));
+                    self.session_list_state.select_first();
+                }
+                SessionListState::BrowseSessionList
+            }
+            (SessionListState::BrowseSessionList, Some(index)) => {
+                if index == self.session_files.len() - 1 {
+                    self.session_list_state.select(None);
+                    SessionListState::DefaultSession
+                } else {
+                    self.session_list_state.select_next();
+                    SessionListState::BrowseSessionList
                 }
             }
-            Some(index) => {
-                self.session_list_state
-                    .select(Some((index + 1) % self.session_files.len()));
+            (SessionListState::DefaultSession, _) => {
+                self.session_list_state.select(Some(0));
+                SessionListState::BrowseSessionList
             }
-        }
+            (SessionListState::DeleteSessionPopup, _) => SessionListState::DeleteSessionPopup,
+        };
     }
 
     pub fn select_previous_session(&mut self) {
-        match self.session_list_state.selected() {
-            None => {
-                if self.session_files.len() != 0 {
-                    self.session_list_state.select(Some(self.session_files.len() - 1));
+        self.state = match (&self.state, self.session_list_state.selected()) {
+            (SessionListState::BrowseSessionList, None) => SessionListState::DefaultSession,
+            (SessionListState::BrowseSessionList, Some(index)) => {
+                if index == 0 {
+                    self.session_list_state.select(None);
+                    SessionListState::DefaultSession
+                } else {
+                    self.session_list_state.select_previous();
+                    SessionListState::BrowseSessionList
                 }
             }
-            Some(index) => {
-                let files_len = self.session_files.len();
+            (SessionListState::DefaultSession, _) => {
                 self.session_list_state
-                    .select(Some((files_len + index - 1) % files_len));
+                    .select(Some(self.session_files.len() - 1));
+                SessionListState::BrowseSessionList
             }
+            (SessionListState::DeleteSessionPopup, _) => SessionListState::DeleteSessionPopup,
         }
     }
 

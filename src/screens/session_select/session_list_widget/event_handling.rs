@@ -33,6 +33,28 @@ fn handle_events_in_delete_session_popup_state(
     Ok(())
 }
 
+fn handle_events_in_default_session_state(
+    session_list_widget: &mut SessionListWidget,
+    key_event: KeyEvent,
+) -> eyre::Result<Option<SelectScreenEvent>> {
+    match key_event.code {
+        KeyCode::Char('k') | KeyCode::Up => {
+            session_list_widget.select_previous_session();
+            return Ok(Some(SelectScreenEvent::UpdateDisplayedSession));
+        }
+        KeyCode::Char('j') | KeyCode::Down => {
+            session_list_widget.select_next_session();
+            return Ok(Some(SelectScreenEvent::UpdateDisplayedSession));
+        }
+        KeyCode::Char('l') | KeyCode::Right => {
+            return Ok(Some(SelectScreenEvent::EnterEditMode));
+        }
+        _ => {
+            return Ok(None);
+        }
+    }
+}
+
 fn handle_events_in_browse_state(
     session_list_widget: &mut SessionListWidget,
     key_event: KeyEvent,
@@ -87,6 +109,9 @@ impl SessionListWidget {
     ) -> eyre::Result<Option<SelectScreenEvent>> {
         match self.state {
             SessionListState::BrowseSessionList => handle_events_in_browse_state(self, key_event),
+            SessionListState::DefaultSession => {
+                handle_events_in_default_session_state(self, key_event)
+            }
             SessionListState::DeleteSessionPopup => {
                 handle_events_in_delete_session_popup_state(self, key_event)?;
                 Ok(None)

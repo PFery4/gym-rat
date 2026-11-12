@@ -1,4 +1,8 @@
-use ratatui::widgets::{BorderType, Clear, StatefulWidget, Widget};
+use ratatui::{
+    style::Style,
+    text::Line,
+    widgets::{BorderType, Clear, Paragraph, StatefulWidget, Widget},
+};
 
 use crate::{
     screens::session_select::session_list_widget::{SessionListState, SessionListWidget},
@@ -16,8 +20,8 @@ impl Widget for &mut SessionListWidget {
         let [
             session_list_block_area,
             session_list_area,
-            _default_session_block_area, // TODO
-            _default_session_area,       // TODO
+            default_session_block_area,
+            default_session_area,
         ] = SessionListWidget::get_layout_areas(area);
 
         let session_list_block = SessionListWidget::get_block();
@@ -28,9 +32,24 @@ impl Widget for &mut SessionListWidget {
 
         let session_list = SessionListWidget::get_session_list(&self.session_files);
 
+        let default_session_block = SessionListWidget::get_block();
+        let mut default_session_highlight = Style::default();
+        if let SessionListState::DefaultSession = self.state {
+            default_session_highlight = default_session_highlight.reversed();
+        };
+        let default_session_content =
+            Paragraph::new(Line::from("Default Session")).style(default_session_highlight);
+
         session_list_block.render(session_list_block_area, buf);
         session_list_tab.render_from_block_area(session_list_block_area, buf);
-        StatefulWidget::render(session_list, session_list_area, buf, &mut self.session_list_state);
+        StatefulWidget::render(
+            session_list,
+            session_list_area,
+            buf,
+            &mut self.session_list_state,
+        );
+        default_session_block.render(default_session_block_area, buf);
+        default_session_content.render(default_session_area, buf);
 
         if let SessionListState::DeleteSessionPopup = self.state {
             let [popup_area, popup_block_area] = SessionListWidget::get_delete_session_popup_area(
