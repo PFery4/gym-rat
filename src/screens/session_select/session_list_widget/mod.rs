@@ -15,7 +15,8 @@ mod ui;
 #[derive(Debug, Default)]
 enum SessionListState {
     #[default]
-    Browse,
+    BrowseSessionList,
+    // DefaultSession,
     DeleteSessionPopup,
 }
 
@@ -23,13 +24,13 @@ enum SessionListState {
 pub struct SessionListWidget {
     dir_config: DirectoriesConfig,
     session_files: Vec<PathBuf>,
-    list_state: ListState,
+    session_list_state: ListState,
     state: SessionListState,
 }
 
 impl SessionListWidget {
     pub fn get_list_state(&self) -> &ListState {
-        &self.list_state
+        &self.session_list_state
     }
 
     pub fn get_dir_config(&self) -> &DirectoriesConfig {
@@ -38,12 +39,12 @@ impl SessionListWidget {
 
     pub fn update_session_files(&mut self) -> eyre::Result<()> {
         self.session_files = self.dir_config.list_valid_session_files()?;
-        self.list_state = ListState::default();
+        self.session_list_state = ListState::default();
         Ok(())
     }
 
     pub fn get_selected_session_file_path(&self) -> Option<&Path> {
-        self.list_state
+        self.session_list_state
             .selected()
             .map(|idx| self.session_files[idx].as_path())
     }
@@ -61,33 +62,33 @@ impl SessionListWidget {
     pub fn select_session_file(&mut self, session_file: &SessionFile) {
         let session_title = session_file.get_session_title();
         let index = self.get_session_file_index(session_title);
-        self.list_state.select(index);
+        self.session_list_state.select(index);
     }
 
     pub fn select_next_session(&mut self) {
-        match self.list_state.selected() {
+        match self.session_list_state.selected() {
             None => {
                 if self.session_files.len() != 0 {
-                    self.list_state.select(Some(0));
+                    self.session_list_state.select(Some(0));
                 }
             }
             Some(index) => {
-                self.list_state
+                self.session_list_state
                     .select(Some((index + 1) % self.session_files.len()));
             }
         }
     }
 
     pub fn select_previous_session(&mut self) {
-        match self.list_state.selected() {
+        match self.session_list_state.selected() {
             None => {
                 if self.session_files.len() != 0 {
-                    self.list_state.select(Some(self.session_files.len() - 1));
+                    self.session_list_state.select(Some(self.session_files.len() - 1));
                 }
             }
             Some(index) => {
                 let files_len = self.session_files.len();
-                self.list_state
+                self.session_list_state
                     .select(Some((files_len + index - 1) % files_len));
             }
         }
@@ -113,7 +114,7 @@ impl TryFrom<&DirectoriesConfig> for SessionListWidget {
         Ok(Self {
             dir_config: value.clone(),
             session_files: value.list_valid_session_files()?,
-            list_state: ListState::default(),
+            session_list_state: ListState::default(),
             state: SessionListState::default(),
         })
     }

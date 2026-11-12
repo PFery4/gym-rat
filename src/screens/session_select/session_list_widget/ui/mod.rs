@@ -30,12 +30,12 @@ impl Widget for &mut SessionListWidget {
 
         session_list_block.render(session_list_block_area, buf);
         session_list_tab.render_from_block_area(session_list_block_area, buf);
-        StatefulWidget::render(session_list, session_list_area, buf, &mut self.list_state);
+        StatefulWidget::render(session_list, session_list_area, buf, &mut self.session_list_state);
 
         if let SessionListState::DeleteSessionPopup = self.state {
             let [popup_area, popup_block_area] = SessionListWidget::get_delete_session_popup_area(
                 &session_list_area,
-                &self.list_state,
+                &self.session_list_state,
             );
             let popup_block = PopupBlock::default();
             let popup_content = SessionListWidget::get_delete_session_popup_content();

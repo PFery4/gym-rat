@@ -29,7 +29,7 @@ fn handle_events_in_delete_session_popup_state(
         }
         _ => {}
     }
-    session_list_widget.state = SessionListState::Browse;
+    session_list_widget.state = SessionListState::BrowseSessionList;
     Ok(())
 }
 
@@ -39,7 +39,7 @@ fn handle_events_in_browse_state(
 ) -> eyre::Result<Option<SelectScreenEvent>> {
     match key_event.code {
         KeyCode::Backspace | KeyCode::Esc => {
-            session_list_widget.list_state = ListState::default();
+            session_list_widget.session_list_state = ListState::default();
             return Ok(Some(SelectScreenEvent::AppEvent(AppEvent::Quit)));
         }
         KeyCode::Char('k') | KeyCode::Up => {
@@ -51,7 +51,7 @@ fn handle_events_in_browse_state(
             return Ok(Some(SelectScreenEvent::UpdateDisplayedSession));
         }
         KeyCode::Char('h') | KeyCode::Left => {
-            session_list_widget.list_state.select(None);
+            session_list_widget.session_list_state.select(None);
             return Ok(Some(SelectScreenEvent::UpdateDisplayedSession));
         }
         KeyCode::Char('l') | KeyCode::Right => {
@@ -59,7 +59,7 @@ fn handle_events_in_browse_state(
         }
         KeyCode::Char('d') | KeyCode::Delete => {
             // show the delete popup to ask for confirmation
-            if let Some(_session_index) = session_list_widget.list_state.selected() {
+            if let Some(_session_index) = session_list_widget.session_list_state.selected() {
                 session_list_widget.state = SessionListState::DeleteSessionPopup;
             }
             return Ok(None);
@@ -86,7 +86,7 @@ impl SessionListWidget {
         key_event: KeyEvent,
     ) -> eyre::Result<Option<SelectScreenEvent>> {
         match self.state {
-            SessionListState::Browse => handle_events_in_browse_state(self, key_event),
+            SessionListState::BrowseSessionList => handle_events_in_browse_state(self, key_event),
             SessionListState::DeleteSessionPopup => {
                 handle_events_in_delete_session_popup_state(self, key_event)?;
                 Ok(None)
