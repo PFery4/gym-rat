@@ -5,10 +5,16 @@ use crate::{
         session_select::{
             ScreenState, SessionSelectScreen,
             session_edit_widget::event_handling::SelectScreenEvent as SessionEditEvent,
-            session_list_widget::event_handling::SelectScreenEvent as SessionListEvent,
+            session_list_widget::{
+                SessionListState, event_handling::SelectScreenEvent as SessionListEvent,
+            },
         },
     },
-    session::session_file::SessionFile,
+    session::{
+        Session,
+        session_file::{self, SessionFile},
+        session_title::SessionTitle,
+    },
 };
 use color_eyre::eyre;
 use crossterm::event::KeyEvent;
@@ -23,27 +29,49 @@ fn handle_events_in_session_list_state(
     {
         Some(SessionListEvent::AppEvent(app_event)) => Ok(Some(app_event)),
         Some(SessionListEvent::EnterEditMode) => {
-            if let None = session_select_screen
-                .session_list_widget
-                .get_list_state()
-                .selected()
-            {
-                session_select_screen.session_edit_widget.load_session_file(
-                    SessionFile::try_from(
-                        session_select_screen
-                            .session_list_widget
-                            .get_dir_config()
-                            .get_default_session_filepath(),
-                    )
-                    .unwrap_or_default(),
-                );
-            }
+            match session_select_screen.session_list_widget.get_state() {
+                SessionListState::BrowseSessionList => {
+                    if let None = session_select_screen
+                        .session_list_widget
+                        .get_list_state()
+                        .selected()
+                    {
+                        let session_title = SessionTitle::from("NEW SESSION: TBD");
+                        let dir_config = session_select_screen.session_list_widget.get_dir_config();
+                        let session = Session::try_from(
+                            dir_config
+                                .get_config_dir()
+                                .join(session_file::DEFAULT_SESSION_FILE_NAME)
+                                .as_path(),
+                        )?;
 
-            session_select_screen
-                .session_edit_widget
-                .initiate_edit_state();
-            session_select_screen.state = ScreenState::SessionEdit;
-            Ok(None)
+                        let session_file = SessionFile::new(session_title, dir_config, session);
+
+                        session_select_screen
+                            .session_edit_widget
+                            .load_session_file(session_file);
+                    }
+
+                    session_select_screen
+                        .session_edit_widget
+                        .initiate_edit_state();
+                    session_select_screen.state = ScreenState::SessionEdit;
+                    Ok(None)
+                }
+                SessionListState::DefaultSession => {
+                    session_select_screen.session_edit_widget.load_session_file(
+                        SessionFile::try_from_default_file(
+                            session_select_screen.session_list_widget.get_dir_config(),
+                        )?,
+                    );
+
+                    session_select_screen
+                        .session_edit_widget
+                        .initiate_edit_state();
+                    session_select_screen.state = ScreenState::SessionEdit;
+                    Ok(None)
+                }
+            }
         }
         Some(SessionListEvent::UpdateDisplayedSession) => {
             session_select_screen.load_selected_session_into_display_widget()?;
@@ -75,6 +103,7 @@ fn handle_events_in_session_edit_state(
             Ok(())
         }
         Some(SessionEditEvent::StopEditingSession) => {
+            session_select_screen.session_edit_widget.reset_edit_state();
             session_select_screen.state = ScreenState::SessionList;
 
             match session_select_screen
@@ -92,7 +121,6 @@ fn handle_events_in_session_edit_state(
                         .reset_session_file();
                 }
             }
-            session_select_screen.session_edit_widget.reset_edit_state();
             Ok(())
         }
         None => Ok(()),
