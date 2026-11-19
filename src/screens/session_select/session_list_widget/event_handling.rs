@@ -29,7 +29,7 @@ fn handle_events_in_delete_session_popup_state(
         }
         _ => {}
     }
-    session_list_widget.state = SessionListState::BrowseSessionList;
+    session_list_widget.delete_session_popup = false;
     Ok(())
 }
 
@@ -82,7 +82,7 @@ fn handle_events_in_browse_state(
         KeyCode::Char('d') | KeyCode::Delete => {
             // show the delete popup to ask for confirmation
             if let Some(_session_index) = session_list_widget.session_list_state.selected() {
-                session_list_widget.state = SessionListState::DeleteSessionPopup;
+                session_list_widget.delete_session_popup = true;
             }
             return Ok(None);
         }
@@ -107,14 +107,17 @@ impl SessionListWidget {
         &mut self,
         key_event: KeyEvent,
     ) -> eyre::Result<Option<SelectScreenEvent>> {
-        match self.state {
-            SessionListState::BrowseSessionList => handle_events_in_browse_state(self, key_event),
-            SessionListState::DefaultSession => {
-                handle_events_in_default_session_state(self, key_event)
-            }
-            SessionListState::DeleteSessionPopup => {
-                handle_events_in_delete_session_popup_state(self, key_event)?;
-                Ok(None)
+        if self.delete_session_popup {
+            handle_events_in_delete_session_popup_state(self, key_event)?;
+            Ok(None)
+        } else {
+            match self.state {
+                SessionListState::BrowseSessionList => {
+                    handle_events_in_browse_state(self, key_event)
+                }
+                SessionListState::DefaultSession => {
+                    handle_events_in_default_session_state(self, key_event)
+                }
             }
         }
     }

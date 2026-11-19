@@ -51,7 +51,7 @@ impl Widget for &mut SessionListWidget {
         default_session_block.render(default_session_block_area, buf);
         default_session_content.render(default_session_area, buf);
 
-        if let SessionListState::DeleteSessionPopup = self.state {
+        if self.delete_session_popup {
             let [popup_area, popup_block_area] = SessionListWidget::get_delete_session_popup_area(
                 &session_list_area,
                 &self.session_list_state,
