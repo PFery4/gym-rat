@@ -1,5 +1,6 @@
 use crate::{
     screens::session_select::session_edit_widget::SessionEditWidget,
+    session::{session_file::SessionFileID, session_file_handler::SessionContainer},
     ui::{self, popup::PopupBlock, tab_widget::TabWidget},
 };
 use ratatui::{
@@ -23,7 +24,6 @@ impl Widget for &SessionEditWidget {
         };
 
         let session = session_file.get_session();
-        let session_title = session_file.get_session_title();
 
         let [
             margin_for_title_tab_area,
@@ -43,7 +43,6 @@ impl Widget for &SessionEditWidget {
         ] = SessionEditWidget::get_layout_areas(area, session);
 
         let [
-            title_block,
             start_set_block,
             setblock_block,
             intermission_block,
@@ -52,13 +51,11 @@ impl Widget for &SessionEditWidget {
         ] = core::array::from_fn(|_| SessionEditWidget::get_block());
 
         let [
-            title_tab,
             start_set_tab,
             setblock_tab,
             intermission_tab,
             end_set_tab,
         ] = [
-            contents::description::TITLE,
             contents::description::START_SET,
             contents::description::SETBLOCK,
             contents::description::INTERMISSION,
@@ -83,8 +80,6 @@ impl Widget for &SessionEditWidget {
             contents::prefix::OTHER_SETBLOCK_SET,
         );
 
-        let title_table =
-            SessionEditWidget::get_title_table(session_title, title_prefix, title_area.width);
         let mut title_table_state = TableState::default();
 
         let start_set_table = SessionEditWidget::get_optional_set_table(
@@ -132,9 +127,20 @@ impl Widget for &SessionEditWidget {
             );
         }
 
-        StatefulWidget::render(title_table, title_area, buf, &mut title_table_state);
-        title_block.render(title_block_area, buf);
-        title_tab.render_from_block_area(title_block_area, buf);
+        if let SessionFileID::CustomSessionFile(session_title) = session_file.get_id() {
+            let title_table =
+                SessionEditWidget::get_title_table(session_title, title_prefix, title_area.width);
+
+            let title_block = SessionEditWidget::get_block();
+
+            let title_tab = TabWidget::from(contents::description::TITLE)
+                .offset(layout::TAB_LEFT_OFFSET)
+                .border_type(BorderType::Rounded);
+
+            StatefulWidget::render(title_table, title_area, buf, &mut title_table_state);
+            title_block.render(title_block_area, buf);
+            title_tab.render_from_block_area(title_block_area, buf);
+        }
 
         StatefulWidget::render(
             start_set_table,
@@ -197,9 +203,14 @@ impl Widget for &SessionEditWidget {
             let unsaved_indication = contents::description::UNSAVED;
             let indication_width = ui::get_character_count(unsaved_indication) as u16;
 
+            let y = match session_file.get_id() {
+                SessionFileID::CustomSessionFile(_) => margin_for_title_tab_area.y,
+                SessionFileID::DefaultSessionFile => start_set_block_area.y - 1,
+            };
+
             let unsaved_indicator_area = Rect::new(
                 margin_for_title_tab_area.right() - (indication_width + 1),
-                margin_for_title_tab_area.y,
+                y,
                 indication_width,
                 1,
             );
