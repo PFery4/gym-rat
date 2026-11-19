@@ -231,11 +231,7 @@ impl SessionEditWidget {
                 None
             }
             // Browse fields
-            None => {
-                let out_event =
-                    handle_events_in_browse_mode(session_edit_state, session_file, key_event);
-                out_event
-            }
+            None => handle_events_in_browse_mode(session_edit_state, session_file, key_event),
         }
     }
 }
