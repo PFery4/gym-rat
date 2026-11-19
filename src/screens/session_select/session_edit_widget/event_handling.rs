@@ -5,26 +5,31 @@ use crate::{
         ErrorWarning, NonSetEntry, SessionEditState, SessionEditWidget, SessionEntry, SetEntry,
         SetField,
     },
-    session::{session_file::SessionFile, session_title::SessionTitle, set::Set},
+    session::{
+        session_file::{SessionFile, SessionFileID},
+        session_file_handler::SessionContainer,
+        session_title::SessionTitle,
+        set::Set,
+    },
 };
 use tokio::time::Duration;
 
-pub enum SelectScreenEvent {
-    SaveSessionFile(SessionFile),
+pub enum SelectScreenEvent<'a> {
+    SaveSessionFile(&'a SessionFile),
     StopEditingSession,
 }
 
-fn handle_events_in_browse_mode(
+fn handle_events_in_browse_mode<'a>(
     session_edit_state: &mut SessionEditState,
-    session_file: &mut SessionFile,
+    session_file: &'a mut SessionFile,
     key_event: KeyEvent,
-) -> Option<SelectScreenEvent> {
+) -> Option<SelectScreenEvent<'a>> {
     match key_event.code {
         KeyCode::Esc => {
             return Some(SelectScreenEvent::StopEditingSession);
         }
         KeyCode::Char('s') if key_event.modifiers == KeyModifiers::CONTROL => {
-            return Some(SelectScreenEvent::SaveSessionFile(session_file.clone()));
+            return Some(SelectScreenEvent::SaveSessionFile(session_file));
         }
         KeyCode::Backspace => {
             if let SessionEntry::Set(set_entry) = &session_edit_state.entry {
@@ -64,12 +69,10 @@ fn handle_events_in_browse_mode(
             }
         }
         KeyCode::Char('k') | KeyCode::Up => {
-            session_edit_state
-                .select_previous_entry(session_file.get_session().get_setblock().get_sets().len());
+            session_edit_state.select_previous_entry(session_file);
         }
         KeyCode::Char('j') | KeyCode::Down => {
-            session_edit_state
-                .select_next_entry(session_file.get_session().get_setblock().get_sets().len());
+            session_edit_state.select_next_entry(session_file);
         }
         KeyCode::Tab => {
             session_edit_state.toggle_set_field();
@@ -127,8 +130,12 @@ fn handle_events_in_edit_mode(
             match (&session_edit_state.entry, &session_edit_state.field) {
                 (SessionEntry::NonSet(non_set_entry), _) => match non_set_entry {
                     NonSetEntry::Title => {
-                        let new_title = SessionTitle::from(buffer_content.as_str());
-                        session_file.set_session_title(new_title);
+                        if let SessionFileID::CustomSessionFile(session_title) =
+                            session_file.get_mut_id()
+                        {
+                            let new_title = SessionTitle::from(buffer_content.as_str());
+                            *session_title = new_title;
+                        }
                         session_edit_state.buffer = None;
                     }
                     NonSetEntry::Repeat => match buffer_content.parse::<usize>() {
@@ -206,7 +213,7 @@ fn handle_events_in_edit_mode(
 }
 
 impl SessionEditWidget {
-    pub fn handle_events(&mut self, key_event: KeyEvent) -> Option<SelectScreenEvent> {
+    pub fn handle_events(&mut self, key_event: KeyEvent) -> Option<SelectScreenEvent<'_>> {
         let session_edit_state = self.state.as_mut()?;
 
         let session_file = self.session_file.as_mut()?;
@@ -227,9 +234,6 @@ impl SessionEditWidget {
             None => {
                 let out_event =
                     handle_events_in_browse_mode(session_edit_state, session_file, key_event);
-                if let Some(SelectScreenEvent::StopEditingSession) = out_event {
-                    self.reset_edit_state();
-                }
                 out_event
             }
         }
