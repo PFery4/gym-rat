@@ -50,12 +50,7 @@ impl Widget for &SessionEditWidget {
             summary_info_block,
         ] = core::array::from_fn(|_| SessionEditWidget::get_block());
 
-        let [
-            start_set_tab,
-            setblock_tab,
-            intermission_tab,
-            end_set_tab,
-        ] = [
+        let [start_set_tab, setblock_tab, intermission_tab, end_set_tab] = [
             contents::description::START_SET,
             contents::description::SETBLOCK,
             contents::description::INTERMISSION,
