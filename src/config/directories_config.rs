@@ -7,7 +7,7 @@ use std::{
 
 use crate::session::session_file::SessionFile;
 
-const DEFAULT_SESSION_FILE_NAME: &str = "default_session.toml";
+pub const DEFAULT_SESSION_FILE_NAME: &str = "default_session.toml";
 const ENV_DATA_DIR: &str = "HIIT_TUI_DATA_DIR";
 const ENV_CONFIG_DIR: &str = "HIIT_TUI_CONFIG_DIR";
 const PROJECT_QUALIFIER: &str = "";
