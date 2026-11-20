@@ -16,6 +16,10 @@ impl SessionTitle {
         &self.0
     }
 
+    pub fn set_title(&mut self, title: &str) {
+        self.0 = title.to_string();
+    }
+
     pub fn get_filename(&self) -> String {
         filename(&self.0)
     }
