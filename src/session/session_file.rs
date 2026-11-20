@@ -30,13 +30,16 @@ pub struct SessionFile {
 }
 
 impl SessionFile {
-    pub fn new(
-        session_title: SessionTitle,
-        dir_config: &DirectoriesConfig,
-        session: Session,
-    ) -> Self {
-        let id = SessionFileID::CustomSessionFile(session_title);
+    pub fn new(dir_config: &DirectoriesConfig, session: Session) -> Self {
         let save_directory = dir_config.get_data_dir().to_path_buf();
+
+        let mut session_title = SessionTitle::from("New Session");
+        let mut session_file_number = 1_usize;
+        while save_directory.join(session_title.get_filename()).exists() {
+            session_title.set_title(&format!("New Session ({})", session_file_number));
+            session_file_number += 1;
+        }
+        let id = SessionFileID::CustomSessionFile(session_title);
 
         Self {
             id,

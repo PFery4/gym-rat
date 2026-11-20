@@ -13,7 +13,6 @@ use crate::{
     session::{
         Session,
         session_file::{self, SessionFile},
-        session_title::SessionTitle,
     },
 };
 use color_eyre::eyre;
@@ -36,7 +35,6 @@ fn handle_events_in_session_list_state(
                         .get_list_state()
                         .selected()
                     {
-                        let session_title = SessionTitle::from("NEW SESSION: TBD");
                         let dir_config = session_select_screen.session_list_widget.get_dir_config();
                         let session = Session::try_from(
                             dir_config
@@ -45,7 +43,7 @@ fn handle_events_in_session_list_state(
                                 .as_path(),
                         )?;
 
-                        let session_file = SessionFile::new(session_title, dir_config, session);
+                        let session_file = SessionFile::new(dir_config, session);
 
                         session_select_screen
                             .session_edit_widget
