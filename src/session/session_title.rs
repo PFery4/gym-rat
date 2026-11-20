@@ -50,12 +50,11 @@ impl TryFrom<&Path> for SessionTitle {
             .ok_or_eyre("the `title` key inside the toml file is not a String")?;
         let expected_file_name = filename(title);
 
-        if &expected_file_name != file_name {
-            return Err(eyre!(
+        match &expected_file_name == file_name {
+            true => Ok(Self::from(title)),
+            false => Err(eyre!(
                 "`title` value inside the toml file does not match the toml file name"
-            ));
+            )),
         }
-
-        Ok(Self::from(title))
     }
 }
