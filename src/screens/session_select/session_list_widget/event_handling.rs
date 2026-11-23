@@ -7,7 +7,6 @@ use ratatui::widgets::ListState;
 use crate::{
     event::{AppEvent, NewScreenEvent},
     screens::session_select::session_list_widget::{SessionListState, SessionListWidget},
-    session::session_file_handler::SessionContainer,
 };
 
 pub enum SelectScreenEvent {
