@@ -6,22 +6,20 @@ use crate::{
         SetField,
     },
     session::{
-        session_file::{SessionFile, SessionFileID},
-        session_file_handler::SessionContainer,
-        session_title::SessionTitle,
-        set::Set,
+        session_file::SessionFile, session_file_handler::HandleSessionFile,
+        session_title::SessionTitle, set::Set,
     },
 };
 use tokio::time::Duration;
 
 pub enum SelectScreenEvent<'a> {
-    SaveSessionFile(&'a SessionFile),
+    SaveSessionFile(&'a Box<dyn HandleSessionFile>),
     StopEditingSession,
 }
 
 fn handle_events_in_browse_mode<'a>(
     session_edit_state: &mut SessionEditState,
-    session_file: &'a mut SessionFile,
+    session_file: &'a mut Box<dyn HandleSessionFile>,
     key_event: KeyEvent,
 ) -> Option<SelectScreenEvent<'a>> {
     match key_event.code {
@@ -114,7 +112,7 @@ fn handle_events_in_browse_mode<'a>(
 
 fn handle_events_in_edit_mode(
     session_edit_state: &mut SessionEditState,
-    session_file: &mut SessionFile,
+    session_file: &mut Box<dyn HandleSessionFile>,
     error_warning: &mut Option<ErrorWarning>,
     key_event: KeyEvent,
 ) {
@@ -130,11 +128,10 @@ fn handle_events_in_edit_mode(
             match (&session_edit_state.entry, &session_edit_state.field) {
                 (SessionEntry::NonSet(non_set_entry), _) => match non_set_entry {
                     NonSetEntry::Title => {
-                        if let SessionFileID::CustomSessionFile(session_title) =
-                            session_file.get_mut_id()
+                        if let Some(file) = session_file.as_any_mut().downcast_mut::<SessionFile>()
                         {
                             let new_title = SessionTitle::from(buffer_content.as_str());
-                            *session_title = new_title;
+                            file.set_session_title(new_title);
                         }
                         session_edit_state.buffer = None;
                     }

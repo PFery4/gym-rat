@@ -1,10 +1,5 @@
-use std::path::Path;
-
-use color_eyre::eyre;
-
 use crate::session::{
-    session_file::{SessionFile, SessionFileID},
-    session_file_handler::{SessionContainer, SessionFileWriter},
+    default_session_file::DefaultSessionFile, session_file_handler::HandleSessionFile,
 };
 
 pub mod event_handling;
@@ -48,7 +43,7 @@ pub enum SessionEntry {
 }
 
 impl SessionEntry {
-    fn next(&self, session_file: &SessionFile) -> Self {
+    fn next(&self, session_file: &Box<dyn HandleSessionFile>) -> Self {
         match self {
             Self::NonSet(NonSetEntry::Title) => Self::Set(SetEntry::StartSet),
             Self::Set(SetEntry::StartSet) => Self::Set(SetEntry::Set(0)),
@@ -61,20 +56,26 @@ impl SessionEntry {
             }
             Self::NonSet(NonSetEntry::Repeat) => Self::Set(SetEntry::Intermission),
             Self::Set(SetEntry::Intermission) => Self::Set(SetEntry::EndSet),
-            Self::Set(SetEntry::EndSet) => match session_file.get_id() {
-                SessionFileID::CustomSessionFile(_) => Self::NonSet(NonSetEntry::Title),
-                SessionFileID::DefaultSessionFile => Self::Set(SetEntry::StartSet),
-            },
+            Self::Set(SetEntry::EndSet) => {
+                if let Some(_) = session_file.as_any().downcast_ref::<DefaultSessionFile>() {
+                    Self::Set(SetEntry::StartSet)
+                } else {
+                    Self::NonSet(NonSetEntry::Title)
+                }
+            }
         }
     }
 
-    fn prev(&self, session_file: &SessionFile) -> Self {
+    fn prev(&self, session_file: &Box<dyn HandleSessionFile>) -> Self {
         match self {
             Self::NonSet(NonSetEntry::Title) => Self::Set(SetEntry::EndSet),
-            Self::Set(SetEntry::StartSet) => match session_file.get_id() {
-                SessionFileID::CustomSessionFile(_) => Self::NonSet(NonSetEntry::Title),
-                SessionFileID::DefaultSessionFile => Self::Set(SetEntry::EndSet),
-            },
+            Self::Set(SetEntry::StartSet) => {
+                if let Some(_) = session_file.as_any().downcast_ref::<DefaultSessionFile>() {
+                    Self::Set(SetEntry::EndSet)
+                } else {
+                    Self::NonSet(NonSetEntry::Title)
+                }
+            }
             Self::Set(SetEntry::Set(idx)) => {
                 if *idx == 0 {
                     Self::Set(SetEntry::StartSet)
@@ -105,30 +106,16 @@ pub struct SessionEditState {
 }
 
 impl SessionEditState {
-    pub fn select_next_entry(&mut self, session_file: &SessionFile) {
+    pub fn select_next_entry(&mut self, session_file: &Box<dyn HandleSessionFile>) {
         self.entry = self.entry.next(session_file);
     }
 
-    pub fn select_previous_entry(&mut self, session_file: &SessionFile) {
+    pub fn select_previous_entry(&mut self, session_file: &Box<dyn HandleSessionFile>) {
         self.entry = self.entry.prev(session_file);
     }
 
     pub fn toggle_set_field(&mut self) {
         self.field = self.field.toggle();
-    }
-}
-
-impl From<&SessionFileID> for SessionEditState {
-    fn from(value: &SessionFileID) -> Self {
-        let entry = match value {
-            SessionFileID::CustomSessionFile(_) => SessionEntry::NonSet(NonSetEntry::Title),
-            SessionFileID::DefaultSessionFile => SessionEntry::Set(SetEntry::StartSet),
-        };
-        Self {
-            entry,
-            field: SetField::default(),
-            buffer: None,
-        }
     }
 }
 
@@ -140,8 +127,7 @@ pub enum ErrorWarning {
 
 #[derive(Debug, Default)]
 pub struct SessionEditWidget {
-    session_file: Option<SessionFile>,
-    // saved_session_file: Option<PathBuf>,
+    session_file: Option<Box<dyn HandleSessionFile>>,
     state: Option<SessionEditState>,
     show_error_warning: Option<ErrorWarning>,
 }
@@ -154,13 +140,8 @@ impl SessionEditWidget {
         }
     }
 
-    pub fn load_session_file(&mut self, session_file: SessionFile) {
+    pub fn load_session_file(&mut self, session_file: Box<dyn HandleSessionFile>) {
         self.session_file = Some(session_file);
-    }
-
-    pub fn load_session_file_from_path(&mut self, file_path: &Path) -> eyre::Result<()> {
-        self.session_file = Some(SessionFile::try_from(file_path)?);
-        Ok(())
     }
 
     pub fn reset_session_file(&mut self) {
@@ -169,7 +150,17 @@ impl SessionEditWidget {
 
     pub fn initiate_edit_state(&mut self) {
         if let Some(session_file) = &self.session_file {
-            self.state = Some(SessionEditState::from(session_file.get_id()))
+            let entry = if let Some(_) = session_file.as_any().downcast_ref::<DefaultSessionFile>()
+            {
+                SessionEntry::Set(SetEntry::StartSet)
+            } else {
+                SessionEntry::NonSet(NonSetEntry::Title)
+            };
+            self.state = Some(SessionEditState {
+                entry,
+                field: SetField::default(),
+                buffer: None,
+            });
         }
     }
 
