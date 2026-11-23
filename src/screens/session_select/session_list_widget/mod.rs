@@ -1,8 +1,9 @@
 use crate::{
     config::directories_config::DirectoriesConfig,
     session::{
-        session_file::{SessionFile, SessionFileID},
-        session_file_handler::SessionFileWriter,
+        default_session_file::DefaultSessionFile,
+        session_file::SessionFile,
+        session_file_handler::{HandleFile, HandleSessionFile},
     },
 };
 use color_eyre::eyre;
@@ -23,7 +24,7 @@ pub enum SessionListState {
 pub struct SessionListWidget {
     dir_config: DirectoriesConfig,
     session_files: Vec<SessionFile>,
-    default_session_file: SessionFile,
+    default_session_file: DefaultSessionFile,
     session_list_state: ListState,
     state: SessionListState,
     delete_session_popup: bool,
@@ -48,29 +49,27 @@ impl SessionListWidget {
         Ok(())
     }
 
-    pub fn get_selected_session_file(&self) -> Option<&SessionFile> {
+    pub fn get_selected_session_file(&self) -> Option<Box<&dyn HandleSessionFile>> {
         match self.state {
-            SessionListState::DefaultSession => Some(&self.default_session_file),
-            _ => self
+            SessionListState::DefaultSession => Some(Box::new(&self.default_session_file)),
+            SessionListState::BrowseSessionList => self
                 .session_list_state
                 .selected()
-                .map(|idx| &self.session_files[idx]),
+                .map(|idx| Box::new(&self.session_files[idx] as &dyn HandleSessionFile)),
         }
     }
 
-    fn get_session_file_index(&self, session_file: &SessionFile) -> Option<usize> {
-        self.session_files
-            .iter()
-            .position(|elem| *elem == *session_file)
-    }
-
-    pub fn select_session_file(&mut self, session_file: &SessionFile) {
-        self.session_list_state
-            .select(self.get_session_file_index(session_file));
-        self.state = match session_file.get_id() {
-            SessionFileID::DefaultSessionFile => SessionListState::DefaultSession,
-            SessionFileID::CustomSessionFile(_) => SessionListState::BrowseSessionList,
-        };
+    pub fn select_session_file(&mut self, session_file: Box<&dyn HandleSessionFile>) {
+        if let Some(custom_file) = session_file.as_any().downcast_ref::<SessionFile>() {
+            self.session_list_state.select(
+                self.session_files
+                    .iter()
+                    .position(|session_file| *session_file == *custom_file),
+            );
+            self.state = SessionListState::BrowseSessionList;
+        } else if let Some(_) = session_file.as_any().downcast_ref::<DefaultSessionFile>() {
+            self.state = SessionListState::DefaultSession;
+        }
     }
 
     pub fn select_next_session(&mut self) {
@@ -117,12 +116,19 @@ impl SessionListWidget {
         }
     }
 
-    pub fn save_session_to_file(&mut self, session_file: &SessionFile) -> eyre::Result<()> {
+    pub fn save_session_to_file(
+        &mut self,
+        session_file: Box<&dyn HandleSessionFile>,
+    ) -> eyre::Result<()> {
         if let SessionListState::BrowseSessionList = self.state
-            && let Some(selected_session_file) = self.get_selected_session_file()
-            && session_file.get_id() != selected_session_file.get_id()
+            && let Some(file) = session_file.as_any().downcast_ref::<SessionFile>()
+            && let Some(selected_file) = self
+                .session_list_state
+                .selected()
+                .map(|idx| &self.session_files[idx])
+            && file.get_session_title() != selected_file.get_session_title()
         {
-            fs::remove_file(selected_session_file.file_path())?;
+            fs::remove_file(selected_file.file_path())?;
         };
 
         session_file.try_save()?;

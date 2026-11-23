@@ -7,7 +7,7 @@ use ratatui::{
 
 use crate::{
     screens::session_select::session_list_widget::{SessionListWidget, ui::layout},
-    session::session_file::{SessionFile, SessionFileID},
+    session::session_file::SessionFile,
 };
 
 const DELETE_SESSION_MSG: &str = "Delete this session? (Press d again to confirm)";
@@ -17,10 +17,7 @@ impl SessionListWidget {
         List::new(
             session_files
                 .iter()
-                .map(|session_file| match session_file.get_id() {
-                    SessionFileID::CustomSessionFile(title) => title.get_title(),
-                    SessionFileID::DefaultSessionFile => "Default Session File",
-                })
+                .map(|session_file| session_file.get_session_title().get_title())
                 .collect::<Vec<&str>>(),
         )
         .style(Color::White)
