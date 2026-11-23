@@ -15,14 +15,14 @@ use toml_edit::{DocumentMut, Table};
 
 pub use crate::config::directories_config::DEFAULT_SESSION_FILE_NAME;
 
-#[derive(Debug, Default, PartialEq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub enum SessionFileID {
     #[default]
     DefaultSessionFile,
     CustomSessionFile(SessionTitle),
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct SessionFile {
     id: SessionFileID,
     save_directory: PathBuf,
@@ -60,7 +60,7 @@ impl SessionFile {
         })
     }
 
-    fn file_path(&self) -> PathBuf {
+    pub fn file_path(&self) -> PathBuf {
         match &self.id {
             SessionFileID::DefaultSessionFile => {
                 self.save_directory.join(DEFAULT_SESSION_FILE_NAME)
