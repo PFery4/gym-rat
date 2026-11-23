@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::session::session_file::SessionFile;
+use crate::session::{default_session_file::DefaultSessionFile, session_file::SessionFile};
 
 pub const DEFAULT_SESSION_FILE_NAME: &str = "default_session.toml";
 const ENV_DATA_DIR: &str = "HIIT_TUI_DATA_DIR";
@@ -140,7 +140,7 @@ impl DirectoriesConfig {
         list_valid_session_files(self.data_dir.get_path())
     }
 
-    pub fn get_default_session_file(&self) -> eyre::Result<SessionFile> {
-        SessionFile::try_from_default_file(self)
+    pub fn get_default_session_file(&self) -> eyre::Result<DefaultSessionFile> {
+        DefaultSessionFile::try_from_default_file(self)
     }
 }
