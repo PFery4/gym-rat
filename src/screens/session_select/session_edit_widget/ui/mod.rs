@@ -1,6 +1,6 @@
 use crate::{
     screens::session_select::session_edit_widget::SessionEditWidget,
-    session::{session_file::SessionFileID, session_file_handler::SessionContainer},
+    session::{default_session_file::DefaultSessionFile, session_file::SessionFile},
     ui::{self, popup::PopupBlock, tab_widget::TabWidget},
 };
 use ratatui::{
@@ -122,9 +122,12 @@ impl Widget for &SessionEditWidget {
             );
         }
 
-        if let SessionFileID::CustomSessionFile(session_title) = session_file.get_id() {
-            let title_table =
-                SessionEditWidget::get_title_table(session_title, title_prefix, title_area.width);
+        if let Some(file) = session_file.as_any().downcast_ref::<SessionFile>() {
+            let title_table = SessionEditWidget::get_title_table(
+                file.get_session_title(),
+                title_prefix,
+                title_area.width,
+            );
 
             let title_block = SessionEditWidget::get_block();
 
@@ -198,9 +201,9 @@ impl Widget for &SessionEditWidget {
             let unsaved_indication = contents::description::UNSAVED;
             let indication_width = ui::get_character_count(unsaved_indication) as u16;
 
-            let y = match session_file.get_id() {
-                SessionFileID::CustomSessionFile(_) => margin_for_title_tab_area.y,
-                SessionFileID::DefaultSessionFile => start_set_block_area.y - 1,
+            let mut y = margin_for_title_tab_area.y;
+            if let Some(_) = session_file.as_any().downcast_ref::<DefaultSessionFile>() {
+                y = start_set_block_area.y - 1;
             };
 
             let unsaved_indicator_area = Rect::new(
