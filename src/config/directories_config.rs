@@ -100,7 +100,6 @@ impl TryFrom<(&ProjectDirs, AppDirectoryType)> for AppDirectory {
 pub struct DirectoriesConfig {
     config_dir: AppDirectory,
     data_dir: AppDirectory,
-    default_session_file_path: PathBuf,
 }
 
 impl DirectoriesConfig {
@@ -116,12 +115,10 @@ impl DirectoriesConfig {
 
         let config_dir = AppDirectory::try_from((&project_dirs, AppDirectoryType::Config))?;
         let data_dir = AppDirectory::try_from((&project_dirs, AppDirectoryType::Data))?;
-        let default_session_file_path = config_dir.get_path().join(DEFAULT_SESSION_FILE_NAME);
 
         Ok(Self {
             config_dir,
             data_dir,
-            default_session_file_path,
         })
     }
 
@@ -143,7 +140,7 @@ impl DirectoriesConfig {
         list_valid_session_files(self.data_dir.get_path())
     }
 
-    pub fn get_default_session_filepath(&self) -> &Path {
-        &self.default_session_file_path
+    pub fn get_default_session_file(&self) -> eyre::Result<SessionFile> {
+        SessionFile::try_from_default_file(self)
     }
 }
