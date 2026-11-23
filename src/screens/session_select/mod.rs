@@ -32,7 +32,7 @@ impl SessionSelectScreen {
         match self.session_list_widget.get_selected_session_file() {
             Some(session_file) => {
                 self.session_edit_widget
-                    .load_session_file(session_file.clone());
+                    .load_session_file(session_file.clone_boxed());
             }
             None => {
                 self.session_edit_widget.reset_session_file();

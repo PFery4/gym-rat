@@ -12,7 +12,8 @@ use crate::{
     },
     session::{
         Session,
-        session_file::{self, SessionFile},
+        default_session_file::{self, DefaultSessionFile},
+        session_file::SessionFile,
     },
 };
 use color_eyre::eyre;
@@ -39,7 +40,7 @@ fn handle_events_in_session_list_state(
                         let session = Session::try_from(
                             dir_config
                                 .get_config_dir()
-                                .join(session_file::DEFAULT_SESSION_FILE_NAME)
+                                .join(default_session_file::DEFAULT_SESSION_FILE_NAME)
                                 .as_path(),
                         )?;
 
@@ -47,7 +48,7 @@ fn handle_events_in_session_list_state(
 
                         session_select_screen
                             .session_edit_widget
-                            .load_session_file(session_file);
+                            .load_session_file(Box::new(session_file));
                     }
 
                     session_select_screen
@@ -57,11 +58,11 @@ fn handle_events_in_session_list_state(
                     Ok(None)
                 }
                 SessionListState::DefaultSession => {
-                    session_select_screen.session_edit_widget.load_session_file(
-                        SessionFile::try_from_default_file(
+                    session_select_screen
+                        .session_edit_widget
+                        .load_session_file(Box::new(DefaultSessionFile::try_from_default_file(
                             session_select_screen.session_list_widget.get_dir_config(),
-                        )?,
-                    );
+                        )?));
 
                     session_select_screen
                         .session_edit_widget
@@ -90,13 +91,13 @@ fn handle_events_in_session_edit_state(
         Some(SessionEditEvent::SaveSessionFile(session_file)) => {
             session_select_screen
                 .session_list_widget
-                .save_session_to_file(&session_file)?;
+                .save_session_to_file(Box::new(&**session_file))?;
             session_select_screen
                 .session_list_widget
                 .update_session_files()?;
             session_select_screen
                 .session_list_widget
-                .select_session_file(&session_file);
+                .select_session_file(Box::new(&**session_file));
             session_select_screen.load_selected_session_into_display_widget();
             Ok(())
         }
@@ -111,7 +112,7 @@ fn handle_events_in_session_edit_state(
                 Some(session_file) => {
                     session_select_screen
                         .session_edit_widget
-                        .load_session_file(session_file.clone());
+                        .load_session_file(session_file.clone_boxed());
                 }
                 None => {
                     session_select_screen
