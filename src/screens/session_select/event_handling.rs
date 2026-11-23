@@ -72,7 +72,7 @@ fn handle_events_in_session_list_state(
             }
         }
         Some(SessionListEvent::UpdateDisplayedSession) => {
-            session_select_screen.load_selected_session_into_display_widget()?;
+            session_select_screen.load_selected_session_into_display_widget();
             Ok(None)
         }
         None => Ok(None),
@@ -97,7 +97,7 @@ fn handle_events_in_session_edit_state(
             session_select_screen
                 .session_list_widget
                 .select_session_file(&session_file);
-            session_select_screen.load_selected_session_into_display_widget()?;
+            session_select_screen.load_selected_session_into_display_widget();
             Ok(())
         }
         Some(SessionEditEvent::StopEditingSession) => {
@@ -106,12 +106,12 @@ fn handle_events_in_session_edit_state(
 
             match session_select_screen
                 .session_list_widget
-                .get_selected_session_file_path()
+                .get_selected_session_file()
             {
-                Some(file_path) => {
+                Some(session_file) => {
                     session_select_screen
                         .session_edit_widget
-                        .load_session_file_from_path(file_path)?;
+                        .load_session_file(session_file.clone());
                 }
                 None => {
                     session_select_screen

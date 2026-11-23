@@ -7,6 +7,7 @@ use ratatui::widgets::ListState;
 use crate::{
     event::{AppEvent, NewScreenEvent},
     screens::session_select::session_list_widget::{SessionListState, SessionListWidget},
+    session::session_file_handler::SessionContainer,
 };
 
 pub enum SelectScreenEvent {
@@ -21,10 +22,10 @@ fn handle_events_in_delete_session_popup_state(
 ) -> eyre::Result<()> {
     match (
         key_event.code,
-        session_list_widget.get_selected_session_file_path(),
+        session_list_widget.get_selected_session_file(),
     ) {
-        (KeyCode::Char('d'), Some(session_file_path)) => {
-            fs::remove_file(session_file_path)?;
+        (KeyCode::Char('d'), Some(session_file)) => {
+            fs::remove_file(session_file.file_path())?;
             session_list_widget.update_session_files()?;
         }
         _ => {}
@@ -87,10 +88,10 @@ fn handle_events_in_browse_state(
             return Ok(None);
         }
         KeyCode::Char(' ') | KeyCode::Enter => {
-            if let Some(session_file) = session_list_widget.get_selected_session_file_path() {
+            if let Some(session_file) = session_list_widget.get_selected_session_file() {
                 return Ok(Some(SelectScreenEvent::AppEvent(
                     AppEvent::SwitchScreenEvent(NewScreenEvent::TimerFrom(
-                        session_file.to_path_buf(),
+                        session_file.get_session().clone(),
                     )),
                 )));
             }

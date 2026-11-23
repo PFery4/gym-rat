@@ -3,15 +3,11 @@ use crate::{
     session::{
         session_file::{SessionFile, SessionFileID},
         session_file_handler::SessionFileWriter,
-        session_title::SessionTitle,
     },
 };
 use color_eyre::eyre;
 use ratatui::widgets::ListState;
-use std::{
-    fs,
-    path::{Path, PathBuf},
-};
+use std::fs;
 
 pub mod event_handling;
 mod ui;
@@ -26,7 +22,8 @@ pub enum SessionListState {
 #[derive(Debug)]
 pub struct SessionListWidget {
     dir_config: DirectoriesConfig,
-    session_files: Vec<PathBuf>,
+    session_files: Vec<SessionFile>,
+    default_session_file: SessionFile,
     session_list_state: ListState,
     state: SessionListState,
     delete_session_popup: bool,
@@ -51,40 +48,29 @@ impl SessionListWidget {
         Ok(())
     }
 
-    pub fn get_selected_session_file_path(&self) -> Option<&Path> {
+    pub fn get_selected_session_file(&self) -> Option<&SessionFile> {
         match self.state {
-            SessionListState::DefaultSession => {
-                Some(self.dir_config.get_default_session_filepath())
-            }
+            SessionListState::DefaultSession => Some(&self.default_session_file),
             _ => self
                 .session_list_state
                 .selected()
-                .map(|idx| self.session_files[idx].as_path()),
+                .map(|idx| &self.session_files[idx]),
         }
     }
 
-    pub fn get_session_file_index(&self, session_title: &SessionTitle) -> Option<usize> {
-        let file_path = self
-            .dir_config
-            .get_data_dir()
-            .join(session_title.get_filename());
+    fn get_session_file_index(&self, session_file: &SessionFile) -> Option<usize> {
         self.session_files
             .iter()
-            .position(|elem| *elem == file_path)
+            .position(|elem| *elem == *session_file)
     }
 
     pub fn select_session_file(&mut self, session_file: &SessionFile) {
-        match session_file.get_id() {
-            SessionFileID::DefaultSessionFile => {
-                self.session_list_state.select(None);
-                self.state = SessionListState::DefaultSession;
-            }
-            SessionFileID::CustomSessionFile(session_title) => {
-                self.session_list_state
-                    .select(self.get_session_file_index(session_title));
-                self.state = SessionListState::BrowseSessionList;
-            }
-        }
+        self.session_list_state
+            .select(self.get_session_file_index(session_file));
+        self.state = match session_file.get_id() {
+            SessionFileID::DefaultSessionFile => SessionListState::DefaultSession,
+            SessionFileID::CustomSessionFile(_) => SessionListState::BrowseSessionList,
+        };
     }
 
     pub fn select_next_session(&mut self) {
@@ -133,12 +119,10 @@ impl SessionListWidget {
 
     pub fn save_session_to_file(&mut self, session_file: &SessionFile) -> eyre::Result<()> {
         if let SessionListState::BrowseSessionList = self.state
-            && let Some(file_path) = self.get_selected_session_file_path()
+            && let Some(selected_session_file) = self.get_selected_session_file()
+            && session_file.get_id() != selected_session_file.get_id()
         {
-            let selected_session_file = SessionFile::try_from(file_path)?;
-            if session_file.get_id() != selected_session_file.get_id() {
-                fs::remove_file(file_path)?;
-            }
+            fs::remove_file(selected_session_file.file_path())?;
         };
 
         session_file.try_save()?;
@@ -153,6 +137,7 @@ impl TryFrom<&DirectoriesConfig> for SessionListWidget {
         Ok(Self {
             dir_config: value.clone(),
             session_files: value.list_valid_session_files()?,
+            default_session_file: value.get_default_session_file()?,
             session_list_state: ListState::default(),
             state: SessionListState::default(),
             delete_session_popup: false,

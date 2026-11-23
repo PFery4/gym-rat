@@ -28,17 +28,16 @@ pub struct SessionSelectScreen {
 }
 
 impl SessionSelectScreen {
-    pub fn load_selected_session_into_display_widget(&mut self) -> eyre::Result<()> {
-        match self.session_list_widget.get_selected_session_file_path() {
-            Some(file_path) => {
+    pub fn load_selected_session_into_display_widget(&mut self) {
+        match self.session_list_widget.get_selected_session_file() {
+            Some(session_file) => {
                 self.session_edit_widget
-                    .load_session_file_from_path(file_path)?;
+                    .load_session_file(session_file.clone());
             }
             None => {
                 self.session_edit_widget.reset_session_file();
             }
         }
-        Ok(())
     }
 }
 
