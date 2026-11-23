@@ -5,7 +5,6 @@ use crate::{
         event_handling::KeyEventHandler, session_select::SessionSelectScreen,
         timer::CountDownTimerScreen,
     },
-    session::Session,
     sounds::{AudioEvent, AudioPlayer},
 };
 use color_eyre::eyre;
@@ -80,11 +79,9 @@ impl App {
                                 self.config.get_dir_config(),
                             )?)
                         }
-                        NewScreenEvent::TimerFrom(session_file) => {
-                            let countdowntimerscreen = CountDownTimerScreen::new(
-                                Session::try_from(session_file.as_path())?,
-                                self.config.get_app_config(),
-                            );
+                        NewScreenEvent::TimerFrom(session) => {
+                            let countdowntimerscreen =
+                                CountDownTimerScreen::new(session, self.config.get_app_config());
                             self.screen = Screen::CountDownTimer(countdowntimerscreen);
                         }
                     },

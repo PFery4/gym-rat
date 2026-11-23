@@ -1,10 +1,10 @@
 use color_eyre::eyre::OptionExt;
 use crossterm::event::Event as CrosstermEvent;
 use futures::{FutureExt, StreamExt};
-use std::{path::PathBuf, time::Duration};
+use std::time::Duration;
 use tokio::sync::mpsc;
 
-use crate::{config::app_config::AppConfig, sounds::AudioEvent};
+use crate::{config::app_config::AppConfig, session::Session, sounds::AudioEvent};
 
 /// Representation of all possible events.
 #[derive(Clone, Debug)]
@@ -28,7 +28,7 @@ pub enum Event {
 #[derive(Clone, Debug)]
 pub enum NewScreenEvent {
     SessionSelect,
-    TimerFrom(PathBuf),
+    TimerFrom(Session),
 }
 
 /// Application events.
