@@ -25,21 +25,21 @@ fn create_dir_if_non_existent(dir_path: &Path) -> eyre::Result<()> {
     }
 }
 
-fn list_valid_session_files(dir_path: &Path) -> eyre::Result<Vec<PathBuf>> {
+fn list_valid_session_files(dir: &Path) -> eyre::Result<Vec<SessionFile>> {
     // list all the valid session files that are present under the provided directory.
-    let mut session_files = Vec::new();
+    let mut dir_entries = fs::read_dir(dir)?
+        .filter_map(Result::ok)
+        .filter(|dir_entry| dir_entry.file_type().is_ok_and(|f| f.is_file()))
+        .collect::<Vec<_>>();
+    dir_entries.sort_by_key(|dir_entry| dir_entry.path());
 
-    for entry in fs::read_dir(dir_path)? {
-        let entry = entry?;
-        if entry.file_type()?.is_file() {
-            let file_path = entry.path();
-            if let Ok(_) = SessionFile::try_from(file_path.as_path()) {
-                session_files.push(file_path);
-            }
+    let mut session_files = vec![];
+    for dir_entry in dir_entries {
+        let file_path = dir_entry.path();
+        if let Ok(session_file) = SessionFile::try_from(file_path.as_path()) {
+            session_files.push(session_file);
         }
     }
-
-    session_files.sort();
     Ok(session_files)
 }
 
@@ -139,7 +139,7 @@ impl DirectoriesConfig {
         self.data_dir.get_path()
     }
 
-    pub fn list_valid_session_files(&self) -> eyre::Result<Vec<PathBuf>> {
+    pub fn list_valid_session_files(&self) -> eyre::Result<Vec<SessionFile>> {
         list_valid_session_files(self.data_dir.get_path())
     }
 
