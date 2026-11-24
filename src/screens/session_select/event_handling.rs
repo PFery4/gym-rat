@@ -6,7 +6,7 @@ use crate::{
             ScreenState, SessionSelectScreen,
             session_edit_widget::event_handling::SelectScreenEvent as SessionEditEvent,
             session_list_widget::{
-                SessionListState, event_handling::SelectScreenEvent as SessionListEvent,
+                SessionListWidgetMode, event_handling::SelectScreenEvent as SessionListEvent,
             },
         },
     },
@@ -29,11 +29,12 @@ fn handle_events_in_session_list_state(
     {
         Some(SessionListEvent::AppEvent(app_event)) => Ok(Some(app_event)),
         Some(SessionListEvent::EnterEditMode) => {
-            match session_select_screen.session_list_widget.get_state() {
-                SessionListState::BrowseSessionList => {
+            match session_select_screen.session_list_widget.get_state().mode {
+                SessionListWidgetMode::BrowseSessionList => {
                     if let None = session_select_screen
                         .session_list_widget
-                        .get_list_state()
+                        .get_state()
+                        .session_list_state
                         .selected()
                     {
                         let dir_config = session_select_screen.session_list_widget.get_dir_config();
@@ -57,7 +58,7 @@ fn handle_events_in_session_list_state(
                     session_select_screen.state = ScreenState::SessionEdit;
                     Ok(None)
                 }
-                SessionListState::DefaultSession => {
+                SessionListWidgetMode::DefaultSession => {
                     session_select_screen
                         .session_edit_widget
                         .load_session_file(Box::new(DefaultSessionFile::try_from_default_file(

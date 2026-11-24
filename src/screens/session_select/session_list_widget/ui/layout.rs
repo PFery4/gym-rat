@@ -1,6 +1,6 @@
 use ratatui::{
     layout::{Constraint, Flex, Layout, Rect, Spacing},
-    widgets::ListState,
+    widgets::TableState,
 };
 
 use crate::screens::session_select::{
@@ -11,6 +11,8 @@ use crate::screens::session_select::{
 };
 
 pub use crate::screens::session_select::ui::layout::{BLOCK_HORIZONTAL_PADDING, TAB_LEFT_OFFSET};
+
+pub const PREFIX_WIDTH: u16 = 2;
 
 const DELETE_SESSION_MSG_WIDTH: u16 = 47;
 
@@ -43,10 +45,10 @@ impl SessionListWidget {
 
     pub fn get_delete_session_popup_area(
         session_list_area: &Rect,
-        list_state: &ListState,
+        list_state: &TableState,
     ) -> [Rect; 2] {
         let popup_area = Rect::new(
-            session_list_area.x + 2,
+            session_list_area.x + PREFIX_WIDTH + 1,
             session_list_area.y + 2 + list_state.selected().unwrap() as u16,
             DELETE_SESSION_MSG_WIDTH,
             1,

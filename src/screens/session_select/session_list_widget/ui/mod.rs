@@ -1,11 +1,7 @@
-use ratatui::{
-    style::Style,
-    text::Line,
-    widgets::{BorderType, Clear, Paragraph, StatefulWidget, Widget},
-};
+use ratatui::widgets::{BorderType, Clear, StatefulWidget, Widget};
 
 use crate::{
-    screens::session_select::session_list_widget::{SessionListState, SessionListWidget},
+    screens::session_select::session_list_widget::SessionListWidget,
     ui::{popup::PopupBlock, tab_widget::TabWidget},
 };
 
@@ -30,15 +26,23 @@ impl Widget for &mut SessionListWidget {
             .border_type(BorderType::Rounded)
             .offset(layout::TAB_LEFT_OFFSET);
 
-        let session_list = SessionListWidget::get_session_list(&self.session_files);
+        let session_list_prefixes = SessionListWidget::get_session_list_prefixes(
+            self.session_files.len(),
+            contents::prefix::FIRST_ITEM,
+            contents::prefix::MIDDLE_ITEM,
+            contents::prefix::LAST_ITEM,
+        );
+        let session_list = SessionListWidget::get_session_list(
+            &self.session_files,
+            session_list_prefixes,
+            session_list_area.width,
+        );
 
         let default_session_block = SessionListWidget::get_block();
-        let mut default_session_highlight = Style::default();
-        if let SessionListState::DefaultSession = self.state {
-            default_session_highlight = default_session_highlight.reversed();
-        };
-        let default_session_content =
-            Paragraph::new(Line::from("Default Session")).style(default_session_highlight);
+        let default_session_content = SessionListWidget::get_default_session_button(
+            SessionListWidget::get_default_session_button_prefix(&self.state),
+            default_session_area.width,
+        );
 
         session_list_block.render(session_list_block_area, buf);
         session_list_tab.render_from_block_area(session_list_block_area, buf);
@@ -46,15 +50,20 @@ impl Widget for &mut SessionListWidget {
             session_list,
             session_list_area,
             buf,
-            &mut self.session_list_state,
+            &mut self.state.session_list_state,
         );
         default_session_block.render(default_session_block_area, buf);
-        default_session_content.render(default_session_area, buf);
+        StatefulWidget::render(
+            default_session_content,
+            default_session_area,
+            buf,
+            &mut self.state.default_session_button_state,
+        );
 
-        if self.delete_session_popup {
+        if self.state.delete_session_popup {
             let [popup_area, popup_block_area] = SessionListWidget::get_delete_session_popup_area(
                 &session_list_area,
-                &self.session_list_state,
+                &self.state.session_list_state,
             );
             let popup_block = PopupBlock::default();
             let popup_content = SessionListWidget::get_delete_session_popup_content();
