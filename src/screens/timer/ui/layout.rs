@@ -5,7 +5,8 @@ use crate::screens::timer::CountDownTimerScreen;
 pub mod seven_segment_display {
     pub use crate::screens::timer::seven_segment_display::{HEIGHT, SEP_WIDTH, WIDTH};
     const SPACING: u16 = 2;
-    pub const TOTAL_DISPLAY_WIDTH: u16 = 4 * (WIDTH + SPACING) + SEP_WIDTH;
+    pub const SUB_MINUTE_DISPLAY_WIDTH: u16 = 4 * (WIDTH + SPACING) + SEP_WIDTH;
+    pub const TOTAL_DISPLAY_WIDTH: u16 = 6 * WIDTH + 7 * SPACING + 2 * SEP_WIDTH;
 }
 
 pub mod timer_block {
@@ -33,7 +34,7 @@ pub const TOTAL_WIDTH: u16 =
 pub const TOTAL_HEIGHT: u16 = timer_block::HEIGHT + info_block::HEIGHT - 1;
 
 impl CountDownTimerScreen {
-    pub fn get_layout_areas(area: Rect) -> [Rect; 11] {
+    pub fn get_layout_areas(area: Rect) -> [Rect; 7] {
         let [timer_block_area, info_block_area] = Layout::vertical([
             Constraint::Length(timer_block::HEIGHT),
             Constraint::Length(info_block::HEIGHT),
@@ -60,15 +61,6 @@ impl CountDownTimerScreen {
             .centered_horizontally(Constraint::Length(
                 seven_segment_display::TOTAL_DISPLAY_WIDTH,
             ));
-        let [ss_area, s_area, sep_area, ds_area, cs_area] = Layout::horizontal([
-            Constraint::Length(seven_segment_display::WIDTH),
-            Constraint::Length(seven_segment_display::WIDTH),
-            Constraint::Length(seven_segment_display::SEP_WIDTH),
-            Constraint::Length(seven_segment_display::WIDTH),
-            Constraint::Length(seven_segment_display::WIDTH),
-        ])
-        .flex(Flex::SpaceBetween)
-        .areas(clock_area);
         let info_area_1 = Rect::from(info_block_area)
             .offset(Offset::new(0, 2))
             .resize(Size::new(info_block_area.width, 1))
@@ -84,14 +76,25 @@ impl CountDownTimerScreen {
             timer_block_area,
             info_block_area,
             current_set_block_area,
-            ss_area,
-            s_area,
-            sep_area,
-            ds_area,
-            cs_area,
+            clock_area,
             info_area_1,
             info_area_2,
             paused_popup_area,
         ]
+    }
+
+    pub fn get_sub_minute_seven_segment_displays(area: Rect) -> [Rect; 5] {
+        let sub_minute_area = Rect::from(area).centered_horizontally(Constraint::Length(
+            seven_segment_display::SUB_MINUTE_DISPLAY_WIDTH,
+        ));
+        Layout::horizontal([
+            Constraint::Length(seven_segment_display::WIDTH),
+            Constraint::Length(seven_segment_display::WIDTH),
+            Constraint::Length(seven_segment_display::SEP_WIDTH),
+            Constraint::Length(seven_segment_display::WIDTH),
+            Constraint::Length(seven_segment_display::WIDTH),
+        ])
+        .flex(Flex::SpaceBetween)
+        .areas(sub_minute_area)
     }
 }

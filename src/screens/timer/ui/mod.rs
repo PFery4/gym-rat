@@ -14,6 +14,24 @@ use tokio::time::Duration;
 mod contents;
 pub mod layout;
 
+impl CountDownTimerScreen {
+    fn render_clock(&self, duration_to_display: Duration, clock_area: Rect, buf: &mut Buffer)
+    where
+        Self: Sized,
+    {
+        let [ss_area, s_area, sep_area, ds_area, cs_area] =
+            Self::get_sub_minute_seven_segment_displays(clock_area);
+
+        let [ss_par, s_par, sep, ds_par, cs_par] =
+            Self::get_nums_displays(DurationDisplay::from(duration_to_display));
+        ss_par.render(ss_area, buf);
+        s_par.render(s_area, buf);
+        sep.render(sep_area, buf);
+        ds_par.render(ds_area, buf);
+        cs_par.render(cs_area, buf);
+    }
+}
+
 impl Widget for &CountDownTimerScreen {
     fn render(self, area: Rect, buf: &mut Buffer)
     where
@@ -23,11 +41,7 @@ impl Widget for &CountDownTimerScreen {
             timer_block_area,
             info_block_area,
             current_set_block_area,
-            ss_area,
-            s_area,
-            sep_area,
-            ds_area,
-            cs_area,
+            clock_area,
             info_area_1,
             info_area_2,
             paused_popup_area,
@@ -38,8 +52,6 @@ impl Widget for &CountDownTimerScreen {
 
         let (duration_to_display, current_set_msg, current_set_idx, next_set_msg) =
             self.get_ui_elements();
-        let [ss_par, s_par, sep, ds_par, cs_par] =
-            CountDownTimerScreen::get_nums_displays(DurationDisplay::from(duration_to_display));
 
         let current_set_msg = ui::trim_to_character_limit(
             current_set_msg,
@@ -57,11 +69,7 @@ impl Widget for &CountDownTimerScreen {
             self.session.get_total_duration(),
         );
 
-        ss_par.render(ss_area, buf);
-        s_par.render(s_area, buf);
-        sep.render(sep_area, buf);
-        ds_par.render(ds_area, buf);
-        cs_par.render(cs_area, buf);
+        self.render_clock(duration_to_display, clock_area, buf);
         timer_block.render(timer_block_area, buf);
 
         info_block.render(info_block_area, buf);
