@@ -44,7 +44,7 @@ impl TryFrom<&Path> for DefaultSessionFile {
             .ok_or_eyre("file path terminates in `..`")?
             .to_str()
             .ok_or_eyre("file name contains invalid Unicode data")?;
-        
+
         if file_name != DEFAULT_SESSION_FILE_NAME {
             return Err(eyre!(
                 "Error: file name is not the expected default file name: {}",
