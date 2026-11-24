@@ -83,10 +83,24 @@ impl CountDownTimerScreen {
         ]
     }
 
-    pub fn get_sub_minute_seven_segment_displays(area: Rect) -> [Rect; 5] {
-        let sub_minute_area = Rect::from(area).centered_horizontally(Constraint::Length(
+    pub fn get_full_clock_areas(clock_area: Rect) -> [Rect; 4] {
+        Layout::horizontal([
+            Constraint::Length(seven_segment_display::WIDTH),
+            Constraint::Length(seven_segment_display::WIDTH),
+            Constraint::Length(seven_segment_display::SEP_WIDTH),
+            Constraint::Length(seven_segment_display::SUB_MINUTE_DISPLAY_WIDTH),
+        ])
+        .flex(Flex::SpaceBetween)
+        .areas(clock_area)
+    }
+
+    pub fn get_sub_minute_centered_clock_area(clock_area: Rect) -> Rect {
+        Rect::from(clock_area).centered_horizontally(Constraint::Length(
             seven_segment_display::SUB_MINUTE_DISPLAY_WIDTH,
-        ));
+        ))
+    }
+
+    pub fn get_sub_minute_seven_segment_displays(sub_minute_clock_area: Rect) -> [Rect; 5] {
         Layout::horizontal([
             Constraint::Length(seven_segment_display::WIDTH),
             Constraint::Length(seven_segment_display::WIDTH),
@@ -95,6 +109,6 @@ impl CountDownTimerScreen {
             Constraint::Length(seven_segment_display::WIDTH),
         ])
         .flex(Flex::SpaceBetween)
-        .areas(sub_minute_area)
+        .areas(sub_minute_clock_area)
     }
 }

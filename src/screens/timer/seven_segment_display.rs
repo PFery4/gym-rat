@@ -26,8 +26,10 @@ pub const EIGHT: &str =
     include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/8.txt");
 pub const NINE: &str =
     include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/9.txt");
-pub const SEPARATOR: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/separator.txt");
+pub const SECOND_SEPARATOR: &str =
+    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/sec_sep.txt");
+pub const MINUTE_SEPARATOR: &str =
+    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/min_sep.txt");
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum SingleDigitBase10 {

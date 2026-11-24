@@ -61,7 +61,9 @@ impl CountDownTimerScreen {
         )
     }
 
-    pub fn get_nums_displays(duration_display: DurationDisplay) -> [Paragraph<'static>; 5] {
+    pub fn get_sub_minute_nums_displays(
+        duration_display: &DurationDisplay,
+    ) -> [Paragraph<'static>; 5] {
         let [s_par, ss_par] = duration_display.get_seconds().map(|digit| {
             CountDownTimerScreen::get_num_display_paragraph(seven_segment_display::get_num_string(
                 &digit,
@@ -75,8 +77,23 @@ impl CountDownTimerScreen {
             ))
         });
 
-        let sep = CountDownTimerScreen::get_num_display_paragraph(seven_segment_display::SEPARATOR);
+        let sep = CountDownTimerScreen::get_num_display_paragraph(
+            seven_segment_display::SECOND_SEPARATOR,
+        );
         [ss_par, s_par, sep, ds_par, cs_par]
+    }
+
+    pub fn get_minute_nums_displays(duration_display: &DurationDisplay) -> [Paragraph<'static>; 3] {
+        let [m_par, mm_par] = duration_display.get_minutes().map(|digit| {
+            CountDownTimerScreen::get_num_display_paragraph(seven_segment_display::get_num_string(
+                &digit,
+            ))
+        });
+
+        let sep = CountDownTimerScreen::get_num_display_paragraph(
+            seven_segment_display::MINUTE_SEPARATOR,
+        );
+        [mm_par, m_par, sep]
     }
 
     pub fn get_current_set_paragraph<'a>(current_set_msg: &'a str) -> Paragraph<'a> {

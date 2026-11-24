@@ -19,11 +19,26 @@ impl CountDownTimerScreen {
     where
         Self: Sized,
     {
-        let [ss_area, s_area, sep_area, ds_area, cs_area] =
-            Self::get_sub_minute_seven_segment_displays(clock_area);
+        let duration_display = DurationDisplay::from(duration_to_display);
 
+        let mut sub_minute_clock_area = Self::get_sub_minute_centered_clock_area(clock_area);
+
+        if duration_to_display.as_secs() / 60 != 0 {
+            let [mm_area, m_area, sep_area, sub_min_area] = Self::get_full_clock_areas(clock_area);
+            let [mm_par, m_par, sep] = Self::get_minute_nums_displays(&duration_display);
+
+            mm_par.render(mm_area, buf);
+            m_par.render(m_area, buf);
+            sep.render(sep_area, buf);
+
+            sub_minute_clock_area = sub_min_area;
+        }
+
+        let [ss_area, s_area, sep_area, ds_area, cs_area] =
+            Self::get_sub_minute_seven_segment_displays(sub_minute_clock_area);
         let [ss_par, s_par, sep, ds_par, cs_par] =
-            Self::get_nums_displays(DurationDisplay::from(duration_to_display));
+            Self::get_sub_minute_nums_displays(&duration_display);
+
         ss_par.render(ss_area, buf);
         s_par.render(s_area, buf);
         sep.render(sep_area, buf);
