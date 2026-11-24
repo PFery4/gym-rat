@@ -132,7 +132,6 @@ impl CountDownTimerScreen {
                     .style(Style::default()),
             )
             .fg(Color::White)
-            // .bg(Color::Black)
             .centered()
     }
 
