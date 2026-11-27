@@ -127,7 +127,7 @@ fn handle_events_in_session_edit_state(
     }
 }
 
-impl KeyEventHandler for SessionSelectScreen {
+impl<'a> KeyEventHandler for SessionSelectScreen<'a> {
     fn handle_events(&mut self, key_event: KeyEvent) -> eyre::Result<Option<AppEvent>> {
         match self.state {
             ScreenState::SessionList => handle_events_in_session_list_state(self, key_event),

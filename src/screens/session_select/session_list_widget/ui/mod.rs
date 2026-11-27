@@ -12,7 +12,7 @@ use crate::{
 mod contents;
 mod layout;
 
-impl Widget for &mut SessionListWidget {
+impl<'a> Widget for &mut SessionListWidget<'a> {
     fn render(self, area: ratatui::prelude::Rect, buf: &mut ratatui::prelude::Buffer)
     where
         Self: Sized,

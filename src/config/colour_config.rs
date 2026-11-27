@@ -9,7 +9,7 @@ mod defaults {
     pub const BACKGROUND: &str = "#000000";
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct ColourConfig {
     pub border_colour: String,
     pub header_colour: String,

@@ -50,7 +50,7 @@ fn render_window_size_warning(area: Rect, buf: &mut Buffer) {
     warning_text.render(render_area, buf);
 }
 
-impl Widget for &mut App {
+impl<'a> Widget for &mut App<'a> {
     /// Renders the user interface widgets.
     ///
     // This is where you add new widgets.

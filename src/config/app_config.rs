@@ -20,7 +20,7 @@ mod defaults {
 
 const CONFIG_FILE_NAME: &str = "config.toml";
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Debug, Deserialize)]
 #[serde(default)]
 pub struct AppConfig {
     pub tick_fps: f64,

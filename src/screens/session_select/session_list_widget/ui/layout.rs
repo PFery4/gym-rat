@@ -14,7 +14,7 @@ pub const PREFIX_WIDTH: u16 = 2;
 
 const DELETE_SESSION_MSG_WIDTH: u16 = 47;
 
-impl SessionListWidget {
+impl<'a> SessionListWidget<'a> {
     pub fn get_layout_areas(area: Rect) -> [Rect; 4] {
         let [
             _margin_for_tab_area,

@@ -16,22 +16,22 @@ pub mod ui;
 
 /// Application Screens.
 #[derive(Debug)]
-pub enum Screen {
-    SessionSelect(SessionSelectScreen),
+pub enum Screen<'a> {
+    SessionSelect(SessionSelectScreen<'a>),
     CountDownTimer(CountDownTimerScreen),
 }
 
 /// Application.
 #[derive(Debug)]
-pub struct App {
+pub struct App<'a> {
     /// Is the application running?
     pub running: bool,
     /// Should command hints be displayed?
     pub show_hints: bool,
     /// Configurations.
-    pub config: Config,
+    pub config: &'a Config,
     /// Current Screen.
-    pub screen: Screen,
+    pub screen: Screen<'a>,
     /// Event handler.
     pub events: EventHandler,
     /// Audio Player.
@@ -40,9 +40,9 @@ pub struct App {
     pub colour_scheme: ColourScheme,
 }
 
-impl App {
+impl<'a> App<'a> {
     /// Constructs a new instance of [`App`].
-    pub fn try_new(config: Config) -> eyre::Result<Self> {
+    pub fn try_new(config: &'a Config) -> eyre::Result<Self> {
         let screen = Screen::SessionSelect(SessionSelectScreen::try_new(
             config.get_dir_config(),
             &config.get_app_config().colour_config,

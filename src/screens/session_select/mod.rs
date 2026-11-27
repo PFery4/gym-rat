@@ -21,16 +21,16 @@ pub enum ScreenState {
 }
 
 #[derive(Debug)]
-pub struct SessionSelectScreen {
+pub struct SessionSelectScreen<'a> {
     state: ScreenState,
-    session_list_widget: SessionListWidget,
+    session_list_widget: SessionListWidget<'a>,
     session_edit_widget: SessionEditWidget,
     pub show_hints: bool,
 }
 
-impl SessionSelectScreen {
+impl<'a> SessionSelectScreen<'a> {
     pub fn try_new(
-        directories_config: &DirectoriesConfig,
+        directories_config: &'a DirectoriesConfig,
         colour_config: &ColourConfig,
     ) -> eyre::Result<Self> {
         let colour_scheme = ColourScheme::try_from(colour_config)?;

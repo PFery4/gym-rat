@@ -102,7 +102,7 @@ fn handle_events_in_browse_state(
     }
 }
 
-impl SessionListWidget {
+impl<'a> SessionListWidget<'a> {
     pub fn handle_events(
         &mut self,
         key_event: KeyEvent,

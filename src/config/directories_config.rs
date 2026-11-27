@@ -57,7 +57,7 @@ impl AppDirectoryType {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 struct AppDirectory {
     path: PathBuf,
 }
@@ -96,7 +96,7 @@ impl TryFrom<(&ProjectDirs, AppDirectoryType)> for AppDirectory {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub struct DirectoriesConfig {
     config_dir: AppDirectory,
     data_dir: AppDirectory,

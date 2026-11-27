@@ -11,7 +11,7 @@ mod defaults {
     pub const DURATION: Duration = Duration::from_millis(750);
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Debug, Deserialize)]
 pub struct SoundConfig {
     pub frequency: f32,
     pub amplification: f32,

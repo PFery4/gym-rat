@@ -12,7 +12,7 @@ use ratatui::{
 
 pub mod layout;
 
-impl Widget for &mut SessionSelectScreen {
+impl<'a> Widget for &mut SessionSelectScreen<'a> {
     fn render(self, area: Rect, buf: &mut ratatui::prelude::Buffer)
     where
         Self: Sized,

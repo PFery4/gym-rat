@@ -85,21 +85,21 @@ impl SessionListWidgetState {
 }
 
 #[derive(Debug)]
-pub struct SessionListWidget {
-    dir_config: DirectoriesConfig,
+pub struct SessionListWidget<'a> {
+    dir_config: &'a DirectoriesConfig,
     session_files: Vec<SessionFile>,
     default_session_file: DefaultSessionFile,
     state: SessionListWidgetState,
     colour_scheme: ColourScheme,
 }
 
-impl SessionListWidget {
+impl<'a> SessionListWidget<'a> {
     pub fn try_new(
-        directories_config: &DirectoriesConfig,
+        directories_config: &'a DirectoriesConfig,
         colour_scheme: &ColourScheme,
     ) -> eyre::Result<Self> {
         Ok(Self {
-            dir_config: directories_config.clone(),
+            dir_config: directories_config,
             session_files: directories_config.list_valid_session_files()?,
             default_session_file: directories_config.get_default_session_file()?,
             state: SessionListWidgetState::default(),

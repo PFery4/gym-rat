@@ -25,26 +25,26 @@ pub mod prefix {
 const DEFAULT_SESSION_DESCRIPTION: &str = "Default Session";
 const DELETE_SESSION_MSG: &str = "Delete this session? (Press d again to confirm)";
 
-impl SessionListWidget {
-    pub fn get_session_list_prefixes<'a>(
+impl<'a> SessionListWidget<'a> {
+    pub fn get_session_list_prefixes<'b>(
         n_items: usize,
-        first_prefix: &'a str,
-        middle_prefix: &'a str,
-        last_prefix: &'a str,
-    ) -> Vec<&'a str> {
+        first_prefix: &'b str,
+        middle_prefix: &'b str,
+        last_prefix: &'b str,
+    ) -> Vec<&'b str> {
         let mut prefixes = (0..n_items).map(|_| middle_prefix).collect::<Vec<&str>>();
         prefixes[0] = first_prefix;
         prefixes[n_items - 1] = last_prefix;
         prefixes
     }
 
-    fn get_session_list_row<'a>(
-        session_file: &'a SessionFile,
-        prefix: &'a str,
+    fn get_session_list_row<'b>(
+        session_file: &'b SessionFile,
+        prefix: &'b str,
         row_width: u16,
         text_style: Style,
         prefix_style: Style,
-    ) -> Row<'a> {
+    ) -> Row<'b> {
         Row::new(vec![
             Cell::from(Line::from(prefix)).style(prefix_style),
             Cell::from(Line::from(ui::trim_to_character_limit(
@@ -55,13 +55,13 @@ impl SessionListWidget {
         ])
     }
 
-    pub fn get_session_list<'a>(
-        session_files: &'a Vec<SessionFile>,
-        prefixes: Vec<&'a str>,
+    pub fn get_session_list<'b>(
+        session_files: &'b Vec<SessionFile>,
+        prefixes: Vec<&'b str>,
         row_width: u16,
         text_style: Style,
         prefix_style: Style,
-    ) -> Table<'a> {
+    ) -> Table<'b> {
         Table::new(
             std::iter::zip(session_files.iter(), prefixes.iter()).map(|(session_file, prefix)| {
                 Self::get_session_list_row(
@@ -87,12 +87,12 @@ impl SessionListWidget {
         }
     }
 
-    pub fn get_default_session_button<'a>(
-        prefix: &'a str,
+    pub fn get_default_session_button<'b>(
+        prefix: &'b str,
         row_width: u16,
         text_style: Style,
         prefix_style: Style,
-    ) -> Table<'a> {
+    ) -> Table<'b> {
         Table::new(
             [Row::new(vec![
                 Cell::from(Line::from(prefix)).style(prefix_style),
