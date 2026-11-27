@@ -2,7 +2,6 @@ use std::fs;
 
 use color_eyre::eyre;
 use crossterm::event::{KeyCode, KeyEvent};
-use ratatui::widgets::TableState;
 
 use crate::{
     event::{AppEvent, NewScreenEvent},
@@ -23,7 +22,7 @@ fn handle_events_in_delete_session_popup_state(
         key_event.code,
         session_list_widget.get_selected_session_file(),
     ) {
-        (KeyCode::Char('d'), Some(session_file)) => {
+        (KeyCode::Char('d') | KeyCode::Backspace | KeyCode::Delete, Some(session_file)) => {
             fs::remove_file(session_file.file_path())?;
             session_list_widget.update_session_files()?;
         }
@@ -46,6 +45,14 @@ fn handle_events_in_default_session_state(
             session_list_widget.select_next_session_file();
             return Ok(Some(SelectScreenEvent::UpdateDisplayedSession));
         }
+        KeyCode::Char('h') | KeyCode::Left => {
+            session_list_widget
+                .state
+                .default_session_button_state
+                .select(None);
+            session_list_widget.state.mode = SessionListWidgetMode::default();
+            return Ok(Some(SelectScreenEvent::UpdateDisplayedSession));
+        }
         KeyCode::Char('l') | KeyCode::Right => {
             return Ok(Some(SelectScreenEvent::EnterEditMode));
         }
@@ -60,10 +67,6 @@ fn handle_events_in_browse_state(
     key_event: KeyEvent,
 ) -> eyre::Result<Option<SelectScreenEvent>> {
     match key_event.code {
-        KeyCode::Backspace | KeyCode::Esc => {
-            session_list_widget.state.session_list_state = TableState::default();
-            return Ok(Some(SelectScreenEvent::AppEvent(AppEvent::Quit)));
-        }
         KeyCode::Char('k') | KeyCode::Up => {
             session_list_widget.select_previous_session_file();
             return Ok(Some(SelectScreenEvent::UpdateDisplayedSession));
@@ -79,7 +82,7 @@ fn handle_events_in_browse_state(
         KeyCode::Char('l') | KeyCode::Right => {
             return Ok(Some(SelectScreenEvent::EnterEditMode));
         }
-        KeyCode::Char('d') | KeyCode::Delete => {
+        KeyCode::Char('d') | KeyCode::Backspace | KeyCode::Delete => {
             // show the delete popup to ask for confirmation
             if let Some(_session_index) = session_list_widget.state.session_list_state.selected() {
                 session_list_widget.state.delete_session_popup = true;
@@ -107,6 +110,10 @@ impl<'a> SessionListWidget<'a> {
         &mut self,
         key_event: KeyEvent,
     ) -> eyre::Result<Option<SelectScreenEvent>> {
+        if let KeyCode::Char('q') | KeyCode::Esc = key_event.code {
+            return Ok(Some(SelectScreenEvent::AppEvent(AppEvent::Quit)));
+        }
+
         if self.state.delete_session_popup {
             handle_events_in_delete_session_popup_state(self, key_event)?;
             Ok(None)

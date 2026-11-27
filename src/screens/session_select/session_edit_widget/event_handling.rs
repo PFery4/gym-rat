@@ -23,13 +23,16 @@ fn handle_events_in_browse_mode<'a>(
     key_event: KeyEvent,
 ) -> Option<SelectScreenEvent<'a>> {
     match key_event.code {
-        KeyCode::Esc => {
+        KeyCode::Char('q') | KeyCode::Esc => {
             return Some(SelectScreenEvent::StopEditingSession);
+        }
+        KeyCode::Char('w') => {
+            return Some(SelectScreenEvent::SaveSessionFile(session_file));
         }
         KeyCode::Char('s') if key_event.modifiers == KeyModifiers::CONTROL => {
             return Some(SelectScreenEvent::SaveSessionFile(session_file));
         }
-        KeyCode::Backspace => {
+        KeyCode::Char('d') | KeyCode::Backspace | KeyCode::Delete => {
             if let SessionEntry::Set(set_entry) = &session_edit_state.entry {
                 let session = session_file.get_mut_session();
                 match set_entry {
@@ -48,7 +51,7 @@ fn handle_events_in_browse_mode<'a>(
                 }
             }
         }
-        KeyCode::Char('n') => {
+        KeyCode::Char('a') | KeyCode::Char('n') => {
             if let SessionEntry::Set(SetEntry::Set(idx)) = &session_edit_state.entry {
                 if key_event.modifiers == KeyModifiers::CONTROL {
                     session_file
@@ -64,6 +67,9 @@ fn handle_events_in_browse_mode<'a>(
                         .insert(*idx + 1, Set::default());
                     session_edit_state.entry = SessionEntry::Set(SetEntry::Set(idx + 1));
                 }
+
+                // begin writing into a buffer
+                session_edit_state.buffer = Some(String::default());
             }
         }
         KeyCode::Char('k') | KeyCode::Up => {
@@ -72,13 +78,7 @@ fn handle_events_in_browse_mode<'a>(
         KeyCode::Char('j') | KeyCode::Down => {
             session_edit_state.select_next_entry(session_file);
         }
-        KeyCode::Tab => {
-            session_edit_state.toggle_set_field();
-        }
-        KeyCode::Right if matches!(session_edit_state.field, SetField::Name) => {
-            session_edit_state.toggle_set_field();
-        }
-        KeyCode::Left => match session_edit_state.field {
+        KeyCode::Char('h') | KeyCode::Left => match session_edit_state.field {
             SetField::Name => {
                 return Some(SelectScreenEvent::StopEditingSession);
             }
@@ -86,7 +86,15 @@ fn handle_events_in_browse_mode<'a>(
                 session_edit_state.toggle_set_field();
             }
         },
-        KeyCode::Char('e') | KeyCode::Enter => {
+        KeyCode::Char('l') | KeyCode::Right
+            if matches!(session_edit_state.field, SetField::Name) =>
+        {
+            session_edit_state.toggle_set_field();
+        }
+        KeyCode::Tab => {
+            session_edit_state.toggle_set_field();
+        }
+        KeyCode::Char(' ') | KeyCode::Char('i') | KeyCode::Enter => {
             if let SessionEntry::Set(set_entry) = &session_edit_state.entry {
                 if let None = match set_entry {
                     SetEntry::StartSet => session_file.get_session().get_start_set(),
@@ -120,8 +128,8 @@ fn handle_events_in_edit_mode(
     );
 
     match key_event.code {
-        // Save a field value
         KeyCode::Enter => {
+            // Save a field value
             let session = session_file.get_mut_session();
 
             match (&session_edit_state.entry, &session_edit_state.field) {
@@ -195,10 +203,16 @@ fn handle_events_in_edit_mode(
             }
         }
         KeyCode::Backspace => {
-            buffer_content.pop();
+            if buffer_content.len() == 0 {
+                // Return to field browsing
+                session_edit_state.show_error_warning = None;
+                session_edit_state.buffer = None;
+            } else {
+                buffer_content.pop();
+            }
         }
-        // Return to field browsing
         KeyCode::Esc => {
+            // Return to field browsing
             session_edit_state.show_error_warning = None;
             session_edit_state.buffer = None;
         }

@@ -14,16 +14,16 @@ fn handle_events(
     };
 
     match key_event.code {
-        KeyCode::Backspace | KeyCode::Esc | KeyCode::Char('q') => {
+        KeyCode::Esc | KeyCode::Char('q') => {
             return Some(AppEvent::SwitchScreenEvent(NewScreenEvent::SessionSelect));
         }
-        KeyCode::Right => {
+        KeyCode::Char('l') | KeyCode::Right => {
             timer.handle_event(TimerEvent::FastForward(
                 countdown_timer_screen.ff_rb_duration,
             ));
             return None;
         }
-        KeyCode::Left => {
+        KeyCode::Char('h') | KeyCode::Left => {
             timer.handle_event(TimerEvent::RollBack(countdown_timer_screen.ff_rb_duration));
             return None;
         }
