@@ -1,8 +1,15 @@
 use serde::Deserialize;
 use tokio::time::Duration;
 
-use crate::config::defaults;
 use crate::serde::deserialize_duration_from_secs;
+
+mod defaults {
+    use super::Duration;
+
+    pub const FREQUENCY: f32 = 800.;
+    pub const AMPLIFICATION: f32 = 0.25;
+    pub const DURATION: Duration = Duration::from_millis(750);
+}
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct SoundConfig {
@@ -15,9 +22,9 @@ pub struct SoundConfig {
 impl Default for SoundConfig {
     fn default() -> Self {
         Self {
-            frequency: defaults::sounds::FREQUENCY,
-            amplification: defaults::sounds::AMPLIFICATION,
-            duration: defaults::sounds::DURATION,
+            frequency: defaults::FREQUENCY,
+            amplification: defaults::AMPLIFICATION,
+            duration: defaults::DURATION,
         }
     }
 }

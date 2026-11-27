@@ -1,6 +1,13 @@
 use serde::Deserialize;
 
-use crate::config::defaults;
+mod defaults {
+    pub const BORDER: &str = "#FFFFFF";
+    pub const HEADER: &str = "#FFFFFF";
+    pub const PREFIX: &str = "#FFFFFF";
+    pub const TEXT: &str = "#FFFFFF";
+    pub const CLOCK: &str = "#FFFFFF";
+    pub const BACKGROUND: &str = "#000000";
+}
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct ColourConfig {
@@ -15,12 +22,12 @@ pub struct ColourConfig {
 impl Default for ColourConfig {
     fn default() -> Self {
         Self {
-            border_colour: defaults::colour::BORDER.to_string(),
-            header_colour: defaults::colour::HEADER.to_string(),
-            prefix_colour: defaults::colour::PREFIX.to_string(),
-            text_colour: defaults::colour::TEXT.to_string(),
-            clock_colour: defaults::colour::CLOCK.to_string(),
-            background_colour: defaults::colour::BACKGROUND.to_string(),
+            border_colour: defaults::BORDER.to_string(),
+            header_colour: defaults::HEADER.to_string(),
+            prefix_colour: defaults::PREFIX.to_string(),
+            text_colour: defaults::TEXT.to_string(),
+            clock_colour: defaults::CLOCK.to_string(),
+            background_colour: defaults::BACKGROUND.to_string(),
         }
     }
 }

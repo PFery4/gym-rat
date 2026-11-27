@@ -4,8 +4,19 @@ use std::{fs, path::Path};
 use tokio::time::Duration;
 use toml_edit::DocumentMut;
 
-use crate::config::{colour_config, defaults, sound_config};
+use crate::config::{colour_config, sound_config};
 use crate::serde::deserialize_duration_from_secs;
+
+mod defaults {
+    use super::Duration;
+
+    /// The frequency at which tick events are emitted.
+    pub const TICK_FPS: f64 = 30.0;
+
+    pub const INITIAL_DELAY: Duration = Duration::from_secs(5);
+
+    pub const FF_RB_DURATION: Duration = Duration::from_secs(3);
+}
 
 const CONFIG_FILE_NAME: &str = "config.toml";
 
@@ -24,9 +35,9 @@ pub struct AppConfig {
 impl Default for AppConfig {
     fn default() -> Self {
         Self {
-            tick_fps: defaults::event::TICK_FPS,
-            ff_rb_duration: defaults::timer::FF_RB_DURATION,
-            init_delay_duration: defaults::session::INITIAL_DELAY,
+            tick_fps: defaults::TICK_FPS,
+            ff_rb_duration: defaults::FF_RB_DURATION,
+            init_delay_duration: defaults::INITIAL_DELAY,
             colour_config: colour_config::ColourConfig::default(),
             sound_config: sound_config::SoundConfig::default(),
         }
