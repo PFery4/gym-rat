@@ -26,8 +26,6 @@ pub enum Screen<'a> {
 pub struct App<'a> {
     /// Is the application running?
     pub running: bool,
-    /// Should command hints be displayed?
-    pub show_hints: bool,
     /// Configurations.
     pub config: &'a Config,
     /// Current Screen.
@@ -53,7 +51,6 @@ impl<'a> App<'a> {
 
         Ok(Self {
             running: true,
-            show_hints: false,
             config,
             screen,
             events,
@@ -99,18 +96,6 @@ impl<'a> App<'a> {
                             self.screen = Screen::CountDownTimer(countdowntimerscreen);
                         }
                     },
-                    AppEvent::ToggleHintsEvent => {
-                        self.show_hints = !self.show_hints;
-
-                        match &mut self.screen {
-                            Screen::SessionSelect(session_select_screen) => {
-                                session_select_screen.show_hints = self.show_hints
-                            }
-                            Screen::CountDownTimer(countdown_timer_screen) => {
-                                countdown_timer_screen.show_hints = self.show_hints
-                            }
-                        }
-                    }
                 },
             }
         }
@@ -122,9 +107,6 @@ impl<'a> App<'a> {
         match key_event.code {
             KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 self.events.send(AppEvent::Quit);
-            }
-            KeyCode::F(1) if key_event.modifiers == KeyModifiers::SHIFT => {
-                self.events.send(AppEvent::ToggleHintsEvent);
             }
             _ => {
                 if let Some(app_event) = match &mut self.screen {

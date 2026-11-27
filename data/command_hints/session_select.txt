@@ -1,3 +1,0 @@
-↑ / k: move up        ↓ / j: move down
-<Enter> / <Space>: initiate HIIT session        d: delete session       e: TBD
-<Backspace> / <Esc>: return to main menu        <Ctrl + C>: quit

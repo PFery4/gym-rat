@@ -25,7 +25,6 @@ pub struct SessionSelectScreen<'a> {
     state: ScreenState,
     session_list_widget: SessionListWidget<'a>,
     session_edit_widget: SessionEditWidget,
-    pub show_hints: bool,
 }
 
 impl<'a> SessionSelectScreen<'a> {
@@ -39,7 +38,6 @@ impl<'a> SessionSelectScreen<'a> {
             state: ScreenState::default(),
             session_list_widget: SessionListWidget::try_new(directories_config, &colour_scheme)?,
             session_edit_widget: SessionEditWidget::new(&colour_scheme),
-            show_hints: false,
         })
     }
 

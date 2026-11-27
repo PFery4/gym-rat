@@ -18,7 +18,6 @@ pub struct CountDownTimerScreen {
     ff_rb_duration: Duration,
     sets_timestamps_w_inter: Vec<(Duration, Duration)>,
     sets_timestamps_wo_inter: Vec<(Duration, Duration)>,
-    pub show_hints: bool,
     colour_scheme: ColourScheme,
 }
 
@@ -43,7 +42,6 @@ impl CountDownTimerScreen {
             ff_rb_duration,
             sets_timestamps_w_inter,
             sets_timestamps_wo_inter,
-            show_hints: false,
             colour_scheme: colour_scheme.clone(),
         }
     }

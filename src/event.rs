@@ -42,8 +42,6 @@ pub enum AppEvent {
     AudioEvent(AudioEvent),
     /// Switch screens.
     SwitchScreenEvent(NewScreenEvent),
-    /// Toggle command hints on/off.
-    ToggleHintsEvent,
 }
 
 /// Terminal event handler.

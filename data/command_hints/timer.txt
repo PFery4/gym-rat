@@ -1,3 +1,0 @@
-<Space> / p: pause / resume         r: reset to beginning
-←: rollback        →: fastforward
-<Backspace> / <Esc> / q: back to main menu      <Ctrl + C>: quit

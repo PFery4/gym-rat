@@ -1,13 +1,12 @@
 use crate::{
     screens::{
-        command_hints,
         session_select::{SessionSelectScreen, session_edit_widget},
     },
     ui,
 };
 use ratatui::{
     layout::{Constraint, Flex, Layout, Rect},
-    widgets::{Block, Paragraph, Widget},
+    widgets::Widget,
 };
 
 pub mod layout;
@@ -28,17 +27,5 @@ impl<'a> Widget for &mut SessionSelectScreen<'a> {
         self.session_list_widget.render(session_list_area, buf);
         self.session_edit_widget
             .render(session_display_widget_area, buf);
-
-        if self.show_hints {
-            let command_hint_block = Block::default();
-            let hint_text = command_hints::SESSION_SELECT_HINT;
-            let text_height =
-                hint_text.as_bytes().iter().filter(|&&c| c == b'\n').count() as u16 + 1;
-            let bottom_area = Rect::new(0, area.height - text_height, area.width, text_height);
-
-            ui::clear_content_inside_area(bottom_area, buf);
-            let hint_paragraph = Paragraph::new(hint_text).block(command_hint_block);
-            hint_paragraph.render(bottom_area, buf);
-        }
     }
 }

@@ -1,5 +1,5 @@
 use crate::{
-    screens::{command_hints, timer::CountDownTimerScreen},
+    screens::timer::CountDownTimerScreen,
     session::time_period::TimePeriod,
     time::duration_display::DurationDisplay,
     ui,
@@ -123,18 +123,6 @@ impl Widget for &CountDownTimerScreen {
         ui::clear_content_inside_area(current_set_block_area, buf);
         current_set_par.render(current_set_block.inner(current_set_block_area), buf);
         current_set_block.render(current_set_block_area, buf);
-
-        if self.show_hints {
-            let command_hint_block = Block::default().border_style(border_style);
-            let hint_text = command_hints::TIMER_HINT;
-            let text_height =
-                hint_text.as_bytes().iter().filter(|&&c| c == b'\n').count() as u16 + 1;
-            let bottom_area = Rect::new(0, area.height - text_height, area.width, text_height);
-
-            ui::clear_content_inside_area(bottom_area, buf);
-            let hint_paragraph = Paragraph::new(hint_text).block(command_hint_block);
-            hint_paragraph.render(bottom_area, buf);
-        }
 
         if self.get_current_timer().is_paused()
             && self.get_current_timer().get_elapsed_duration() != Duration::ZERO
