@@ -1,9 +1,8 @@
 use ratatui::{
     layout::Constraint,
     style::{Style, Stylize},
-    symbols::merge::MergeStrategy,
     text::Line,
-    widgets::{Block, BorderType, Borders, Cell, Padding, Row, Table, TableState},
+    widgets::{Cell, Row, Table, TableState},
 };
 
 use crate::{
@@ -27,8 +26,8 @@ pub mod description {
 }
 
 pub mod prefix {
-    pub const UNSELECTED_ITEM: &str = " •";
-    pub const SELECTED_ITEM: &str = " ●";
+    pub const UNSELECTED_ITEM: &str = "╶─";
+    pub const SELECTED_ITEM: &str = "╺━";
     pub const FIRST_SETBLOCK_SET: &str = "╭─";
     pub const OTHER_SETBLOCK_SET: &str = "├─";
     pub const REPEAT: &str = "╰─";
@@ -41,31 +40,41 @@ impl SessionEditWidget {
         session_title: &'a SessionTitle,
         prefix: &'a str,
         row_width: u16,
+        text_style: Style,
+        prefix_style: Style,
     ) -> Table<'a> {
         Table::new(
             [Row::new([
-                Cell::from(Line::from(prefix)),
+                Cell::from(Line::from(prefix)).style(prefix_style),
                 Cell::from(Line::from(ui::trim_to_character_limit(
                     session_title.get_title(),
                     (row_width - layout::PREFIX_WIDTH - 1) as usize,
-                ))),
+                )))
+                .style(text_style),
             ])],
             [
                 Constraint::Length(layout::PREFIX_WIDTH),
                 Constraint::Fill(1),
             ],
         )
-        .cell_highlight_style(Style::default().reversed())
+        .cell_highlight_style(text_style.reversed())
     }
 
-    fn get_set_table_row<'a>(set: &'a Set, prefix: &'a str, row_width: u16) -> Row<'a> {
+    fn get_set_table_row<'a>(
+        set: &'a Set,
+        prefix: &'a str,
+        row_width: u16,
+        text_style: Style,
+        prefix_style: Style,
+    ) -> Row<'a> {
         Row::new(vec![
-            Cell::from(Line::from(prefix)),
+            Cell::from(Line::from(prefix)).style(prefix_style),
             Cell::from(Line::from(ui::trim_to_character_limit(
                 set.get_name(),
                 (row_width - layout::PREFIX_WIDTH - layout::SET_TIME_DISPLAY_WIDTH - 2) as usize,
-            ))),
-            Cell::from(Line::from(format!("{}", DurationDisplay::from(set)))),
+            )))
+            .style(text_style),
+            Cell::from(Line::from(format!("{}", DurationDisplay::from(set)))).style(text_style),
         ])
     }
 
@@ -83,10 +92,13 @@ impl SessionEditWidget {
         sets: &'a Vec<Set>,
         prefixes: Vec<&'a str>,
         row_width: u16,
+        text_style: Style,
+        prefix_style: Style,
     ) -> Table<'a> {
         Table::new(
-            std::iter::zip(sets.iter(), prefixes.iter())
-                .map(|(set, prefix)| Self::get_set_table_row(set, prefix, row_width)),
+            std::iter::zip(sets.iter(), prefixes.iter()).map(|(set, prefix)| {
+                Self::get_set_table_row(set, prefix, row_width, text_style, prefix_style)
+            }),
             [
                 Constraint::Length(layout::PREFIX_WIDTH),
                 Constraint::Fill(1),
@@ -145,10 +157,18 @@ impl SessionEditWidget {
         opt_set: Option<&'a Set>,
         prefix: &'a str,
         row_width: u16,
+        text_style: Style,
+        prefix_style: Style,
     ) -> Table<'a> {
         let table = match opt_set {
             Some(set) => Table::new(
-                [Self::get_set_table_row(set, prefix, row_width)],
+                [Self::get_set_table_row(
+                    set,
+                    prefix,
+                    row_width,
+                    text_style,
+                    prefix_style,
+                )],
                 [
                     Constraint::Length(layout::PREFIX_WIDTH),
                     Constraint::Fill(1),
@@ -157,8 +177,8 @@ impl SessionEditWidget {
             ),
             None => Table::new(
                 [Row::new([
-                    Cell::from(Line::from(prefix)),
-                    Cell::from(Line::from(description::ABSENT_SET)),
+                    Cell::from(Line::from(prefix)).style(prefix_style),
+                    Cell::from(Line::from(description::ABSENT_SET)).style(text_style),
                 ])],
                 [
                     Constraint::Length(layout::PREFIX_WIDTH),
@@ -190,16 +210,22 @@ impl SessionEditWidget {
         )
     }
 
-    pub fn get_repeat_table(repeat: usize) -> Table<'static> {
+    pub fn get_repeat_table(
+        repeat: usize,
+        text_style: Style,
+        prefix_style: Style,
+    ) -> Table<'static> {
         let repeat_value_char_length = (repeat.checked_ilog10().unwrap_or(1) + 1) as u16;
         Table::new(
             [Row::new(vec![
-                Cell::from(Line::from(format!("{} Repeat", prefix::REPEAT))),
-                Cell::from(Line::from(repeat.to_string())),
-                Cell::from(Line::from("times")),
+                Cell::from(Line::from(prefix::REPEAT)).style(prefix_style),
+                Cell::from(Line::from("Repeat")).style(text_style),
+                Cell::from(Line::from(repeat.to_string())).style(text_style),
+                Cell::from(Line::from("times")).style(text_style),
             ])],
             [
-                Constraint::Length(layout::PREFIX_WIDTH + 7),
+                Constraint::Length(layout::PREFIX_WIDTH),
+                Constraint::Length(6),
                 Constraint::Length(repeat_value_char_length),
                 Constraint::Fill(1),
             ],
@@ -234,7 +260,7 @@ impl SessionEditWidget {
                 setblock_table_state
             }
             SessionEntry::NonSet(NonSetEntry::Repeat) => {
-                col_idx = 1;
+                col_idx = 2;
                 repeat_table_state
             }
             SessionEntry::Set(SetEntry::Intermission) => intermission_table_state,
@@ -242,14 +268,5 @@ impl SessionEditWidget {
         };
 
         table.select_cell(Some((row_idx, col_idx)));
-    }
-
-    pub fn get_block() -> Block<'static> {
-        Block::default()
-            .border_style(Style::default())
-            .border_type(BorderType::Rounded)
-            .borders(Borders::ALL)
-            .merge_borders(MergeStrategy::Fuzzy)
-            .padding(Padding::horizontal(layout::BLOCK_HORIZONTAL_PADDING))
     }
 }

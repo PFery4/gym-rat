@@ -1,5 +1,14 @@
 use tokio::time::Duration;
 
+pub mod colour {
+    pub const BORDER: &str = "#FFFFFF";
+    pub const HEADER: &str = "#FFFFFF";
+    pub const PREFIX: &str = "#FFFFFF";
+    pub const TEXT: &str = "#FFFFFF";
+    pub const CLOCK: &str = "#FFFFFF";
+    pub const BACKGROUND: &str = "#000000";
+}
+
 pub mod event {
     /// The frequency at which tick events are emitted.
     pub const TICK_FPS: f64 = 30.0;

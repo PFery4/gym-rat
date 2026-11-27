@@ -5,6 +5,7 @@ use crate::{
         session_file::SessionFile,
         session_file_handler::{HandleFile, HandleSessionFile},
     },
+    ui::colour_scheme::ColourScheme,
 };
 use color_eyre::eyre;
 use ratatui::widgets::TableState;
@@ -89,9 +90,23 @@ pub struct SessionListWidget {
     session_files: Vec<SessionFile>,
     default_session_file: DefaultSessionFile,
     state: SessionListWidgetState,
+    colour_scheme: ColourScheme,
 }
 
 impl SessionListWidget {
+    pub fn try_new(
+        directories_config: &DirectoriesConfig,
+        colour_scheme: &ColourScheme,
+    ) -> eyre::Result<Self> {
+        Ok(Self {
+            dir_config: directories_config.clone(),
+            session_files: directories_config.list_valid_session_files()?,
+            default_session_file: directories_config.get_default_session_file()?,
+            state: SessionListWidgetState::default(),
+            colour_scheme: colour_scheme.clone(),
+        })
+    }
+
     pub fn get_dir_config(&self) -> &DirectoriesConfig {
         &self.dir_config
     }
@@ -159,18 +174,5 @@ impl SessionListWidget {
 
         session_file.try_save()?;
         Ok(())
-    }
-}
-
-impl TryFrom<&DirectoriesConfig> for SessionListWidget {
-    type Error = eyre::Report;
-
-    fn try_from(value: &DirectoriesConfig) -> Result<Self, Self::Error> {
-        Ok(Self {
-            dir_config: value.clone(),
-            session_files: value.list_valid_session_files()?,
-            default_session_file: value.get_default_session_file()?,
-            state: SessionListWidgetState::default(),
-        })
     }
 }

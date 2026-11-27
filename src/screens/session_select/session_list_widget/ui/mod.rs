@@ -1,8 +1,12 @@
-use ratatui::widgets::{BorderType, Clear, StatefulWidget, Widget};
+use ratatui::{
+    style::Style,
+    symbols::merge::MergeStrategy,
+    widgets::{Block, BorderType, Borders, Padding, StatefulWidget, Widget},
+};
 
 use crate::{
     screens::session_select::session_list_widget::SessionListWidget,
-    ui::{popup::PopupBlock, tab_widget::TabWidget},
+    ui::{self, popup::PopupBlock, tab_widget::TabWidget},
 };
 
 mod contents;
@@ -20,11 +24,30 @@ impl Widget for &mut SessionListWidget {
             default_session_area,
         ] = SessionListWidget::get_layout_areas(area);
 
-        let session_list_block = SessionListWidget::get_block();
+        let [border_style, header_style, prefix_style, text_style] = [
+            self.colour_scheme.border_colour,
+            self.colour_scheme.header_colour,
+            self.colour_scheme.prefix_colour,
+            self.colour_scheme.text_colour,
+        ]
+        .map(|colour| {
+            Style::new()
+                .fg(colour)
+                .bg(self.colour_scheme.background_colour)
+        });
+
+        let session_list_block = Block::new()
+            .border_type(BorderType::Rounded)
+            .borders(Borders::ALL)
+            .merge_borders(MergeStrategy::Fuzzy)
+            .border_style(border_style)
+            .padding(Padding::horizontal(layout::BLOCK_HORIZONTAL_PADDING));
 
         let session_list_tab = TabWidget::from("Sessions")
             .border_type(BorderType::Rounded)
-            .offset(layout::TAB_LEFT_OFFSET);
+            .offset(layout::TAB_LEFT_OFFSET)
+            .style(header_style)
+            .border_style(border_style);
 
         let session_list_prefixes = SessionListWidget::get_session_list_prefixes(
             self.session_files.len(),
@@ -36,12 +59,21 @@ impl Widget for &mut SessionListWidget {
             &self.session_files,
             session_list_prefixes,
             session_list_area.width,
+            text_style,
+            prefix_style,
         );
 
-        let default_session_block = SessionListWidget::get_block();
+        let default_session_block = Block::new()
+            .border_type(BorderType::Rounded)
+            .borders(Borders::ALL)
+            .merge_borders(MergeStrategy::Fuzzy)
+            .border_style(border_style)
+            .padding(Padding::horizontal(layout::BLOCK_HORIZONTAL_PADDING));
         let default_session_content = SessionListWidget::get_default_session_button(
             SessionListWidget::get_default_session_button_prefix(&self.state),
             default_session_area.width,
+            text_style,
+            prefix_style,
         );
 
         session_list_block.render(session_list_block_area, buf);
@@ -65,10 +97,11 @@ impl Widget for &mut SessionListWidget {
                 &session_list_area,
                 &self.state.session_list_state,
             );
-            let popup_block = PopupBlock::default();
-            let popup_content = SessionListWidget::get_delete_session_popup_content();
+            let popup_block = PopupBlock::default().border_style(border_style);
+            let popup_content =
+                SessionListWidget::get_delete_session_popup_content().style(text_style);
 
-            Clear.render(popup_block_area, buf);
+            ui::clear_content_inside_area(popup_block_area, buf);
             popup_block.render(popup_block_area, buf);
             popup_content.render(popup_area, buf);
         }

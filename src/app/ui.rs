@@ -58,6 +58,8 @@ impl Widget for &mut App {
     // - https://docs.rs/ratatui/latest/ratatui/widgets/index.html
     // - https://github.com/ratatui/ratatui/tree/master/examples
     fn render(self, area: Rect, buf: &mut Buffer) {
+        buf.set_style(area, Style::new().bg(self.colour_scheme.background_colour));
+
         if area.width < MINIMUM_WIDTH || area.height < MINIMUM_HEIGHT {
             render_window_size_warning(area, buf);
             return ();

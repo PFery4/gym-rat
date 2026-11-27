@@ -4,7 +4,7 @@ use std::{fs, path::Path};
 use tokio::time::Duration;
 use toml_edit::DocumentMut;
 
-use crate::config::{defaults, sound_config};
+use crate::config::{colour_config, defaults, sound_config};
 use crate::serde::deserialize_duration_from_secs;
 
 const CONFIG_FILE_NAME: &str = "config.toml";
@@ -17,6 +17,7 @@ pub struct AppConfig {
     pub ff_rb_duration: Duration,
     #[serde(deserialize_with = "deserialize_duration_from_secs")]
     pub init_delay_duration: Duration,
+    pub colour_config: colour_config::ColourConfig,
     pub sound_config: sound_config::SoundConfig,
 }
 
@@ -26,6 +27,7 @@ impl Default for AppConfig {
             tick_fps: defaults::event::TICK_FPS,
             ff_rb_duration: defaults::timer::FF_RB_DURATION,
             init_delay_duration: defaults::session::INITIAL_DELAY,
+            colour_config: colour_config::ColourConfig::default(),
             sound_config: sound_config::SoundConfig::default(),
         }
     }

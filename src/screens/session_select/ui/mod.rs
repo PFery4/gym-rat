@@ -7,7 +7,7 @@ use crate::{
 };
 use ratatui::{
     layout::{Constraint, Flex, Layout, Rect},
-    widgets::{Block, Clear, Paragraph, Widget},
+    widgets::{Block, Paragraph, Widget},
 };
 
 pub mod layout;
@@ -36,7 +36,7 @@ impl Widget for &mut SessionSelectScreen {
                 hint_text.as_bytes().iter().filter(|&&c| c == b'\n').count() as u16 + 1;
             let bottom_area = Rect::new(0, area.height - text_height, area.width, text_height);
 
-            Clear.render(bottom_area, buf);
+            ui::clear_content_inside_area(bottom_area, buf);
             let hint_paragraph = Paragraph::new(hint_text).block(command_hint_block);
             hint_paragraph.render(bottom_area, buf);
         }

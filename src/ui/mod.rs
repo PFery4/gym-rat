@@ -1,5 +1,11 @@
+use ratatui::{
+    buffer::{Buffer, Cell},
+    layout::Rect,
+    style::Modifier,
+};
 use unicode_segmentation::UnicodeSegmentation;
 
+pub mod colour_scheme;
 pub mod popup;
 pub mod tab_widget;
 
@@ -20,4 +26,24 @@ pub fn trim_to_character_limit(msg: &str, char_limit: usize) -> String {
     } else {
         msg[..char_limit - TRAILING_SUSPENSION_CHAR_COUNT].to_string() + TRAILING_SUSPENSION
     }
+}
+
+pub fn clear_cell_content(cell: &mut Cell) -> () {
+    cell.set_symbol(" ");
+    cell.modifier = Modifier::empty();
+}
+
+pub fn apply_to_area<F>(area: Rect, buf: &mut Buffer, predicate: F)
+where
+    F: Fn(&mut Cell) -> (),
+{
+    for x in area.left()..area.right() {
+        for y in area.top()..area.bottom() {
+            predicate(&mut buf[(x, y)]);
+        }
+    }
+}
+
+pub fn clear_content_inside_area(area: Rect, buf: &mut Buffer) {
+    apply_to_area(area, buf, clear_cell_content);
 }

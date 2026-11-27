@@ -7,11 +7,9 @@ pub use crate::screens::session_select::ui::layout::{
     MARGIN_BLOCK_HEIGHT, TAB_HEIGHT, TAB_LEFT_OFFSET,
 };
 use crate::{
-    screens::session_select::{
-        session_edit_widget::{
-            NonSetEntry, SessionEditState, SessionEditWidget, SessionEntry, SetEntry, SetField,
-        },
-        ui::layout as session_select_ui_layout,
+    screens::session_select::session_edit_widget::{
+        NonSetEntry, SessionEditState, SessionEditWidget, SessionEntry, SetEntry, SetField,
+        ui::layout,
     },
     session::Session,
 };
@@ -70,7 +68,7 @@ impl SessionEditWidget {
             end_set_block_area,
             summary_info_block_area,
         ]
-        .map(|block_area| session_select_ui_layout::get_inner_content_area(block_area))
+        .map(|block_area| block_area.inner(Margin::new(layout::BLOCK_HORIZONTAL_PADDING + 1, 1)))
         .map(|block_area| block_area.resize(Size::new(block_area.width, 1)));
 
         let [
@@ -157,7 +155,7 @@ impl SessionEditWidget {
 
         [
             content_area,
-            session_select_ui_layout::get_outer_block_area(content_area),
+            content_area.outer(Margin::new(layout::BLOCK_HORIZONTAL_PADDING + 1, 1)),
         ]
     }
 }

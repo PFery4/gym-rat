@@ -1,9 +1,8 @@
 use ratatui::{
     layout::Constraint,
     style::Style,
-    symbols::merge::MergeStrategy,
     text::Line,
-    widgets::{Block, BorderType, Borders, Cell, Padding, Paragraph, Row, Table},
+    widgets::{Cell, Paragraph, Row, Table},
 };
 
 use crate::{
@@ -19,8 +18,8 @@ pub mod prefix {
     pub const MIDDLE_ITEM: &str = "├─";
     pub const LAST_ITEM: &str = "╰─";
 
-    pub const DEFAULT_UNSELECTED: &str = " •";
-    pub const DEFAULT_SELECTED: &str = " ●";
+    pub const DEFAULT_UNSELECTED: &str = "╶─";
+    pub const DEFAULT_SELECTED: &str = "╺━";
 }
 
 const DEFAULT_SESSION_DESCRIPTION: &str = "Default Session";
@@ -43,13 +42,16 @@ impl SessionListWidget {
         session_file: &'a SessionFile,
         prefix: &'a str,
         row_width: u16,
+        text_style: Style,
+        prefix_style: Style,
     ) -> Row<'a> {
         Row::new(vec![
-            Cell::from(Line::from(prefix)),
+            Cell::from(Line::from(prefix)).style(prefix_style),
             Cell::from(Line::from(ui::trim_to_character_limit(
                 session_file.get_session_title().get_title(),
                 (row_width - layout::PREFIX_WIDTH - 1) as usize,
-            ))),
+            )))
+            .style(text_style),
         ])
     }
 
@@ -57,10 +59,18 @@ impl SessionListWidget {
         session_files: &'a Vec<SessionFile>,
         prefixes: Vec<&'a str>,
         row_width: u16,
+        text_style: Style,
+        prefix_style: Style,
     ) -> Table<'a> {
         Table::new(
             std::iter::zip(session_files.iter(), prefixes.iter()).map(|(session_file, prefix)| {
-                Self::get_session_list_row(session_file, prefix, row_width)
+                Self::get_session_list_row(
+                    session_file,
+                    prefix,
+                    row_width,
+                    text_style,
+                    prefix_style,
+                )
             }),
             [
                 Constraint::Length(layout::PREFIX_WIDTH),
@@ -77,14 +87,20 @@ impl SessionListWidget {
         }
     }
 
-    pub fn get_default_session_button<'a>(prefix: &'a str, row_width: u16) -> Table<'a> {
+    pub fn get_default_session_button<'a>(
+        prefix: &'a str,
+        row_width: u16,
+        text_style: Style,
+        prefix_style: Style,
+    ) -> Table<'a> {
         Table::new(
             [Row::new(vec![
-                Cell::from(Line::from(prefix)),
+                Cell::from(Line::from(prefix)).style(prefix_style),
                 Cell::from(Line::from(ui::trim_to_character_limit(
                     DEFAULT_SESSION_DESCRIPTION,
                     (row_width - layout::PREFIX_WIDTH - 1) as usize,
-                ))),
+                )))
+                .style(text_style),
             ])],
             [
                 Constraint::Length(layout::PREFIX_WIDTH),
@@ -103,14 +119,5 @@ impl SessionListWidget {
             SessionListWidgetMode::BrowseSessionList => {}
             SessionListWidgetMode::DefaultSession => {}
         }
-    }
-
-    pub fn get_block() -> Block<'static> {
-        Block::default()
-            .border_style(Style::default())
-            .border_type(BorderType::Rounded)
-            .borders(Borders::ALL)
-            .merge_borders(MergeStrategy::Fuzzy)
-            .padding(Padding::horizontal(layout::BLOCK_HORIZONTAL_PADDING))
     }
 }

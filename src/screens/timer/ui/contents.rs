@@ -6,9 +6,8 @@ use crate::{
 use ratatui::{
     layout::Constraint,
     style::{Color, Style, Stylize},
-    symbols::merge::MergeStrategy,
     text::{Line, Text},
-    widgets::{Block, BorderType, Borders, Cell, Padding, Paragraph, Row, Table},
+    widgets::{Block, Borders, Cell, Paragraph, Row, Table},
 };
 use tokio::time::Duration;
 
@@ -63,11 +62,13 @@ impl CountDownTimerScreen {
 
     pub fn get_sub_minute_nums_displays(
         duration_display: &DurationDisplay,
+        clock_style: Style,
     ) -> [Paragraph<'static>; 5] {
         let [s_par, ss_par] = duration_display.get_seconds().map(|digit| {
             CountDownTimerScreen::get_num_display_paragraph(seven_segment_display::get_num_string(
                 &digit,
             ))
+            .style(clock_style)
         });
 
         let [_ms, cs, ds] = duration_display.get_millis();
@@ -75,24 +76,31 @@ impl CountDownTimerScreen {
             CountDownTimerScreen::get_num_display_paragraph(seven_segment_display::get_num_string(
                 &digit,
             ))
+            .style(clock_style)
         });
 
         let sep = CountDownTimerScreen::get_num_display_paragraph(
             seven_segment_display::SECOND_SEPARATOR,
-        );
+        )
+        .style(clock_style);
         [ss_par, s_par, sep, ds_par, cs_par]
     }
 
-    pub fn get_minute_nums_displays(duration_display: &DurationDisplay) -> [Paragraph<'static>; 3] {
+    pub fn get_minute_nums_displays(
+        duration_display: &DurationDisplay,
+        clock_style: Style,
+    ) -> [Paragraph<'static>; 3] {
         let [m_par, mm_par] = duration_display.get_minutes().map(|digit| {
             CountDownTimerScreen::get_num_display_paragraph(seven_segment_display::get_num_string(
                 &digit,
             ))
+            .style(clock_style)
         });
 
         let sep = CountDownTimerScreen::get_num_display_paragraph(
             seven_segment_display::MINUTE_SEPARATOR,
-        );
+        )
+        .style(clock_style);
         [mm_par, m_par, sep]
     }
 
@@ -150,14 +158,5 @@ impl CountDownTimerScreen {
             )
             .fg(Color::White)
             .centered()
-    }
-
-    pub fn get_block() -> Block<'static> {
-        Block::default()
-            .border_style(Style::default())
-            .border_type(BorderType::Rounded)
-            .borders(Borders::ALL)
-            .merge_borders(MergeStrategy::Fuzzy)
-            .padding(Padding::horizontal(1))
     }
 }

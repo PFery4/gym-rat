@@ -3,6 +3,7 @@ use color_eyre::eyre;
 use crate::config::{app_config::AppConfig, directories_config::DirectoriesConfig};
 
 pub mod app_config;
+pub mod colour_config;
 pub mod defaults;
 pub mod directories_config;
 pub mod sound_config;

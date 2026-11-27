@@ -1,5 +1,6 @@
-use crate::session::{
-    default_session_file::DefaultSessionFile, session_file_handler::HandleSessionFile,
+use crate::{
+    session::{default_session_file::DefaultSessionFile, session_file_handler::HandleSessionFile},
+    ui::colour_scheme::ColourScheme,
 };
 
 pub mod event_handling;
@@ -125,14 +126,24 @@ pub enum ErrorWarning {
     DurationError,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct SessionEditWidget {
     session_file: Option<Box<dyn HandleSessionFile>>,
     state: Option<SessionEditState>,
     show_error_warning: Option<ErrorWarning>,
+    colour_scheme: ColourScheme,
 }
 
 impl SessionEditWidget {
+    pub fn new(colour_scheme: &ColourScheme) -> Self {
+        Self {
+            session_file: None,
+            state: None,
+            show_error_warning: None,
+            colour_scheme: colour_scheme.clone(),
+        }
+    }
+
     fn session_file_is_saved(&self) -> bool {
         match &self.session_file {
             Some(session_file) => session_file.is_saved(),

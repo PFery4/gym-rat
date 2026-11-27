@@ -1,10 +1,11 @@
 use color_eyre::eyre;
 
 use crate::{
-    config::directories_config::DirectoriesConfig,
+    config::{colour_config::ColourConfig, directories_config::DirectoriesConfig},
     screens::session_select::{
         session_edit_widget::SessionEditWidget, session_list_widget::SessionListWidget,
     },
+    ui::colour_scheme::ColourScheme,
 };
 
 pub mod event_handling;
@@ -28,6 +29,20 @@ pub struct SessionSelectScreen {
 }
 
 impl SessionSelectScreen {
+    pub fn try_new(
+        directories_config: &DirectoriesConfig,
+        colour_config: &ColourConfig,
+    ) -> eyre::Result<Self> {
+        let colour_scheme = ColourScheme::try_from(colour_config)?;
+
+        Ok(Self {
+            state: ScreenState::default(),
+            session_list_widget: SessionListWidget::try_new(directories_config, &colour_scheme)?,
+            session_edit_widget: SessionEditWidget::new(&colour_scheme),
+            show_hints: false,
+        })
+    }
+
     pub fn load_selected_session_into_display_widget(&mut self) {
         match self.session_list_widget.get_selected_session_file() {
             Some(session_file) => {
@@ -38,18 +53,5 @@ impl SessionSelectScreen {
                 self.session_edit_widget.reset_session_file();
             }
         }
-    }
-}
-
-impl TryFrom<&DirectoriesConfig> for SessionSelectScreen {
-    type Error = eyre::Report;
-
-    fn try_from(value: &DirectoriesConfig) -> Result<Self, Self::Error> {
-        Ok(Self {
-            state: ScreenState::default(),
-            session_list_widget: SessionListWidget::try_from(value)?,
-            session_edit_widget: SessionEditWidget::default(),
-            show_hints: false,
-        })
     }
 }

@@ -1,8 +1,9 @@
 use ratatui::{
     layout::Rect,
+    style::Style,
     symbols::border,
     text::Span,
-    widgets::{BorderType, Clear, Widget},
+    widgets::{Block, BorderType, Widget},
 };
 
 use crate::ui;
@@ -11,6 +12,8 @@ pub struct TabWidget<'a> {
     title: &'a str,
     offset: u16,
     border_set: border::Set<'a>,
+    style: Style,
+    border_style: Style,
 }
 
 impl<'a> TabWidget<'a> {
@@ -21,6 +24,16 @@ impl<'a> TabWidget<'a> {
 
     pub const fn border_type(mut self, border_type: BorderType) -> Self {
         self.border_set = border_type.to_border_set();
+        self
+    }
+
+    pub const fn style(mut self, style: Style) -> Self {
+        self.style = style;
+        self
+    }
+
+    pub const fn border_style(mut self, border_style: Style) -> Self {
+        self.border_style = border_style;
         self
     }
 
@@ -44,6 +57,8 @@ impl<'a> From<&'a str> for TabWidget<'a> {
             title: value,
             offset: 0,
             border_set: BorderType::Plain.to_border_set(),
+            style: Style::default(),
+            border_style: Style::default(),
         }
     }
 }
@@ -64,10 +79,15 @@ impl<'a> Widget for &TabWidget<'a> {
 
         let text_area = Rect::new(x_left + 2, y_bottom, text_width, 1);
 
-        Clear.render(area, buf);
+        ui::clear_content_inside_area(area, buf);
+        Block::new().style(self.style).render(area, buf);
 
-        buf[(x_left, y_top)].set_symbol(self.border_set.top_left);
-        buf[(x_left, y_bottom)].set_symbol(self.border_set.bottom_right);
+        buf[(x_left, y_top)]
+            .set_symbol(self.border_set.top_left)
+            .set_style(self.border_style);
+        buf[(x_left, y_bottom)]
+            .set_symbol(self.border_set.bottom_right)
+            .set_style(self.border_style);
 
         buf.set_span(
             x_left + 1,
@@ -76,13 +96,18 @@ impl<'a> Widget for &TabWidget<'a> {
                 self.border_set
                     .horizontal_top
                     .repeat(tab_top_width as usize),
-            ),
+            )
+            .style(self.border_style),
             tab_top_width,
         );
-        let text_line = Span::raw(self.title).into_centered_line();
+        let text_line = Span::raw(self.title).into_centered_line().style(self.style);
         text_line.render(text_area, buf);
 
-        buf[(x_right, y_top)].set_symbol(self.border_set.top_right);
-        buf[(x_right, y_bottom)].set_symbol(self.border_set.bottom_left);
+        buf[(x_right, y_top)]
+            .set_symbol(self.border_set.top_right)
+            .set_style(self.border_style);
+        buf[(x_right, y_bottom)]
+            .set_symbol(self.border_set.bottom_left)
+            .set_style(self.border_style);
     }
 }

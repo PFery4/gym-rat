@@ -6,8 +6,11 @@ use crate::{
 use ratatui::{
     layout::Rect,
     style::Style,
+    symbols::merge::MergeStrategy,
     text::Line,
-    widgets::{BorderType, Clear, Paragraph, StatefulWidget, TableState, Widget, Wrap},
+    widgets::{
+        Block, BorderType, Borders, Padding, Paragraph, StatefulWidget, TableState, Widget, Wrap,
+    },
 };
 
 mod contents;
@@ -42,13 +45,32 @@ impl Widget for &SessionEditWidget {
             summary_info_area,
         ] = SessionEditWidget::get_layout_areas(area, session);
 
+        let [border_style, header_style, prefix_style, text_style] = [
+            self.colour_scheme.border_colour,
+            self.colour_scheme.header_colour,
+            self.colour_scheme.prefix_colour,
+            self.colour_scheme.text_colour,
+        ]
+        .map(|colour| {
+            Style::new()
+                .fg(colour)
+                .bg(self.colour_scheme.background_colour)
+        });
+
         let [
             start_set_block,
             setblock_block,
             intermission_block,
             end_set_block,
             summary_info_block,
-        ] = core::array::from_fn(|_| SessionEditWidget::get_block());
+        ] = core::array::from_fn(|_| {
+            Block::new()
+                .border_type(BorderType::Rounded)
+                .borders(Borders::ALL)
+                .merge_borders(MergeStrategy::Fuzzy)
+                .border_style(border_style)
+                .padding(Padding::horizontal(layout::BLOCK_HORIZONTAL_PADDING))
+        });
 
         let [start_set_tab, setblock_tab, intermission_tab, end_set_tab] = [
             contents::description::START_SET,
@@ -60,6 +82,8 @@ impl Widget for &SessionEditWidget {
             TabWidget::from(tab_name)
                 .offset(layout::TAB_LEFT_OFFSET)
                 .border_type(BorderType::Rounded)
+                .style(header_style)
+                .border_style(border_style)
         });
 
         let [
@@ -81,6 +105,8 @@ impl Widget for &SessionEditWidget {
             session.get_start_set(),
             start_set_prefix,
             start_set_area.width,
+            text_style,
+            prefix_style,
         );
         let mut start_set_table_state = TableState::default();
 
@@ -88,6 +114,8 @@ impl Widget for &SessionEditWidget {
             session.get_setblock().get_sets(),
             sets_prefixes,
             sets_area.width,
+            text_style,
+            prefix_style,
         );
         let mut setblock_table_state = TableState::default();
 
@@ -95,20 +123,28 @@ impl Widget for &SessionEditWidget {
             session.get_end_set(),
             end_set_prefix,
             end_set_area.width,
+            text_style,
+            prefix_style,
         );
         let mut end_set_table_state = TableState::default();
 
-        let repeat_table = SessionEditWidget::get_repeat_table(session.get_setblock().get_repeat());
+        let repeat_table = SessionEditWidget::get_repeat_table(
+            session.get_setblock().get_repeat(),
+            text_style,
+            prefix_style,
+        );
         let mut repeat_table_state = TableState::default();
 
         let intermission_table = SessionEditWidget::get_optional_set_table(
             session.get_setblock().get_intermission(),
             intermission_prefix,
             intermission_area.width,
+            text_style,
+            prefix_style,
         );
         let mut intermission_table_state = TableState::default();
 
-        let summary_info_table = SessionEditWidget::get_summary_table(session);
+        let summary_info_table = SessionEditWidget::get_summary_table(session).style(text_style);
 
         if let Some(edit_state) = &self.state {
             SessionEditWidget::select_entry_and_field(
@@ -127,17 +163,26 @@ impl Widget for &SessionEditWidget {
                 file.get_session_title(),
                 title_prefix,
                 title_area.width,
+                text_style,
+                prefix_style,
             );
 
-            let title_block = SessionEditWidget::get_block();
+            let title_block = Block::new()
+                .border_type(BorderType::Rounded)
+                .borders(Borders::ALL)
+                .merge_borders(MergeStrategy::Fuzzy)
+                .border_style(border_style)
+                .padding(Padding::horizontal(layout::BLOCK_HORIZONTAL_PADDING));
 
             let title_tab = TabWidget::from(contents::description::TITLE)
                 .offset(layout::TAB_LEFT_OFFSET)
-                .border_type(BorderType::Rounded);
+                .border_type(BorderType::Rounded)
+                .style(header_style)
+                .border_style(border_style);
 
-            StatefulWidget::render(title_table, title_area, buf, &mut title_table_state);
             title_block.render(title_block_area, buf);
             title_tab.render_from_block_area(title_block_area, buf);
+            StatefulWidget::render(title_table, title_area, buf, &mut title_table_state);
         }
 
         StatefulWidget::render(
@@ -150,7 +195,9 @@ impl Widget for &SessionEditWidget {
         start_set_tab.render_from_block_area(start_set_block_area, buf);
 
         for y_coord in sets_area.top()..repeat_area.top() {
-            buf[(sets_area.left(), y_coord)].set_symbol(contents::SETBLOCK_REPEAT_LIST_LINK);
+            buf[(sets_area.left(), y_coord)]
+                .set_symbol(contents::SETBLOCK_REPEAT_LIST_LINK)
+                .set_style(prefix_style);
         }
         StatefulWidget::render(setblock_table, sets_area, buf, &mut setblock_table_state);
         StatefulWidget::render(repeat_table, repeat_area, buf, &mut repeat_table_state);
@@ -175,7 +222,7 @@ impl Widget for &SessionEditWidget {
 
         if let Some(edit_state) = &self.state {
             if let Some(string_buffer) = &edit_state.buffer {
-                let popup_widget = PopupBlock::default();
+                let popup_widget = PopupBlock::default().border_style(border_style);
                 let [buffer_area, popup_area] = SessionEditWidget::get_popup_area(
                     edit_state,
                     [
@@ -189,10 +236,11 @@ impl Widget for &SessionEditWidget {
                     ui::get_character_count(string_buffer) as u16,
                 );
 
-                Clear.render(popup_area, buf);
+                ui::clear_content_inside_area(popup_area, buf);
                 popup_widget.render(popup_area, buf);
                 Paragraph::new(Line::from(string_buffer.as_str()))
                     .wrap(Wrap { trim: true })
+                    .style(text_style)
                     .render(buffer_area, buf);
             }
         }
@@ -212,8 +260,7 @@ impl Widget for &SessionEditWidget {
                 indication_width,
                 1,
             );
-            let unsaved_indicator =
-                Paragraph::new(unsaved_indication).style(Style::default().italic());
+            let unsaved_indicator = Paragraph::new(unsaved_indication).style(text_style.italic());
 
             unsaved_indicator.render(unsaved_indicator_area, buf);
         }
