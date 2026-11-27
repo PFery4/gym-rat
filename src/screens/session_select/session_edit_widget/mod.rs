@@ -104,6 +104,7 @@ pub struct SessionEditState {
     entry: SessionEntry,
     field: SetField,
     buffer: Option<String>,
+    show_error_warning: Option<ErrorWarning>,
 }
 
 impl SessionEditState {
@@ -130,7 +131,6 @@ pub enum ErrorWarning {
 pub struct SessionEditWidget {
     session_file: Option<Box<dyn HandleSessionFile>>,
     state: Option<SessionEditState>,
-    show_error_warning: Option<ErrorWarning>,
     colour_scheme: ColourScheme,
 }
 
@@ -139,7 +139,6 @@ impl SessionEditWidget {
         Self {
             session_file: None,
             state: None,
-            show_error_warning: None,
             colour_scheme: colour_scheme.clone(),
         }
     }
@@ -171,6 +170,7 @@ impl SessionEditWidget {
                 entry,
                 field: SetField::default(),
                 buffer: None,
+                show_error_warning: None,
             });
         }
     }

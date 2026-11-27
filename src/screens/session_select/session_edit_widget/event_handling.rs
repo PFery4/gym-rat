@@ -113,7 +113,6 @@ fn handle_events_in_browse_mode<'a>(
 fn handle_events_in_edit_mode(
     session_edit_state: &mut SessionEditState,
     session_file: &mut Box<dyn HandleSessionFile>,
-    error_warning: &mut Option<ErrorWarning>,
     key_event: KeyEvent,
 ) {
     let buffer_content = session_edit_state.buffer.as_mut().expect(
@@ -138,12 +137,12 @@ fn handle_events_in_edit_mode(
                     NonSetEntry::Repeat => match buffer_content.parse::<usize>() {
                         Ok(repeat_value) => {
                             session.get_mut_setblock().set_repeat(repeat_value);
-                            *error_warning = None;
+                            session_edit_state.show_error_warning = None;
                             session_edit_state.buffer = None;
                         }
                         Err(_e) => {
                             buffer_content.clear();
-                            *error_warning = Some(ErrorWarning::RepeatError);
+                            session_edit_state.show_error_warning = Some(ErrorWarning::RepeatError);
                         }
                     },
                 },
@@ -182,12 +181,13 @@ fn handle_events_in_edit_mode(
                             Ok(seconds) => {
                                 let duration = Duration::from_secs(seconds);
                                 set_to_modify.set_duration(duration);
-                                *error_warning = None;
+                                session_edit_state.show_error_warning = None;
                                 session_edit_state.buffer = None;
                             }
                             Err(_e) => {
                                 buffer_content.clear();
-                                *error_warning = Some(ErrorWarning::DurationError);
+                                session_edit_state.show_error_warning =
+                                    Some(ErrorWarning::DurationError);
                             }
                         },
                     }
@@ -199,7 +199,7 @@ fn handle_events_in_edit_mode(
         }
         // Return to field browsing
         KeyCode::Esc => {
-            *error_warning = None;
+            session_edit_state.show_error_warning = None;
             session_edit_state.buffer = None;
         }
         KeyCode::Char(value) => {
@@ -218,13 +218,7 @@ impl SessionEditWidget {
         match &mut session_edit_state.buffer {
             // Edit a field
             Some(_) => {
-                let error_warning = &mut self.show_error_warning;
-                handle_events_in_edit_mode(
-                    session_edit_state,
-                    session_file,
-                    error_warning,
-                    key_event,
-                );
+                handle_events_in_edit_mode(session_edit_state, session_file, key_event);
                 None
             }
             // Browse fields
