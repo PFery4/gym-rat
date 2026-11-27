@@ -136,9 +136,8 @@ impl Widget for &CountDownTimerScreen {
             hint_paragraph.render(bottom_area, buf);
         }
 
-        if let Some(timer) = &self.initial_delay_timer
-            && timer.get_elapsed_duration() != Duration::ZERO
-            && self.get_current_timer().is_paused()
+        if self.get_current_timer().is_paused()
+            && self.get_current_timer().get_elapsed_duration() != Duration::ZERO
         {
             let paused_popup_block = Block::new()
                 .border_type(BorderType::Rounded)
