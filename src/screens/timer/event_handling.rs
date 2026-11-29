@@ -8,35 +8,41 @@ fn handle_events(
     countdown_timer_screen: &mut CountDownTimerScreen,
     key_event: KeyEvent,
 ) -> Option<AppEvent> {
-    let timer = match &mut countdown_timer_screen.initial_delay_timer {
-        Some(timr) => timr,
-        None => &mut countdown_timer_screen.timer,
-    };
-
     match key_event.code {
         KeyCode::Esc | KeyCode::Char('q') => {
             return Some(AppEvent::SwitchScreenEvent(NewScreenEvent::SessionSelect));
         }
         KeyCode::Char('l') | KeyCode::Right => {
-            timer.handle_event(TimerEvent::FastForward(
-                countdown_timer_screen.ff_rb_duration,
-            ));
+            let ff_duration = countdown_timer_screen.app_config.ff_rb_duration;
+            countdown_timer_screen
+                .get_mut_current_timer()
+                .handle_event(TimerEvent::FastForward(ff_duration));
             return None;
         }
         KeyCode::Char('h') | KeyCode::Left => {
-            timer.handle_event(TimerEvent::RollBack(countdown_timer_screen.ff_rb_duration));
+            let rb_duration = countdown_timer_screen.app_config.ff_rb_duration;
+            countdown_timer_screen
+                .get_mut_current_timer()
+                .handle_event(TimerEvent::RollBack(rb_duration));
             return None;
         }
         KeyCode::Char(' ' | 'p') => {
-            if timer.is_paused() {
-                timer.handle_event(TimerEvent::Resume);
+            if countdown_timer_screen.get_current_timer().is_paused() {
+                countdown_timer_screen
+                    .get_mut_current_timer()
+                    .handle_event(TimerEvent::Resume);
             } else {
-                timer.handle_event(TimerEvent::Pause);
+                countdown_timer_screen
+                    .get_mut_current_timer()
+                    .handle_event(TimerEvent::Pause);
             };
             return None;
         }
         KeyCode::Char('r') => {
-            timer.handle_event(TimerEvent::Reset);
+            countdown_timer_screen.timer.handle_event(TimerEvent::Pause);
+            countdown_timer_screen.timer.handle_event(TimerEvent::Reset);
+
+            countdown_timer_screen.instantiate_initial_delay_timer();
             return None;
         }
         _ => {
@@ -45,7 +51,7 @@ fn handle_events(
     };
 }
 
-impl KeyEventHandler for CountDownTimerScreen {
+impl<'a> KeyEventHandler for CountDownTimerScreen<'a> {
     fn handle_events(&mut self, key_event: KeyEvent) -> eyre::Result<Option<AppEvent>> {
         Ok(handle_events(self, key_event))
     }

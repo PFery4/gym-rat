@@ -1,8 +1,6 @@
 use crate::{
-    screens::timer::CountDownTimerScreen,
-    session::time_period::TimePeriod,
-    time::duration_display::DurationDisplay,
-    ui,
+    screens::timer::CountDownTimerScreen, session::time_period::TimePeriod,
+    time::duration_display::DurationDisplay, ui,
 };
 use ratatui::{
     buffer::Buffer,
@@ -16,7 +14,7 @@ use tokio::time::Duration;
 mod contents;
 pub mod layout;
 
-impl CountDownTimerScreen {
+impl<'a> CountDownTimerScreen<'a> {
     fn render_clock(&self, duration_to_display: Duration, clock_area: Rect, buf: &mut Buffer)
     where
         Self: Sized,
@@ -51,7 +49,7 @@ impl CountDownTimerScreen {
     }
 }
 
-impl Widget for &CountDownTimerScreen {
+impl<'a> Widget for &CountDownTimerScreen<'a> {
     fn render(self, area: Rect, buf: &mut Buffer)
     where
         Self: Sized,

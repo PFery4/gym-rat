@@ -18,7 +18,7 @@ pub mod ui;
 #[derive(Debug)]
 pub enum Screen<'a> {
     SessionSelect(SessionSelectScreen<'a>),
-    CountDownTimer(CountDownTimerScreen),
+    CountDownTimer(CountDownTimerScreen<'a>),
 }
 
 /// Application.

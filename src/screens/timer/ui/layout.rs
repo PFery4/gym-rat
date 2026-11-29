@@ -33,7 +33,7 @@ pub const TOTAL_WIDTH: u16 =
     seven_segment_display::TOTAL_DISPLAY_WIDTH + 2 * (timer_block::LEFT_RIGHT_MARGIN + 1);
 pub const TOTAL_HEIGHT: u16 = timer_block::HEIGHT + info_block::HEIGHT - 1;
 
-impl CountDownTimerScreen {
+impl<'a> CountDownTimerScreen<'a> {
     pub fn get_layout_areas(area: Rect) -> [Rect; 7] {
         let [timer_block_area, info_block_area] = Layout::vertical([
             Constraint::Length(timer_block::HEIGHT),

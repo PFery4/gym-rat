@@ -1,7 +1,5 @@
 use crate::{
-    screens::{
-        session_select::{SessionSelectScreen, session_edit_widget},
-    },
+    screens::session_select::{SessionSelectScreen, session_edit_widget},
     ui,
 };
 use ratatui::{

@@ -11,7 +11,7 @@ use ratatui::{
 };
 use tokio::time::Duration;
 
-impl CountDownTimerScreen {
+impl<'a> CountDownTimerScreen<'a> {
     pub fn get_remaining_duration_until_next_set(&self) -> Option<Duration> {
         self.sets_timestamps_w_inter
             .get(self.get_current_set_idx(false)?)
@@ -30,7 +30,7 @@ impl CountDownTimerScreen {
             .map(|set| set.get_name())
     }
 
-    pub fn get_ui_elements<'a>(&'a self) -> (Duration, &'a str, usize, &'a str) {
+    pub fn get_ui_elements<'b>(&'b self) -> (Duration, &'b str, usize, &'b str) {
         let (duration_to_display, current_set_msg, current_set_idx, next_set_msg) =
             match &self.initial_delay_timer {
                 Some(timer) => (
@@ -104,7 +104,7 @@ impl CountDownTimerScreen {
         [mm_par, m_par, sep]
     }
 
-    pub fn get_current_set_paragraph<'a>(current_set_msg: &'a str) -> Paragraph<'a> {
+    pub fn get_current_set_paragraph<'b>(current_set_msg: &'b str) -> Paragraph<'b> {
         Paragraph::new(current_set_msg.to_uppercase()).centered()
     }
 
@@ -149,7 +149,7 @@ impl CountDownTimerScreen {
         )
     }
 
-    pub fn get_num_display_paragraph<'a>(content: &'a str) -> Paragraph<'a> {
+    pub fn get_num_display_paragraph<'b>(content: &'b str) -> Paragraph<'b> {
         Paragraph::new(Text::styled(content, Style::default().bold()))
             .block(
                 Block::default()

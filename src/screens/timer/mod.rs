@@ -10,40 +10,44 @@ pub mod event_handling;
 pub mod seven_segment_display;
 pub mod ui;
 
+fn get_initial_delay_timer(initial_delay: Duration) -> Option<SimpleCountDownTimer> {
+    match initial_delay {
+        Duration::ZERO => None,
+        _ => Some(SimpleCountDownTimer::from(initial_delay)),
+    }
+}
+
 #[derive(Debug)]
-pub struct CountDownTimerScreen {
+pub struct CountDownTimerScreen<'a> {
+    app_config: &'a AppConfig,
     session: Session,
     timer: SimpleCountDownTimer,
     initial_delay_timer: Option<SimpleCountDownTimer>,
-    ff_rb_duration: Duration,
     sets_timestamps_w_inter: Vec<(Duration, Duration)>,
     sets_timestamps_wo_inter: Vec<(Duration, Duration)>,
     colour_scheme: ColourScheme,
 }
 
-impl CountDownTimerScreen {
-    pub fn new(session: Session, app_config: &AppConfig, colour_scheme: &ColourScheme) -> Self {
-        let initial_delay = app_config.init_delay_duration;
-        let ff_rb_duration = app_config.ff_rb_duration;
-
+impl<'a> CountDownTimerScreen<'a> {
+    pub fn new(session: Session, app_config: &'a AppConfig, colour_scheme: &ColourScheme) -> Self {
         let timer = SimpleCountDownTimer::from(session.get_total_duration());
-        let initial_delay_timer = if initial_delay != Duration::ZERO {
-            Some(SimpleCountDownTimer::from(initial_delay))
-        } else {
-            None
-        };
+        let initial_delay_timer = get_initial_delay_timer(app_config.init_delay_duration);
         let sets_timestamps_w_inter = Self::sets_timestamps(&session, true);
         let sets_timestamps_wo_inter = Self::sets_timestamps(&session, false);
 
         Self {
+            app_config,
             session,
             timer,
             initial_delay_timer,
-            ff_rb_duration,
             sets_timestamps_w_inter,
             sets_timestamps_wo_inter,
             colour_scheme: colour_scheme.clone(),
         }
+    }
+
+    fn instantiate_initial_delay_timer(&mut self) {
+        self.initial_delay_timer = get_initial_delay_timer(self.app_config.init_delay_duration);
     }
 
     fn sets_timestamps(
@@ -75,6 +79,13 @@ impl CountDownTimerScreen {
         match &self.initial_delay_timer {
             Some(timer) => timer,
             None => &self.timer,
+        }
+    }
+
+    fn get_mut_current_timer(&mut self) -> &mut SimpleCountDownTimer {
+        match &mut self.initial_delay_timer {
+            Some(timer) => timer,
+            None => &mut self.timer,
         }
     }
 
