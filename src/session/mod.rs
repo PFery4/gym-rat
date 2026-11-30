@@ -94,7 +94,7 @@ impl Session {
         self.end_set = None;
     }
 
-    pub fn iter(&self, skip_intermissions: bool) -> impl Iterator<Item = &Set> {
+    fn iter(&self, skip_intermissions: bool) -> impl Iterator<Item = &Set> {
         let mut iters: Vec<Box<dyn Iterator<Item = &Set>>> = vec![];
 
         if let Some(start_set) = self.get_start_set() {
