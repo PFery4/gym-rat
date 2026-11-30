@@ -43,6 +43,9 @@ fn handle_events_in_browse_mode<'a>(
                     SetEntry::Set(idx) => {
                         if session.get_setblock().get_sets().len() == 1 {
                             *error_warning = Some((ErrorWarning::NoSetsError, Instant::now()));
+                            session_edit_state.field = SetField::Name;
+                            // begin writing into a buffer
+                            session_edit_state.buffer = Some(String::default());
                         } else {
                             session.get_mut_setblock().get_mut_sets().remove(*idx);
                         }
