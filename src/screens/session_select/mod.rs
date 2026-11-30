@@ -1,7 +1,9 @@
 use color_eyre::eyre;
 
 use crate::{
-    config::{colour_config::ColourConfig, directories_config::DirectoriesConfig},
+    config::{
+        app_config::AppConfig, colour_config::ColourConfig, directories_config::DirectoriesConfig,
+    },
     screens::session_select::{
         session_edit_widget::SessionEditWidget, session_list_widget::SessionListWidget,
     },
@@ -24,11 +26,12 @@ pub enum ScreenState {
 pub struct SessionSelectScreen<'a> {
     state: ScreenState,
     session_list_widget: SessionListWidget<'a>,
-    session_edit_widget: SessionEditWidget,
+    session_edit_widget: SessionEditWidget<'a>,
 }
 
 impl<'a> SessionSelectScreen<'a> {
     pub fn try_new(
+        app_config: &'a AppConfig,
         directories_config: &'a DirectoriesConfig,
         colour_config: &ColourConfig,
     ) -> eyre::Result<Self> {
@@ -37,7 +40,7 @@ impl<'a> SessionSelectScreen<'a> {
         Ok(Self {
             state: ScreenState::default(),
             session_list_widget: SessionListWidget::try_new(directories_config, &colour_scheme)?,
-            session_edit_widget: SessionEditWidget::new(&colour_scheme),
+            session_edit_widget: SessionEditWidget::new(app_config, &colour_scheme),
         })
     }
 
@@ -51,5 +54,9 @@ impl<'a> SessionSelectScreen<'a> {
                 self.session_edit_widget.reset_session_file();
             }
         }
+    }
+
+    pub fn tick(&mut self) {
+        self.session_edit_widget.tick();
     }
 }

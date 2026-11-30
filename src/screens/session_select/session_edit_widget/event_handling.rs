@@ -10,7 +10,7 @@ use crate::{
         session_title::SessionTitle, set::Set,
     },
 };
-use tokio::time::Duration;
+use tokio::time::{Duration, Instant};
 
 pub enum SelectScreenEvent<'a> {
     SaveSessionFile(&'a Box<dyn HandleSessionFile>),
@@ -21,6 +21,7 @@ fn handle_events_in_browse_mode<'a>(
     session_edit_state: &mut SessionEditState,
     session_file: &'a mut Box<dyn HandleSessionFile>,
     key_event: KeyEvent,
+    error_warning: &mut Option<(ErrorWarning, Instant)>,
 ) -> Option<SelectScreenEvent<'a>> {
     match key_event.code {
         KeyCode::Char('q') | KeyCode::Esc => {
@@ -40,7 +41,11 @@ fn handle_events_in_browse_mode<'a>(
                         session.remove_start_set();
                     }
                     SetEntry::Set(idx) => {
-                        session.get_mut_setblock().get_mut_sets().remove(*idx);
+                        if session.get_setblock().get_sets().len() == 1 {
+                            *error_warning = Some((ErrorWarning::NoSetsError, Instant::now()));
+                        } else {
+                            session.get_mut_setblock().get_mut_sets().remove(*idx);
+                        }
                     }
                     SetEntry::EndSet => {
                         session.remove_end_set();
@@ -118,11 +123,12 @@ fn handle_events_in_browse_mode<'a>(
     return None;
 }
 
-fn handle_events_in_edit_mode(
+fn handle_events_in_edit_mode<'a>(
     session_edit_state: &mut SessionEditState,
     session_file: &mut Box<dyn HandleSessionFile>,
     key_event: KeyEvent,
-) -> Option<()> {
+    error_warning: &mut Option<(ErrorWarning, Instant)>,
+) -> Option<SelectScreenEvent<'a>> {
     let buffer_content = session_edit_state.buffer.as_mut()?;
 
     match key_event.code {
@@ -143,15 +149,13 @@ fn handle_events_in_edit_mode(
                             session_edit_state.buffer = None;
                         }
                         NonSetEntry::Repeat => match buffer_content.parse::<usize>() {
-                            Ok(repeat_value) => {
+                            Ok(repeat_value) if repeat_value != 0 => {
                                 session.get_mut_setblock().set_repeat(repeat_value);
-                                session_edit_state.show_error_warning = None;
                                 session_edit_state.buffer = None;
                             }
-                            Err(_e) => {
+                            _ => {
                                 buffer_content.clear();
-                                session_edit_state.show_error_warning =
-                                    Some(ErrorWarning::RepeatError);
+                                *error_warning = Some((ErrorWarning::RepeatError, Instant::now()));
                             }
                         },
                     };
@@ -186,16 +190,15 @@ fn handle_events_in_edit_mode(
                             session_edit_state.buffer = None;
                         }
                         SetField::Duration => match buffer_content.parse::<u64>() {
-                            Ok(seconds) => {
+                            Ok(seconds) if seconds != 0 => {
                                 let duration = Duration::from_secs(seconds);
                                 set_to_modify.set_duration(duration);
-                                session_edit_state.show_error_warning = None;
                                 session_edit_state.buffer = None;
                             }
-                            Err(_e) => {
+                            _ => {
                                 buffer_content.clear();
-                                session_edit_state.show_error_warning =
-                                    Some(ErrorWarning::DurationError);
+                                *error_warning =
+                                    Some((ErrorWarning::DurationError, Instant::now()));
                             }
                         },
                     }
@@ -206,7 +209,6 @@ fn handle_events_in_edit_mode(
         KeyCode::Backspace => {
             if buffer_content.len() == 0 {
                 // Return to field browsing
-                session_edit_state.show_error_warning = None;
                 session_edit_state.buffer = None;
             } else {
                 buffer_content.pop();
@@ -215,7 +217,6 @@ fn handle_events_in_edit_mode(
         }
         KeyCode::Esc => {
             // Return to field browsing
-            session_edit_state.show_error_warning = None;
             session_edit_state.buffer = None;
             None
         }
@@ -227,20 +228,28 @@ fn handle_events_in_edit_mode(
     }
 }
 
-impl SessionEditWidget {
+impl<'a> SessionEditWidget<'a> {
     pub fn handle_events(&mut self, key_event: KeyEvent) -> Option<SelectScreenEvent<'_>> {
         let session_edit_state = self.state.as_mut()?;
 
         let session_file = self.session_file.as_mut()?;
+        let error_warning = &mut self.error_warning;
 
         match &mut session_edit_state.buffer {
             // Edit a field
-            Some(_) => {
-                handle_events_in_edit_mode(session_edit_state, session_file, key_event)?;
-                None
-            }
+            Some(_) => handle_events_in_edit_mode(
+                session_edit_state,
+                session_file,
+                key_event,
+                error_warning,
+            ),
             // Browse fields
-            None => handle_events_in_browse_mode(session_edit_state, session_file, key_event),
+            None => handle_events_in_browse_mode(
+                session_edit_state,
+                session_file,
+                key_event,
+                error_warning,
+            ),
         }
     }
 }

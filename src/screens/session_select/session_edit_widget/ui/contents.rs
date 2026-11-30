@@ -7,8 +7,8 @@ use ratatui::{
 
 use crate::{
     screens::session_select::session_edit_widget::{
-        NonSetEntry, SessionEditState, SessionEditWidget, SessionEntry, SetEntry, SetField,
-        ui::layout,
+        ErrorWarning, NonSetEntry, SessionEditState, SessionEditWidget, SessionEntry, SetEntry,
+        SetField, ui::layout,
     },
     session::{Session, session_title::SessionTitle, set::Set, time_period::TimePeriod},
     time::duration_display::DurationDisplay,
@@ -27,6 +27,12 @@ pub mod description {
     pub const REPEAT_POSTAMBLE: &str = "times";
 }
 
+pub mod error {
+    pub const DURATION_ERROR_MSG: &str = "must be a number of seconds (greater than 0)";
+    pub const NO_SETS_ERROR_MSG: &str = "cannot have zero Sets";
+    pub const REPEAT_ERROR_MSG: &str = "must be a whole number (greater than 0)";
+}
+
 pub mod prefix {
     pub const UNSELECTED_ITEM: &str = "╶─";
     pub const SELECTED_ITEM: &str = "╺━";
@@ -37,14 +43,14 @@ pub mod prefix {
 
 pub const SETBLOCK_REPEAT_LIST_LINK: &str = "│";
 
-impl SessionEditWidget {
-    pub fn get_title_table<'a>(
-        session_title: &'a SessionTitle,
-        prefix: &'a str,
+impl<'a> SessionEditWidget<'a> {
+    pub fn get_title_table<'b>(
+        session_title: &'b SessionTitle,
+        prefix: &'b str,
         row_width: u16,
         text_style: Style,
         prefix_style: Style,
-    ) -> Table<'a> {
+    ) -> Table<'b> {
         Table::new(
             [Row::new([
                 Cell::from(Line::from(prefix)).style(prefix_style),
@@ -62,13 +68,13 @@ impl SessionEditWidget {
         .cell_highlight_style(text_style.reversed())
     }
 
-    fn get_set_table_row<'a>(
-        set: &'a Set,
-        prefix: &'a str,
+    fn get_set_table_row<'b>(
+        set: &'b Set,
+        prefix: &'b str,
         row_width: u16,
         text_style: Style,
         prefix_style: Style,
-    ) -> Row<'a> {
+    ) -> Row<'b> {
         Row::new(vec![
             Cell::from(Line::from(prefix)).style(prefix_style),
             Cell::from(Line::from(ui::trim_to_character_limit(
@@ -80,23 +86,23 @@ impl SessionEditWidget {
         ])
     }
 
-    pub fn get_set_table_prefixes<'a>(
+    pub fn get_set_table_prefixes<'b>(
         n_sets: usize,
-        first_prefix: &'a str,
-        other_prefix: &'a str,
-    ) -> Vec<&'a str> {
+        first_prefix: &'b str,
+        other_prefix: &'b str,
+    ) -> Vec<&'b str> {
         let mut sets_prefixes = (0..n_sets).map(|_| other_prefix).collect::<Vec<&str>>();
         sets_prefixes[0] = first_prefix;
         sets_prefixes
     }
 
-    pub fn get_sets_table<'a>(
-        sets: &'a Vec<Set>,
-        prefixes: Vec<&'a str>,
+    pub fn get_sets_table<'b>(
+        sets: &'b Vec<Set>,
+        prefixes: Vec<&'b str>,
         row_width: u16,
         text_style: Style,
         prefix_style: Style,
-    ) -> Table<'a> {
+    ) -> Table<'b> {
         Table::new(
             std::iter::zip(sets.iter(), prefixes.iter()).map(|(set, prefix)| {
                 Self::get_set_table_row(set, prefix, row_width, text_style, prefix_style)
@@ -155,13 +161,13 @@ impl SessionEditWidget {
         ]
     }
 
-    pub fn get_optional_set_table<'a>(
-        opt_set: Option<&'a Set>,
-        prefix: &'a str,
+    pub fn get_optional_set_table<'b>(
+        opt_set: Option<&'b Set>,
+        prefix: &'b str,
         row_width: u16,
         text_style: Style,
         prefix_style: Style,
-    ) -> Table<'a> {
+    ) -> Table<'b> {
         let table = match opt_set {
             Some(set) => Table::new(
                 [Self::get_set_table_row(
@@ -192,7 +198,7 @@ impl SessionEditWidget {
         table.cell_highlight_style(Style::default().reversed())
     }
 
-    pub fn get_summary_table<'a>(session: &'a Session) -> Table<'a> {
+    pub fn get_summary_table<'b>(session: &'b Session) -> Table<'b> {
         Table::new(
             [Row::new(vec![
                 Cell::from(Line::from(format!(
@@ -210,6 +216,19 @@ impl SessionEditWidget {
             .italic()],
             [Constraint::Min(10), Constraint::Min(30)],
         )
+    }
+
+    pub fn get_error_warning_msg(error_warning: &ErrorWarning, row_width: u16) -> Line<'static> {
+        let error_msg = match error_warning {
+            ErrorWarning::DurationError => error::DURATION_ERROR_MSG,
+            ErrorWarning::NoSetsError => error::NO_SETS_ERROR_MSG,
+            ErrorWarning::RepeatError => error::REPEAT_ERROR_MSG,
+        };
+        Line::from(ui::trim_to_character_limit(
+            &format!("!: {}", error_msg),
+            row_width as usize,
+        ))
+        .bold()
     }
 
     pub fn get_repeat_table(

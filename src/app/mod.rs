@@ -42,6 +42,7 @@ impl<'a> App<'a> {
     /// Constructs a new instance of [`App`].
     pub fn try_new(config: &'a Config) -> eyre::Result<Self> {
         let screen = Screen::SessionSelect(SessionSelectScreen::try_new(
+            config.get_app_config(),
             config.get_dir_config(),
             &config.get_app_config().colour_config,
         )?);
@@ -81,6 +82,7 @@ impl<'a> App<'a> {
                     AppEvent::SwitchScreenEvent(new_screen_event) => match new_screen_event {
                         NewScreenEvent::SessionSelect => {
                             self.screen = Screen::SessionSelect(SessionSelectScreen::try_new(
+                                self.config.get_app_config(),
                                 self.config.get_dir_config(),
                                 &self.config.get_app_config().colour_config,
                             )?)
@@ -129,12 +131,17 @@ impl<'a> App<'a> {
     /// The tick event is where you can update the state of your application with any logic that
     /// needs to be updated at a fixed frame rate. E.g. polling a server, updating an animation.
     fn tick(&mut self) {
-        if let Screen::CountDownTimer(countdowntimerscreen) = &mut self.screen {
-            let session_changes_sets = countdowntimerscreen.tick();
+        match &mut self.screen {
+            Screen::SessionSelect(selectionscreen) => {
+                selectionscreen.tick();
+            }
+            Screen::CountDownTimer(countdowntimerscreen) => {
+                let session_changes_sets = countdowntimerscreen.tick();
 
-            if session_changes_sets {
-                let audio_event = AppEvent::AudioEvent(AudioEvent::PlaySound);
-                self.events.send(audio_event);
+                if session_changes_sets {
+                    let audio_event = AppEvent::AudioEvent(AudioEvent::PlaySound);
+                    self.events.send(audio_event);
+                }
             }
         }
     }

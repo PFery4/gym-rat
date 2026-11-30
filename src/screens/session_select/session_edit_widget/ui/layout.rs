@@ -30,7 +30,7 @@ pub const MINIMUM_WIDGET_HEIGHT: u16 = 7 * BLOCK_OVERLAP_HEIGHT
 
 pub const MINIMUM_SETS_SHOWN: u16 = 5;
 
-impl SessionEditWidget {
+impl<'a> SessionEditWidget<'a> {
     pub fn get_layout_areas(area: Rect, session: &Session) -> [Rect; 14] {
         let sets_min_constraint =
             MINIMUM_SETS_SHOWN.min(session.get_setblock().get_sets().len() as u16);

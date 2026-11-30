@@ -1,4 +1,7 @@
+use tokio::time::Instant;
+
 use crate::{
+    config::app_config::AppConfig,
     session::{default_session_file::DefaultSessionFile, session_file_handler::HandleSessionFile},
     ui::colour_scheme::ColourScheme,
 };
@@ -104,7 +107,6 @@ pub struct SessionEditState {
     entry: SessionEntry,
     field: SetField,
     buffer: Option<String>,
-    show_error_warning: Option<ErrorWarning>,
 }
 
 impl SessionEditState {
@@ -122,23 +124,28 @@ impl SessionEditState {
 }
 
 #[derive(Debug)]
-enum ErrorWarning {
+pub enum ErrorWarning {
+    NoSetsError,
     RepeatError,
     DurationError,
 }
 
 #[derive(Debug)]
-pub struct SessionEditWidget {
+pub struct SessionEditWidget<'a> {
+    app_config: &'a AppConfig,
     session_file: Option<Box<dyn HandleSessionFile>>,
     state: Option<SessionEditState>,
+    error_warning: Option<(ErrorWarning, Instant)>,
     colour_scheme: ColourScheme,
 }
 
-impl SessionEditWidget {
-    pub fn new(colour_scheme: &ColourScheme) -> Self {
+impl<'a> SessionEditWidget<'a> {
+    pub fn new(app_config: &'a AppConfig, colour_scheme: &ColourScheme) -> Self {
         Self {
+            app_config,
             session_file: None,
             state: None,
+            error_warning: None,
             colour_scheme: colour_scheme.clone(),
         }
     }
@@ -170,12 +177,19 @@ impl SessionEditWidget {
                 entry,
                 field: SetField::default(),
                 buffer: None,
-                show_error_warning: None,
             });
         }
     }
 
     pub fn reset_edit_state(&mut self) {
         self.state = None;
+    }
+
+    pub fn tick(&mut self) {
+        if let Some((_, error_time)) = &self.error_warning
+            && Instant::now() > *error_time + self.app_config.error_msg_duration
+        {
+            self.error_warning = None;
+        }
     }
 }

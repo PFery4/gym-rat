@@ -16,7 +16,7 @@ use ratatui::{
 mod contents;
 pub mod layout;
 
-impl Widget for &SessionEditWidget {
+impl<'a> Widget for &SessionEditWidget<'a> {
     fn render(self, area: Rect, buf: &mut ratatui::prelude::Buffer)
     where
         Self: Sized,
@@ -217,7 +217,15 @@ impl Widget for &SessionEditWidget {
         end_set_block.render(end_set_block_area, buf);
         end_set_tab.render_from_block_area(end_set_block_area, buf);
 
-        Widget::render(summary_info_table, summary_info_area, buf);
+        if let Some((error_warning, _)) = &self.error_warning {
+            Widget::render(
+                SessionEditWidget::get_error_warning_msg(error_warning, summary_info_area.width),
+                summary_info_area,
+                buf,
+            );
+        } else {
+            Widget::render(summary_info_table, summary_info_area, buf);
+        }
         summary_info_block.render(summary_info_block_area, buf);
 
         if let Some(edit_state) = &self.state {

@@ -12,10 +12,9 @@ mod defaults {
 
     /// The frequency at which tick events are emitted.
     pub const TICK_FPS: f64 = 30.0;
-
     pub const INITIAL_DELAY: Duration = Duration::from_secs(5);
-
     pub const FF_RB_DURATION: Duration = Duration::from_secs(3);
+    pub const ERROR_MSG_DISPLAY_DURATION: Duration = Duration::from_secs(5);
 }
 
 const CONFIG_FILE_NAME: &str = "config.toml";
@@ -28,6 +27,8 @@ pub struct AppConfig {
     pub ff_rb_duration: Duration,
     #[serde(deserialize_with = "deserialize_duration_from_secs")]
     pub init_delay_duration: Duration,
+    #[serde(deserialize_with = "deserialize_duration_from_secs")]
+    pub error_msg_duration: Duration,
     pub colour_config: colour_config::ColourConfig,
     pub sound_config: sound_config::SoundConfig,
 }
@@ -38,6 +39,7 @@ impl Default for AppConfig {
             tick_fps: defaults::TICK_FPS,
             ff_rb_duration: defaults::FF_RB_DURATION,
             init_delay_duration: defaults::INITIAL_DELAY,
+            error_msg_duration: defaults::ERROR_MSG_DISPLAY_DURATION,
             colour_config: colour_config::ColourConfig::default(),
             sound_config: sound_config::SoundConfig::default(),
         }
@@ -64,6 +66,10 @@ impl From<&AppConfig> for toml_edit::Table {
         table.insert(
             "init_delay_duration",
             toml_edit::value(value.init_delay_duration.as_secs() as i64),
+        );
+        table.insert(
+            "error_msg_duration",
+            toml_edit::value(value.error_msg_duration.as_secs() as i64),
         );
         table.insert(
             "sound_config",
