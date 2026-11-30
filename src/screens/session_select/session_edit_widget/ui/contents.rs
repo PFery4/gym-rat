@@ -206,7 +206,7 @@ impl SessionEditWidget {
                 ),
             ])
             .italic()],
-            [Constraint::Percentage(50), Constraint::Percentage(50)],
+            [Constraint::Min(10), Constraint::Min(30)],
         )
     }
 
