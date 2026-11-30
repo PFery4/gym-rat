@@ -23,6 +23,8 @@ pub mod description {
     pub const END_SET: &str = "End Set";
     pub const ABSENT_SET: &str = "Nothing";
     pub const UNSAVED: &str = "*unsaved*";
+    pub const REPEAT_PREAMBLE: &str = "Repeat";
+    pub const REPEAT_POSTAMBLE: &str = "times";
 }
 
 pub mod prefix {
@@ -219,13 +221,13 @@ impl SessionEditWidget {
         Table::new(
             [Row::new(vec![
                 Cell::from(Line::from(prefix::REPEAT)).style(prefix_style),
-                Cell::from(Line::from("Repeat")).style(text_style),
+                Cell::from(Line::from(description::REPEAT_PREAMBLE)).style(text_style),
                 Cell::from(Line::from(repeat.to_string())).style(text_style),
-                Cell::from(Line::from("times")).style(text_style),
+                Cell::from(Line::from(description::REPEAT_POSTAMBLE)).style(text_style),
             ])],
             [
                 Constraint::Length(layout::PREFIX_WIDTH),
-                Constraint::Length(6),
+                Constraint::Length(layout::REPEAT_PREAMBLE_WIDTH),
                 Constraint::Length(repeat_value_char_length),
                 Constraint::Fill(1),
             ],

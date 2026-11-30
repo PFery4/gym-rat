@@ -15,6 +15,7 @@ use crate::{
 };
 
 pub const PREFIX_WIDTH: u16 = 2;
+pub const REPEAT_PREAMBLE_WIDTH: u16 = 6;
 
 pub const SET_TIME_DISPLAY_WIDTH: u16 = 5;
 
