@@ -122,10 +122,8 @@ fn handle_events_in_edit_mode(
     session_edit_state: &mut SessionEditState,
     session_file: &mut Box<dyn HandleSessionFile>,
     key_event: KeyEvent,
-) {
-    let buffer_content = session_edit_state.buffer.as_mut().expect(
-        "this function only ever gets called with an initialized buffer for session_edit_state",
-    );
+) -> Option<()> {
+    let buffer_content = session_edit_state.buffer.as_mut()?;
 
     match key_event.code {
         KeyCode::Enter => {
@@ -133,50 +131,52 @@ fn handle_events_in_edit_mode(
             let session = session_file.get_mut_session();
 
             match (&session_edit_state.entry, &session_edit_state.field) {
-                (SessionEntry::NonSet(non_set_entry), _) => match non_set_entry {
-                    NonSetEntry::Title => {
-                        if let Some(file) = session_file.as_any_mut().downcast_mut::<SessionFile>()
-                        {
-                            let new_title = SessionTitle::from(buffer_content.as_str());
-                            file.set_session_title(new_title);
-                        }
-                        session_edit_state.buffer = None;
-                    }
-                    NonSetEntry::Repeat => match buffer_content.parse::<usize>() {
-                        Ok(repeat_value) => {
-                            session.get_mut_setblock().set_repeat(repeat_value);
-                            session_edit_state.show_error_warning = None;
+                (SessionEntry::NonSet(non_set_entry), _) => {
+                    match non_set_entry {
+                        NonSetEntry::Title => {
+                            if let Some(file) =
+                                session_file.as_any_mut().downcast_mut::<SessionFile>()
+                            {
+                                let new_title = SessionTitle::from(buffer_content.as_str());
+                                file.set_session_title(new_title);
+                            }
                             session_edit_state.buffer = None;
                         }
-                        Err(_e) => {
-                            buffer_content.clear();
-                            session_edit_state.show_error_warning = Some(ErrorWarning::RepeatError);
-                        }
-                    },
-                },
+                        NonSetEntry::Repeat => match buffer_content.parse::<usize>() {
+                            Ok(repeat_value) => {
+                                session.get_mut_setblock().set_repeat(repeat_value);
+                                session_edit_state.show_error_warning = None;
+                                session_edit_state.buffer = None;
+                            }
+                            Err(_e) => {
+                                buffer_content.clear();
+                                session_edit_state.show_error_warning =
+                                    Some(ErrorWarning::RepeatError);
+                            }
+                        },
+                    };
+                    None
+                }
                 (SessionEntry::Set(set_entry), set_field) => {
                     let set_to_modify = match set_entry {
                         SetEntry::StartSet => {
                             if let None = session.get_start_set() {
                                 session.set_default_start_set();
                             }
-                            session.get_mut_start_set().expect("initialized just above")
+                            session.get_mut_start_set()?
                         }
                         SetEntry::Set(idx) => &mut session.get_mut_setblock().get_mut_sets()[*idx],
                         SetEntry::EndSet => {
                             if let None = session.get_end_set() {
                                 session.set_default_end_set();
                             }
-                            session.get_mut_end_set().expect("initialized just above")
+                            session.get_mut_end_set()?
                         }
                         SetEntry::Intermission => {
                             if let None = session.get_setblock().get_intermission() {
                                 session.get_mut_setblock().set_default_intermission();
                             }
-                            session
-                                .get_mut_setblock()
-                                .get_mut_intermission()
-                                .expect("initialized just above")
+                            session.get_mut_setblock().get_mut_intermission()?
                         }
                     };
 
@@ -199,6 +199,7 @@ fn handle_events_in_edit_mode(
                             }
                         },
                     }
+                    None
                 }
             }
         }
@@ -209,17 +210,20 @@ fn handle_events_in_edit_mode(
                 session_edit_state.buffer = None;
             } else {
                 buffer_content.pop();
-            }
+            };
+            None
         }
         KeyCode::Esc => {
             // Return to field browsing
             session_edit_state.show_error_warning = None;
             session_edit_state.buffer = None;
+            None
         }
         KeyCode::Char(value) => {
             buffer_content.push(value);
+            None
         }
-        _ => {}
+        _ => None,
     }
 }
 
@@ -232,7 +236,7 @@ impl SessionEditWidget {
         match &mut session_edit_state.buffer {
             // Edit a field
             Some(_) => {
-                handle_events_in_edit_mode(session_edit_state, session_file, key_event);
+                handle_events_in_edit_mode(session_edit_state, session_file, key_event)?;
                 None
             }
             // Browse fields
