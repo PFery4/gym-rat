@@ -17,6 +17,7 @@ pub mod prefix {
     pub const FIRST_ITEM: &str = "╭─";
     pub const MIDDLE_ITEM: &str = "├─";
     pub const LAST_ITEM: &str = "╰─";
+    pub const ONLY_ITEM: &str = "╶─";
 
     pub const DEFAULT_UNSELECTED: &str = "╶─";
     pub const DEFAULT_SELECTED: &str = "╺━";
@@ -32,10 +33,20 @@ impl<'a> SessionListWidget<'a> {
         middle_prefix: &'b str,
         last_prefix: &'b str,
     ) -> Vec<&'b str> {
-        let mut prefixes = (0..n_items).map(|_| middle_prefix).collect::<Vec<&str>>();
-        prefixes[0] = first_prefix;
-        prefixes[n_items - 1] = last_prefix;
-        prefixes
+        match n_items {
+            0 => {
+                vec![]
+            }
+            1 => {
+                vec![prefix::ONLY_ITEM]
+            }
+            _ => {
+                let mut prefixes = (0..n_items).map(|_| middle_prefix).collect::<Vec<&str>>();
+                prefixes[0] = first_prefix;
+                prefixes[n_items - 1] = last_prefix;
+                prefixes
+            }
+        }
     }
 
     fn get_session_list_row<'b>(

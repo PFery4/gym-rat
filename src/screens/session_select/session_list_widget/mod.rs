@@ -42,43 +42,55 @@ impl Default for SessionListWidgetState {
 
 impl SessionListWidgetState {
     fn select_next(&mut self, n_session_files: usize) {
-        match self.mode {
-            SessionListWidgetMode::BrowseSessionList => {
-                if let Some(row_idx) = self.session_list_state.selected()
-                    && row_idx == n_session_files - 1
-                {
-                    self.mode = SessionListWidgetMode::DefaultSession;
-                    self.session_list_state.select(None);
-                    self.default_session_button_state.select_first();
-                } else {
-                    self.session_list_state.select_next();
+        if n_session_files == 0 {
+            self.mode = SessionListWidgetMode::DefaultSession;
+            self.session_list_state.select(None);
+            self.default_session_button_state.select_first();
+        } else {
+            match self.mode {
+                SessionListWidgetMode::BrowseSessionList => {
+                    if let Some(row_idx) = self.session_list_state.selected()
+                        && row_idx == n_session_files - 1
+                    {
+                        self.mode = SessionListWidgetMode::DefaultSession;
+                        self.session_list_state.select(None);
+                        self.default_session_button_state.select_first();
+                    } else {
+                        self.session_list_state.select_next();
+                    }
                 }
-            }
-            SessionListWidgetMode::DefaultSession => {
-                self.mode = SessionListWidgetMode::BrowseSessionList;
-                self.default_session_button_state.select(None);
-                self.session_list_state.select_first();
+                SessionListWidgetMode::DefaultSession => {
+                    self.mode = SessionListWidgetMode::BrowseSessionList;
+                    self.default_session_button_state.select(None);
+                    self.session_list_state.select_first();
+                }
             }
         }
     }
 
     fn select_previous(&mut self, n_session_files: usize) {
-        match self.mode {
-            SessionListWidgetMode::BrowseSessionList => {
-                if let Some(row_idx) = self.session_list_state.selected()
-                    && row_idx != 0
-                {
-                    self.session_list_state.select_previous();
-                } else {
-                    self.mode = SessionListWidgetMode::DefaultSession;
-                    self.session_list_state.select(None);
-                    self.default_session_button_state.select_first();
+        if n_session_files == 0 {
+            self.mode = SessionListWidgetMode::DefaultSession;
+            self.session_list_state.select(None);
+            self.default_session_button_state.select_first();
+        } else {
+            match self.mode {
+                SessionListWidgetMode::BrowseSessionList => {
+                    if let Some(row_idx) = self.session_list_state.selected()
+                        && row_idx != 0
+                    {
+                        self.session_list_state.select_previous();
+                    } else {
+                        self.mode = SessionListWidgetMode::DefaultSession;
+                        self.session_list_state.select(None);
+                        self.default_session_button_state.select_first();
+                    }
                 }
-            }
-            SessionListWidgetMode::DefaultSession => {
-                self.mode = SessionListWidgetMode::BrowseSessionList;
-                self.default_session_button_state.select(None);
-                self.session_list_state.select(Some(n_session_files - 1));
+                SessionListWidgetMode::DefaultSession => {
+                    self.mode = SessionListWidgetMode::BrowseSessionList;
+                    self.default_session_button_state.select(None);
+                    self.session_list_state.select(Some(n_session_files - 1));
+                }
             }
         }
     }
@@ -125,10 +137,9 @@ impl<'a> SessionListWidget<'a> {
         match self.state.mode {
             SessionListWidgetMode::DefaultSession => Some(Box::new(&self.default_session_file)),
             SessionListWidgetMode::BrowseSessionList => self
-                .state
-                .session_list_state
-                .selected()
-                .map(|idx| Box::new(&self.session_files[idx] as &dyn HandleSessionFile)),
+                .session_files
+                .get(self.state.session_list_state.selected()?)
+                .map(|session_file| Box::new(session_file as &dyn HandleSessionFile)),
         }
     }
 
