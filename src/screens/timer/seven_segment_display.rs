@@ -84,6 +84,23 @@ impl From<SingleDigitBase10> for u64 {
     }
 }
 
+impl From<SingleDigitBase10> for &str {
+    fn from(value: SingleDigitBase10) -> Self {
+        match value {
+            SingleDigitBase10::ZERO => ZERO,
+            SingleDigitBase10::ONE => ONE,
+            SingleDigitBase10::TWO => TWO,
+            SingleDigitBase10::THREE => THREE,
+            SingleDigitBase10::FOUR => FOUR,
+            SingleDigitBase10::FIVE => FIVE,
+            SingleDigitBase10::SIX => SIX,
+            SingleDigitBase10::SEVEN => SEVEN,
+            SingleDigitBase10::EIGHT => EIGHT,
+            SingleDigitBase10::NINE => NINE,
+        }
+    }
+}
+
 impl Display for SingleDigitBase10 {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}", u64::from(*self))
@@ -111,17 +128,17 @@ pub fn split_digits_into_vec(mut number: u64) -> Vec<SingleDigitBase10> {
     out
 }
 
-pub fn get_num_string(num: &SingleDigitBase10) -> &'static str {
-    match num {
-        SingleDigitBase10::ZERO => ZERO,
-        SingleDigitBase10::ONE => ONE,
-        SingleDigitBase10::TWO => TWO,
-        SingleDigitBase10::THREE => THREE,
-        SingleDigitBase10::FOUR => FOUR,
-        SingleDigitBase10::FIVE => FIVE,
-        SingleDigitBase10::SIX => SIX,
-        SingleDigitBase10::SEVEN => SEVEN,
-        SingleDigitBase10::EIGHT => EIGHT,
-        SingleDigitBase10::NINE => NINE,
-    }
-}
+// pub fn get_num_string(num: &SingleDigitBase10) -> &'static str {
+//     match num {
+//         SingleDigitBase10::ZERO => ZERO,
+//         SingleDigitBase10::ONE => ONE,
+//         SingleDigitBase10::TWO => TWO,
+//         SingleDigitBase10::THREE => THREE,
+//         SingleDigitBase10::FOUR => FOUR,
+//         SingleDigitBase10::FIVE => FIVE,
+//         SingleDigitBase10::SIX => SIX,
+//         SingleDigitBase10::SEVEN => SEVEN,
+//         SingleDigitBase10::EIGHT => EIGHT,
+//         SingleDigitBase10::NINE => NINE,
+//     }
+// }

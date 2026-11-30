@@ -65,18 +65,12 @@ impl<'a> CountDownTimerScreen<'a> {
         clock_style: Style,
     ) -> [Paragraph<'static>; 5] {
         let [s_par, ss_par] = duration_display.get_seconds().map(|digit| {
-            CountDownTimerScreen::get_num_display_paragraph(seven_segment_display::get_num_string(
-                &digit,
-            ))
-            .style(clock_style)
+            CountDownTimerScreen::get_num_display_paragraph(digit.into()).style(clock_style)
         });
 
         let [_ms, cs, ds] = duration_display.get_millis();
-        let [cs_par, ds_par] = [cs, ds].map(|digit| {
-            CountDownTimerScreen::get_num_display_paragraph(seven_segment_display::get_num_string(
-                &digit,
-            ))
-            .style(clock_style)
+        let [cs_par, ds_par] = [*cs, *ds].map(|digit| {
+            CountDownTimerScreen::get_num_display_paragraph(digit.into()).style(clock_style)
         });
 
         let sep = CountDownTimerScreen::get_num_display_paragraph(
@@ -91,10 +85,7 @@ impl<'a> CountDownTimerScreen<'a> {
         clock_style: Style,
     ) -> [Paragraph<'static>; 3] {
         let [m_par, mm_par] = duration_display.get_minutes().map(|digit| {
-            CountDownTimerScreen::get_num_display_paragraph(seven_segment_display::get_num_string(
-                &digit,
-            ))
-            .style(clock_style)
+            CountDownTimerScreen::get_num_display_paragraph(digit.into()).style(clock_style)
         });
 
         let sep = CountDownTimerScreen::get_num_display_paragraph(
