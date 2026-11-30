@@ -47,7 +47,7 @@ impl<'a> SessionListWidget<'a> {
     ) -> [Rect; 2] {
         let popup_area = Rect::new(
             session_list_area.x + PREFIX_WIDTH + 1,
-            session_list_area.y + 2 + list_state.selected().unwrap() as u16,
+            session_list_area.y + 2 + list_state.selected().unwrap_or(0) as u16,
             DELETE_SESSION_MSG_WIDTH,
             1,
         );
