@@ -12,19 +12,19 @@ use ratatui::{
 use tokio::time::Duration;
 
 impl<'a> CountDownTimerScreen<'a> {
-    pub fn get_remaining_duration_until_next_set(&self) -> Option<Duration> {
+    fn get_remaining_duration_until_next_set(&self) -> Option<Duration> {
         self.sets_timestamps_w_inter
             .get(self.get_current_set_idx(false)?)
             .map(|(_begin, end)| end.saturating_sub(self.timer.get_elapsed_duration()))
     }
 
-    pub fn get_current_set_name(&self) -> Option<&str> {
+    fn get_current_set_name(&self) -> Option<&str> {
         self.session
             .get_set(self.get_current_set_idx(false)?, false)
             .map(|set| set.get_name())
     }
 
-    pub fn get_next_non_intermission_set_name(&self) -> Option<&str> {
+    fn get_next_non_intermission_set_name(&self) -> Option<&str> {
         self.session
             .get_set(self.get_current_set_idx(true)? + 1, true)
             .map(|set| set.get_name())
@@ -149,7 +149,7 @@ impl<'a> CountDownTimerScreen<'a> {
         )
     }
 
-    pub fn get_num_display_paragraph<'b>(content: &'b str) -> Paragraph<'b> {
+    fn get_num_display_paragraph<'b>(content: &'b str) -> Paragraph<'b> {
         Paragraph::new(Text::styled(content, Style::default().bold()))
             .block(
                 Block::default()
