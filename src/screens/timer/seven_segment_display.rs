@@ -2,9 +2,11 @@ use std::fmt::Display;
 
 use color_eyre::eyre::{self, eyre};
 
-pub const HEIGHT: u16 = 7;
-pub const WIDTH: u16 = 8;
-pub const SEP_WIDTH: u16 = 2;
+pub mod layout {
+    pub const HEIGHT: u16 = 7;
+    pub const WIDTH: u16 = 8;
+    pub const SEP_WIDTH: u16 = 2;
+}
 
 pub const ZERO: &str =
     include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/0.txt");

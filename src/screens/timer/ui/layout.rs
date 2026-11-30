@@ -3,7 +3,7 @@ use ratatui::layout::{Constraint, Flex, Layout, Offset, Rect, Size, Spacing};
 use crate::screens::timer::CountDownTimerScreen;
 
 mod seven_segment_display {
-    pub use crate::screens::timer::seven_segment_display::{HEIGHT, SEP_WIDTH, WIDTH};
+    pub use crate::screens::timer::seven_segment_display::layout::{HEIGHT, SEP_WIDTH, WIDTH};
     const SPACING: u16 = 2;
     pub const SUB_MINUTE_DISPLAY_WIDTH: u16 = 4 * (WIDTH + SPACING) + SEP_WIDTH;
     pub const TOTAL_DISPLAY_WIDTH: u16 = 6 * WIDTH + 7 * SPACING + 2 * SEP_WIDTH;
