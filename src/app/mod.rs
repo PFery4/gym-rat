@@ -25,17 +25,17 @@ pub enum Screen<'a> {
 #[derive(Debug)]
 pub struct App<'a> {
     /// Is the application running?
-    pub running: bool,
+    running: bool,
     /// Configurations.
-    pub config: &'a Config,
+    config: &'a Config,
     /// Current Screen.
-    pub screen: Screen<'a>,
+    screen: Screen<'a>,
     /// Event handler.
-    pub events: EventHandler,
+    events: EventHandler,
     /// Audio Player.
-    pub audio_player: AudioPlayer,
+    audio_player: AudioPlayer,
     /// Colour Scheme.
-    pub colour_scheme: ColourScheme,
+    colour_scheme: ColourScheme,
 }
 
 impl<'a> App<'a> {
