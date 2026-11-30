@@ -4,11 +4,7 @@ use crate::{
     ui::max,
 };
 use ratatui::{
-    buffer::Buffer,
-    layout::{Constraint, Rect},
-    style::{Modifier, Style, Stylize},
-    text::{Line, Span, Text},
-    widgets::Widget,
+    buffer::Buffer, layout::{Constraint, Rect}, style::{Color, Style, Stylize}, text::{Line, Span, Text}, widgets::Widget,
 };
 
 const MINIMUM_HEIGHT: u16 = max(
@@ -17,37 +13,45 @@ const MINIMUM_HEIGHT: u16 = max(
 );
 const MINIMUM_WIDTH: u16 = 80;
 
-fn render_window_size_warning(area: Rect, buf: &mut Buffer) {
-    let info_text = |current_dim: u16, minimum_dim: u16| {
-        if current_dim < minimum_dim {
-            Span::styled(
-                format!("{} (< {})", current_dim, minimum_dim),
-                Style::new()
-                    .fg(ratatui::style::Color::Red)
-                    .add_modifier(Modifier::BOLD),
-            )
-        } else {
-            Span::styled(
-                format!("{} (>= {})", current_dim, minimum_dim),
-                Style::new().fg(ratatui::style::Color::Green),
-            )
-        }
-    };
+impl<'a> App<'a> {
+    fn render_window_size_warning(&self, area: Rect, buf: &mut Buffer) {
+        let info_text = |current_dim: u16, minimum_dim: u16| {
+            if current_dim < minimum_dim {
+                Span::styled(
+                    format!("{} (< {})", current_dim, minimum_dim),
+                    Style::new().fg(Color::Red).bold(),
+                )
+            } else {
+                Span::styled(
+                    format!("{} (>= {})", current_dim, minimum_dim),
+                    Style::new().fg(Color::Green),
+                )
+            }
+        };
 
-    let width_info = info_text(area.width, MINIMUM_WIDTH);
-    let height_info = info_text(area.height, MINIMUM_HEIGHT);
+        let width_info = info_text(area.width, MINIMUM_WIDTH);
+        let height_info = info_text(area.height, MINIMUM_HEIGHT);
 
-    let warning_message = Line::from("Terminal size too small:").bold();
-    let width_line = Line::from(vec!["Width: ".into(), width_info]);
-    let height_line = Line::from(vec!["Height: ".into(), height_info]);
+        let warning_message = Line::from("Terminal size too small:")
+            .style(self.colour_scheme.text_colour)
+            .bold();
+        let width_line = Line::from(vec![
+            Span::styled("Width: ", Style::new().fg(self.colour_scheme.text_colour)),
+            width_info,
+        ]);
+        let height_line = Line::from(vec![
+            Span::styled("Height: ", Style::new().fg(self.colour_scheme.text_colour)),
+            height_info,
+        ]);
 
-    let warning_text = Text::from(vec![warning_message, width_line, height_line]).centered();
-    let render_area = area.centered(
-        Constraint::Length(warning_text.width() as u16),
-        Constraint::Length(warning_text.height() as u16),
-    );
+        let warning_text = Text::from(vec![warning_message, width_line, height_line]).centered();
+        let render_area = area.centered(
+            Constraint::Length(warning_text.width() as u16),
+            Constraint::Length(warning_text.height() as u16),
+        );
 
-    warning_text.render(render_area, buf);
+        warning_text.render(render_area, buf);
+    }
 }
 
 impl<'a> Widget for &mut App<'a> {
@@ -61,7 +65,7 @@ impl<'a> Widget for &mut App<'a> {
         buf.set_style(area, Style::new().bg(self.colour_scheme.background_colour));
 
         if area.width < MINIMUM_WIDTH || area.height < MINIMUM_HEIGHT {
-            render_window_size_warning(area, buf);
+            self.render_window_size_warning(area, buf);
             return ();
         }
 
