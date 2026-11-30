@@ -103,7 +103,7 @@ impl<'a> App<'a> {
     }
 
     /// Handles the key events and updates the state of [`App`].
-    pub fn handle_key_events(&mut self, key_event: KeyEvent) -> color_eyre::Result<()> {
+    fn handle_key_events(&mut self, key_event: KeyEvent) -> color_eyre::Result<()> {
         match key_event.code {
             KeyCode::Char('c' | 'C') if key_event.modifiers == KeyModifiers::CONTROL => {
                 self.events.send(AppEvent::Quit);
@@ -128,7 +128,7 @@ impl<'a> App<'a> {
     ///
     /// The tick event is where you can update the state of your application with any logic that
     /// needs to be updated at a fixed frame rate. E.g. polling a server, updating an animation.
-    pub fn tick(&mut self) {
+    fn tick(&mut self) {
         if let Screen::CountDownTimer(countdowntimerscreen) = &mut self.screen {
             let session_changes_sets = countdowntimerscreen.tick();
 
@@ -140,7 +140,7 @@ impl<'a> App<'a> {
     }
 
     /// Set running to false to quit the application.
-    pub fn quit(&mut self) {
+    fn quit(&mut self) {
         self.running = false;
     }
 }
