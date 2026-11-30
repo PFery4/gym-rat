@@ -7,7 +7,7 @@ pub mod event_handling;
 pub mod ui;
 
 #[derive(Debug, Default)]
-pub enum SetField {
+enum SetField {
     #[default]
     Name,
     Duration,
@@ -23,7 +23,7 @@ impl SetField {
 }
 
 #[derive(Debug)]
-pub enum SetEntry {
+enum SetEntry {
     StartSet,
     EndSet,
     Set(usize),
@@ -31,14 +31,14 @@ pub enum SetEntry {
 }
 
 #[derive(Debug, Default)]
-pub enum NonSetEntry {
+enum NonSetEntry {
     #[default]
     Title,
     Repeat,
 }
 
 #[derive(Debug)]
-pub enum SessionEntry {
+enum SessionEntry {
     Set(SetEntry),
     NonSet(NonSetEntry),
 }
@@ -108,21 +108,21 @@ pub struct SessionEditState {
 }
 
 impl SessionEditState {
-    pub fn select_next_entry(&mut self, session_file: &Box<dyn HandleSessionFile>) {
+    fn select_next_entry(&mut self, session_file: &Box<dyn HandleSessionFile>) {
         self.entry = self.entry.next(session_file);
     }
 
-    pub fn select_previous_entry(&mut self, session_file: &Box<dyn HandleSessionFile>) {
+    fn select_previous_entry(&mut self, session_file: &Box<dyn HandleSessionFile>) {
         self.entry = self.entry.prev(session_file);
     }
 
-    pub fn toggle_set_field(&mut self) {
+    fn toggle_set_field(&mut self) {
         self.field = self.field.toggle();
     }
 }
 
 #[derive(Debug)]
-pub enum ErrorWarning {
+enum ErrorWarning {
     RepeatError,
     DurationError,
 }
@@ -177,23 +177,5 @@ impl SessionEditWidget {
 
     pub fn reset_edit_state(&mut self) {
         self.state = None;
-    }
-
-    pub fn select_next_entry(&mut self) {
-        if let (Some(edit_state), Some(session_file)) = (&mut self.state, &self.session_file) {
-            edit_state.select_next_entry(session_file);
-        }
-    }
-
-    pub fn select_previous_entry(&mut self) {
-        if let (Some(edit_state), Some(session_file)) = (&mut self.state, &self.session_file) {
-            edit_state.select_previous_entry(session_file);
-        }
-    }
-
-    pub fn toggle_set_edit_field(&mut self) {
-        if let Some(state) = &mut self.state {
-            state.toggle_set_field();
-        }
     }
 }
