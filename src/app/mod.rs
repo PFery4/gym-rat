@@ -16,7 +16,7 @@ mod ui;
 
 /// Application Screens.
 #[derive(Debug)]
-pub enum Screen<'a> {
+enum Screen<'a> {
     SessionSelect(SessionSelectScreen<'a>),
     CountDownTimer(CountDownTimerScreen<'a>),
 }
