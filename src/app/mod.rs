@@ -12,7 +12,7 @@ use color_eyre::eyre;
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::DefaultTerminal;
 
-pub mod ui;
+mod ui;
 
 /// Application Screens.
 #[derive(Debug)]
