@@ -2,14 +2,14 @@ use ratatui::layout::{Constraint, Flex, Layout, Offset, Rect, Size, Spacing};
 
 use crate::screens::timer::CountDownTimerScreen;
 
-pub mod seven_segment_display {
+mod seven_segment_display {
     pub use crate::screens::timer::seven_segment_display::{HEIGHT, SEP_WIDTH, WIDTH};
     const SPACING: u16 = 2;
     pub const SUB_MINUTE_DISPLAY_WIDTH: u16 = 4 * (WIDTH + SPACING) + SEP_WIDTH;
     pub const TOTAL_DISPLAY_WIDTH: u16 = 6 * WIDTH + 7 * SPACING + 2 * SEP_WIDTH;
 }
 
-pub mod timer_block {
+mod timer_block {
     pub const LEFT_RIGHT_MARGIN: u16 = 5;
     pub const UP_DOWN_MARGIN: u16 = 1;
     pub const HEIGHT: u16 = super::seven_segment_display::HEIGHT + 2 * UP_DOWN_MARGIN + 2 + 1;
