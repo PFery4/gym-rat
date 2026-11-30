@@ -8,7 +8,7 @@ use std::fmt::Debug;
 use tokio::time::Duration;
 
 #[derive(Debug)]
-pub struct TickSound {
+struct TickSound {
     frequency: f32,
     amplification: f32,
     duration: Duration,
