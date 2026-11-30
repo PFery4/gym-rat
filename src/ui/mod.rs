@@ -28,12 +28,12 @@ pub fn trim_to_character_limit(msg: &str, char_limit: usize) -> String {
     }
 }
 
-pub fn clear_cell_content(cell: &mut Cell) -> () {
+fn clear_cell_content(cell: &mut Cell) -> () {
     cell.set_symbol(" ");
     cell.modifier = Modifier::empty();
 }
 
-pub fn apply_to_area<F>(area: Rect, buf: &mut Buffer, predicate: F)
+fn apply_to_area<F>(area: Rect, buf: &mut Buffer, predicate: F)
 where
     F: Fn(&mut Cell) -> (),
 {
