@@ -41,7 +41,7 @@ impl<'a> SessionSelectScreen<'a> {
         })
     }
 
-    pub fn load_selected_session_into_display_widget(&mut self) {
+    fn load_selected_session_into_display_widget(&mut self) {
         match self.session_list_widget.get_selected_session_file() {
             Some(session_file) => {
                 self.session_edit_widget
