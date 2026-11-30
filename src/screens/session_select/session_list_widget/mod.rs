@@ -159,11 +159,11 @@ impl<'a> SessionListWidget<'a> {
         }
     }
 
-    pub fn select_next_session_file(&mut self) {
+    fn select_next_session_file(&mut self) {
         self.state.select_next(self.session_files.len());
     }
 
-    pub fn select_previous_session_file(&mut self) {
+    fn select_previous_session_file(&mut self) {
         self.state.select_previous(self.session_files.len());
     }
 
