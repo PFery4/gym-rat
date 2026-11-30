@@ -4,7 +4,11 @@ use crate::{
     ui::max,
 };
 use ratatui::{
-    buffer::Buffer, layout::{Constraint, Rect}, style::{Color, Style, Stylize}, text::{Line, Span, Text}, widgets::Widget,
+    buffer::Buffer,
+    layout::{Constraint, Rect},
+    style::{Color, Style, Stylize},
+    text::{Line, Span, Text},
+    widgets::Widget,
 };
 
 const MINIMUM_HEIGHT: u16 = max(
