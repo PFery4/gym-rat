@@ -37,7 +37,7 @@ impl<'a> TabWidget<'a> {
         self
     }
 
-    pub fn compute_render_area_from_block_area(&self, block_area: Rect) -> Rect {
+    fn compute_render_area_from_block_area(&self, block_area: Rect) -> Rect {
         Rect::new(
             block_area.left() + 1 + self.offset,
             block_area.top() - 1,
