@@ -124,11 +124,4 @@ impl<'a> SessionListWidget<'a> {
     pub fn get_delete_session_popup_content() -> Paragraph<'static> {
         Paragraph::new(Line::from(DELETE_SESSION_MSG))
     }
-
-    pub fn select_session(state: &mut SessionListWidgetState) {
-        match state.mode {
-            SessionListWidgetMode::BrowseSessionList => {}
-            SessionListWidgetMode::DefaultSession => {}
-        }
-    }
 }
