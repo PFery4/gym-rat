@@ -21,6 +21,10 @@ impl Set {
         &self.name
     }
 
+    pub fn get_mut_name(&mut self) -> &mut String {
+        &mut self.name
+    }
+
     pub fn get_duration(&self) -> Duration {
         self.duration
     }
@@ -67,6 +71,18 @@ impl From<&Set> for toml_edit::Table {
             toml_edit::value(value.get_duration().as_secs() as i64),
         );
         table
+    }
+}
+
+impl<'a> From<&'a Set> for &'a str {
+    fn from(value: &'a Set) -> Self {
+        &value.name
+    }
+}
+
+impl From<&Set> for Duration {
+    fn from(value: &Set) -> Self {
+        value.duration
     }
 }
 

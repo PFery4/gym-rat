@@ -36,6 +36,7 @@ impl<'a> Widget for &SessionEditWidget<'a> {
             start_set_area,
             setblock_block_area,
             sets_area,
+            set_duration_area,
             repeat_area,
             intermission_block_area,
             intermission_area,
@@ -93,8 +94,8 @@ impl<'a> Widget for &SessionEditWidget<'a> {
             end_set_prefix,
         ] = SessionEditWidget::get_non_setblock_prefixes(session, self.state.as_ref());
 
-        let sets_prefixes = SessionEditWidget::get_set_table_prefixes(
-            session.get_setblock().get_sets().len(),
+        let sets_prefixes = SessionEditWidget::get_setblock_set_table_prefixes(
+            session.get_setblock().get_set_names().len(),
             contents::prefix::FIRST_SETBLOCK_SET,
             contents::prefix::OTHER_SETBLOCK_SET,
         );
@@ -111,7 +112,7 @@ impl<'a> Widget for &SessionEditWidget<'a> {
         let mut start_set_table_state = TableState::default();
 
         let setblock_table = SessionEditWidget::get_sets_table(
-            session.get_setblock().get_sets(),
+            session.get_setblock().get_set_names(),
             sets_prefixes,
             sets_area.width,
             text_style,
@@ -119,14 +120,12 @@ impl<'a> Widget for &SessionEditWidget<'a> {
         );
         let mut setblock_table_state = TableState::default();
 
-        let end_set_table = SessionEditWidget::get_optional_set_table(
-            session.get_end_set(),
-            end_set_prefix,
-            end_set_area.width,
+        let set_duration_table = SessionEditWidget::get_setblock_set_duration_table(
+            session.get_setblock().get_set_duration(),
             text_style,
             prefix_style,
         );
-        let mut end_set_table_state = TableState::default();
+        let mut set_duration_table_state = TableState::default();
 
         let repeat_table = SessionEditWidget::get_repeat_table(
             session.get_setblock().get_repeat(),
@@ -144,6 +143,15 @@ impl<'a> Widget for &SessionEditWidget<'a> {
         );
         let mut intermission_table_state = TableState::default();
 
+        let end_set_table = SessionEditWidget::get_optional_set_table(
+            session.get_end_set(),
+            end_set_prefix,
+            end_set_area.width,
+            text_style,
+            prefix_style,
+        );
+        let mut end_set_table_state = TableState::default();
+
         let summary_info_table = SessionEditWidget::get_summary_table(session).style(text_style);
 
         if let Some(edit_state) = &self.state {
@@ -152,6 +160,7 @@ impl<'a> Widget for &SessionEditWidget<'a> {
                 &mut title_table_state,
                 &mut start_set_table_state,
                 &mut setblock_table_state,
+                &mut set_duration_table_state,
                 &mut repeat_table_state,
                 &mut intermission_table_state,
                 &mut end_set_table_state,
@@ -200,6 +209,12 @@ impl<'a> Widget for &SessionEditWidget<'a> {
                 .set_style(prefix_style);
         }
         StatefulWidget::render(setblock_table, sets_area, buf, &mut setblock_table_state);
+        StatefulWidget::render(
+            set_duration_table,
+            set_duration_area,
+            buf,
+            &mut set_duration_table_state,
+        );
         StatefulWidget::render(repeat_table, repeat_area, buf, &mut repeat_table_state);
         setblock_block.render(setblock_block_area, buf);
         setblock_tab.render_from_block_area(setblock_block_area, buf);
@@ -237,6 +252,7 @@ impl<'a> Widget for &SessionEditWidget<'a> {
                         &title_area,
                         &start_set_area,
                         &sets_area,
+                        &set_duration_area,
                         &repeat_area,
                         &intermission_area,
                         &end_set_area,

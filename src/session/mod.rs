@@ -3,7 +3,11 @@ use std::{fs, iter, path::Path};
 use tokio::time::Duration;
 use toml_edit;
 
-use crate::session::{set::Set, setblock::SetBlock, time_period::TimePeriod};
+use crate::session::{
+    set::Set,
+    setblock::{IteratorFromSetBlock, SetBlock},
+    time_period::TimePeriod,
+};
 
 pub mod default_session_file;
 pub mod session_file;
@@ -94,23 +98,33 @@ impl Session {
         self.end_set = None;
     }
 
-    fn iter(&self, skip_intermissions: bool) -> impl Iterator<Item = &Set> {
-        let mut iters: Vec<Box<dyn Iterator<Item = &Set>>> = vec![];
+    fn iter<'a, T: From<&'a Set> + IteratorFromSetBlock<'a> + 'a>(
+        &'a self,
+        skip_intermissions: bool,
+    ) -> impl Iterator<Item = T> {
+        let mut iters: Vec<Box<dyn Iterator<Item = T>>> = vec![];
 
         if let Some(start_set) = self.get_start_set() {
-            iters.push(Box::new(iter::once(start_set)));
+            iters.push(Box::new(iter::once(start_set.into())));
         }
 
-        iters.push(Box::new(self.set_block.iter(skip_intermissions)));
+        iters.push(Box::new(T::setblock_iter(
+            &self.set_block,
+            skip_intermissions,
+        )));
 
         if let Some(end_set) = self.get_end_set() {
-            iters.push(Box::new(iter::once(end_set)));
+            iters.push(Box::new(iter::once(end_set.into())));
         }
 
         iters.into_iter().flatten()
     }
 
-    pub fn get_set(&self, idx: usize, skip_intermissions: bool) -> Option<&Set> {
+    pub fn get_set<'a, T: From<&'a Set> + IteratorFromSetBlock<'a> + 'a>(
+        &'a self,
+        idx: usize,
+        skip_intermissions: bool,
+    ) -> Option<T> {
         self.iter(skip_intermissions).nth(idx)
     }
 
@@ -164,10 +178,8 @@ impl Session {
 impl Default for Session {
     fn default() -> Self {
         let set_block = SetBlock::new(
-            vec![Set::new(
-                default::setblock::SET_NAME,
-                default::setblock::SET_DURATION,
-            )],
+            vec![default::setblock::SET_NAME],
+            default::setblock::SET_DURATION,
             default::setblock::REPEAT,
             Some(Set::new(
                 default::setblock::INTERMISSION_NAME,

@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use ratatui::{
     layout::Constraint,
     style::{Style, Stylize},
@@ -23,7 +25,8 @@ pub mod description {
     pub const END_SET: &str = "End Set";
     pub const ABSENT_SET: &str = "Nothing";
     pub const UNSAVED: &str = "*unsaved*";
-    pub const REPEAT_PREAMBLE: &str = "Repeat";
+    pub const SET_DURATION: &str = "Set duration ───";
+    pub const REPEAT_PREAMBLE: &str = "Repeat ─────────";
     pub const REPEAT_POSTAMBLE: &str = "times";
 }
 
@@ -38,6 +41,7 @@ pub mod prefix {
     pub const SELECTED_ITEM: &str = "╺━";
     pub const FIRST_SETBLOCK_SET: &str = "╭─";
     pub const OTHER_SETBLOCK_SET: &str = "├─";
+    pub const SET_DURATION: &str = "├─";
     pub const REPEAT: &str = "╰─";
 }
 
@@ -86,7 +90,24 @@ impl<'a> SessionEditWidget<'a> {
         ])
     }
 
-    pub fn get_set_table_prefixes<'b>(
+    fn get_setblock_set_table_row<'b>(
+        set_name: &'b str,
+        prefix: &'b str,
+        row_width: u16,
+        text_style: Style,
+        prefix_style: Style,
+    ) -> Row<'b> {
+        Row::new(vec![
+            Cell::from(Line::from(prefix)).style(prefix_style),
+            Cell::from(Line::from(ui::trim_to_character_limit(
+                set_name,
+                (row_width - layout::PREFIX_WIDTH - layout::SET_TIME_DISPLAY_WIDTH - 2) as usize,
+            )))
+            .style(text_style),
+        ])
+    }
+
+    pub fn get_setblock_set_table_prefixes<'b>(
         n_sets: usize,
         first_prefix: &'b str,
         other_prefix: &'b str,
@@ -97,20 +118,25 @@ impl<'a> SessionEditWidget<'a> {
     }
 
     pub fn get_sets_table<'b>(
-        sets: &'b Vec<Set>,
+        set_names: Vec<&'b str>,
         prefixes: Vec<&'b str>,
         row_width: u16,
         text_style: Style,
         prefix_style: Style,
     ) -> Table<'b> {
         Table::new(
-            std::iter::zip(sets.iter(), prefixes.iter()).map(|(set, prefix)| {
-                Self::get_set_table_row(set, prefix, row_width, text_style, prefix_style)
+            std::iter::zip(set_names.iter(), prefixes.iter()).map(|(set_name, prefix)| {
+                Self::get_setblock_set_table_row(
+                    set_name,
+                    prefix,
+                    row_width,
+                    text_style,
+                    prefix_style,
+                )
             }),
             [
                 Constraint::Length(layout::PREFIX_WIDTH),
                 Constraint::Fill(1),
-                Constraint::Length(layout::SET_TIME_DISPLAY_WIDTH),
             ],
         )
         .cell_highlight_style(Style::default().reversed())
@@ -133,7 +159,6 @@ impl<'a> SessionEditWidget<'a> {
                 SessionEntry::Set(set_entry) => {
                     let (opt_set, prefix) = match set_entry {
                         SetEntry::StartSet => (session.get_start_set(), &mut start_set_prefix),
-                        SetEntry::Set(_) => (None, &mut ""),
                         SetEntry::Intermission => (
                             session.get_setblock().get_intermission(),
                             &mut intermission_prefix,
@@ -231,6 +256,30 @@ impl<'a> SessionEditWidget<'a> {
         .bold()
     }
 
+    pub fn get_setblock_set_duration_table(
+        set_duration: Duration,
+        text_style: Style,
+        prefix_style: Style,
+    ) -> Table<'static> {
+        Table::new(
+            [Row::new(vec![
+                Cell::from(Line::from(prefix::SET_DURATION)).style(prefix_style),
+                Cell::from(Line::from(description::SET_DURATION)).style(text_style),
+                Cell::from(Line::from(format!(
+                    "{}",
+                    DurationDisplay::from(set_duration)
+                )))
+                .style(text_style),
+            ])],
+            [
+                Constraint::Length(layout::PREFIX_WIDTH),
+                Constraint::Length(layout::SET_DURATION_PREAMBLE_WIDTH),
+                Constraint::Length(layout::SET_TIME_DISPLAY_WIDTH),
+            ],
+        )
+        .cell_highlight_style(Style::default().reversed())
+    }
+
     pub fn get_repeat_table(
         repeat: usize,
         text_style: Style,
@@ -259,6 +308,7 @@ impl<'a> SessionEditWidget<'a> {
         title_table_state: &mut TableState,
         start_set_table_state: &mut TableState,
         setblock_table_state: &mut TableState,
+        set_duration_table_state: &mut TableState,
         repeat_table_state: &mut TableState,
         intermission_table_state: &mut TableState,
         end_set_table_state: &mut TableState,
@@ -276,9 +326,13 @@ impl<'a> SessionEditWidget<'a> {
                 title_table_state
             }
             SessionEntry::Set(SetEntry::StartSet) => start_set_table_state,
-            SessionEntry::Set(SetEntry::Set(idx)) => {
+            SessionEntry::NonSet(NonSetEntry::SetName(idx)) => {
                 row_idx = idx;
                 setblock_table_state
+            }
+            SessionEntry::NonSet(NonSetEntry::SetDuration) => {
+                col_idx = 2;
+                set_duration_table_state
             }
             SessionEntry::NonSet(NonSetEntry::Repeat) => {
                 col_idx = 2;

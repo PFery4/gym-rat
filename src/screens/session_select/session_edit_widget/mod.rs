@@ -29,7 +29,6 @@ impl SetField {
 enum SetEntry {
     StartSet,
     EndSet,
-    Set(usize),
     Intermission,
 }
 
@@ -37,6 +36,8 @@ enum SetEntry {
 enum NonSetEntry {
     #[default]
     Title,
+    SetName(usize),
+    SetDuration,
     Repeat,
 }
 
@@ -50,14 +51,22 @@ impl SessionEntry {
     fn next(&self, session_file: &Box<dyn HandleSessionFile>) -> Self {
         match self {
             Self::NonSet(NonSetEntry::Title) => Self::Set(SetEntry::StartSet),
-            Self::Set(SetEntry::StartSet) => Self::Set(SetEntry::Set(0)),
-            Self::Set(SetEntry::Set(idx)) => {
-                if *idx == session_file.get_session().get_setblock().get_sets().len() - 1 {
-                    Self::NonSet(NonSetEntry::Repeat)
+            Self::Set(SetEntry::StartSet) => Self::NonSet(NonSetEntry::SetName(0)),
+            Self::NonSet(NonSetEntry::SetName(idx)) => {
+                if *idx
+                    == session_file
+                        .get_session()
+                        .get_setblock()
+                        .get_set_names()
+                        .len()
+                        - 1
+                {
+                    Self::NonSet(NonSetEntry::SetDuration)
                 } else {
-                    Self::Set(SetEntry::Set(idx + 1))
+                    Self::NonSet(NonSetEntry::SetName(idx + 1))
                 }
             }
+            Self::NonSet(NonSetEntry::SetDuration) => Self::NonSet(NonSetEntry::Repeat),
             Self::NonSet(NonSetEntry::Repeat) => Self::Set(SetEntry::Intermission),
             Self::Set(SetEntry::Intermission) => Self::Set(SetEntry::EndSet),
             Self::Set(SetEntry::EndSet) => {
@@ -80,16 +89,22 @@ impl SessionEntry {
                     Self::NonSet(NonSetEntry::Title)
                 }
             }
-            Self::Set(SetEntry::Set(idx)) => {
+            Self::NonSet(NonSetEntry::SetName(idx)) => {
                 if *idx == 0 {
                     Self::Set(SetEntry::StartSet)
                 } else {
-                    Self::Set(SetEntry::Set(idx - 1))
+                    Self::NonSet(NonSetEntry::SetName(idx - 1))
                 }
             }
-            Self::NonSet(NonSetEntry::Repeat) => Self::Set(SetEntry::Set(
-                session_file.get_session().get_setblock().get_sets().len() - 1,
+            Self::NonSet(NonSetEntry::SetDuration) => Self::NonSet(NonSetEntry::SetName(
+                session_file
+                    .get_session()
+                    .get_setblock()
+                    .get_set_names()
+                    .len()
+                    - 1,
             )),
+            Self::NonSet(NonSetEntry::Repeat) => Self::NonSet(NonSetEntry::SetDuration),
             Self::Set(SetEntry::Intermission) => Self::NonSet(NonSetEntry::Repeat),
             Self::Set(SetEntry::EndSet) => Self::Set(SetEntry::Intermission),
         }

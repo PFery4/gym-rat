@@ -21,13 +21,11 @@ impl<'a> CountDownTimerScreen<'a> {
     fn get_current_set_name(&self) -> Option<&str> {
         self.session
             .get_set(self.get_current_set_idx(false)?, false)
-            .map(|set| set.get_name())
     }
 
     fn get_next_non_intermission_set_name(&self) -> Option<&str> {
         self.session
             .get_set(self.get_current_set_idx(true)? + 1, true)
-            .map(|set| set.get_name())
     }
 
     pub fn get_ui_elements<'b>(&'b self) -> (Duration, &'b str, usize, &'b str) {
@@ -37,10 +35,7 @@ impl<'a> CountDownTimerScreen<'a> {
                     timer.get_remaining_duration(),
                     "GET READY!",
                     0,
-                    self.session
-                        .get_set(0, true)
-                        .map(|set| set.get_name())
-                        .unwrap_or("END"),
+                    self.session.get_set(0, true).unwrap_or("END"),
                 ),
                 None => (
                     self.get_remaining_duration_until_next_set()

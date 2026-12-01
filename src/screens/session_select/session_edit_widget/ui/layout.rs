@@ -14,7 +14,8 @@ use crate::{
 };
 
 pub const PREFIX_WIDTH: u16 = 2;
-pub const REPEAT_PREAMBLE_WIDTH: u16 = 6;
+pub const SET_DURATION_PREAMBLE_WIDTH: u16 = 16;
+pub const REPEAT_PREAMBLE_WIDTH: u16 = 16;
 
 pub const SET_TIME_DISPLAY_WIDTH: u16 = 5;
 
@@ -25,6 +26,7 @@ pub const START_SET_BLOCK_HEIGHT: u16 =
     BLOCK_OVERLAP_HEIGHT + ENTRY_LINE_HEIGHT + TAB_HEIGHT + BLOCK_OVERLAP_HEIGHT;
 pub const SETBLOCK_BLOCK_HEIGHT: u16 = BLOCK_OVERLAP_HEIGHT
     + MINIMUM_SETS_SHOWN
+    + ENTRY_LINE_HEIGHT
     + ENTRY_LINE_HEIGHT
     + ENTRY_LINE_HEIGHT
     + TAB_HEIGHT
@@ -52,9 +54,9 @@ pub const MINIMUM_WIDGET_HEIGHT: u16 =
 pub const MINIMUM_SETS_SHOWN: u16 = 5;
 
 impl<'a> SessionEditWidget<'a> {
-    pub fn get_layout_areas(area: Rect, session: &Session) -> [Rect; 14] {
+    pub fn get_layout_areas(area: Rect, session: &Session) -> [Rect; 15] {
         let sets_min_constraint =
-            MINIMUM_SETS_SHOWN.min(session.get_setblock().get_sets().len() as u16);
+            MINIMUM_SETS_SHOWN.min(session.get_setblock().get_set_names().len() as u16);
 
         let [
             margin_for_title_tab_area,
@@ -96,13 +98,15 @@ impl<'a> SessionEditWidget<'a> {
         let [
             sets_area,
             _margin_sets_repeat_1,
+            set_duration_area,
             repeat_area,
             _margin_sets_repeat_2,
         ] = Layout::vertical([
             Constraint::Min(sets_min_constraint),
-            Constraint::Length(1),
-            Constraint::Length(1),
-            Constraint::Length(1),
+            Constraint::Length(ENTRY_LINE_HEIGHT),
+            Constraint::Length(ENTRY_LINE_HEIGHT),
+            Constraint::Length(ENTRY_LINE_HEIGHT),
+            Constraint::Length(ENTRY_LINE_HEIGHT),
         ])
         .flex(Flex::Start)
         .areas(setblock_block_area.inner(Margin::new(BLOCK_HORIZONTAL_PADDING + 1, 1)));
@@ -115,6 +119,7 @@ impl<'a> SessionEditWidget<'a> {
             start_set_area,
             setblock_block_area,
             sets_area,
+            set_duration_area,
             repeat_area,
             intermission_block_area,
             intermission_area,
@@ -127,13 +132,14 @@ impl<'a> SessionEditWidget<'a> {
 
     pub fn get_popup_area(
         edit_state: &SessionEditState,
-        content_areas: [&Rect; 6],
+        content_areas: [&Rect; 7],
         buffer_text_width: u16,
     ) -> [Rect; 2] {
         let [
             title_area,
             start_set_area,
             sets_area,
+            set_duration_area,
             repeat_area,
             intermission_area,
             end_set_area,
@@ -147,15 +153,22 @@ impl<'a> SessionEditWidget<'a> {
         (y, width) = match &edit_state.entry {
             SessionEntry::NonSet(non_set_entry) => match non_set_entry {
                 NonSetEntry::Title => (title_area.y + 2, title_area.width - 5),
+                NonSetEntry::SetName(idx) => {
+                    let y = sets_area.y + cmp::min(*idx as u16, sets_area.height - 1) + 2;
+                    (y, sets_area.width - 5)
+                }
+                NonSetEntry::SetDuration => {
+                    x = set_duration_area.x + 20;
+                    (set_duration_area.y + 2, 4)
+                }
                 NonSetEntry::Repeat => {
-                    x = repeat_area.x + 10;
+                    x = repeat_area.x + 20;
                     (repeat_area.y + 2, 4)
                 }
             },
             SessionEntry::Set(set_entry) => {
                 let y = match set_entry {
                     SetEntry::StartSet => start_set_area.y,
-                    SetEntry::Set(idx) => sets_area.y + cmp::min(*idx as u16, sets_area.height - 1),
                     SetEntry::Intermission => intermission_area.y,
                     SetEntry::EndSet => end_set_area.y,
                 } + 2;
