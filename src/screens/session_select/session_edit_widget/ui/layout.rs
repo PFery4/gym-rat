@@ -3,8 +3,7 @@ use std::cmp;
 use ratatui::layout::{Constraint, Flex, Layout, Margin, Rect, Size, Spacing};
 
 pub use crate::screens::session_select::ui::layout::{
-    BLOCK_HORIZONTAL_PADDING, BLOCK_OVERLAP_HEIGHT, ENTRY_LINE_HEIGHT, LINE_BLOCK_HEIGHT,
-    MARGIN_BLOCK_HEIGHT, TAB_HEIGHT, TAB_LEFT_OFFSET,
+    BLOCK_HORIZONTAL_PADDING, BLOCK_OVERLAP_HEIGHT, ENTRY_LINE_HEIGHT, TAB_HEIGHT, TAB_LEFT_OFFSET,
 };
 use crate::{
     screens::session_select::session_edit_widget::{
@@ -19,14 +18,36 @@ pub const REPEAT_PREAMBLE_WIDTH: u16 = 6;
 
 pub const SET_TIME_DISPLAY_WIDTH: u16 = 5;
 
-pub const LINE_BLOCK_WITH_TAB_HEIGHT: u16 = LINE_BLOCK_HEIGHT + TAB_HEIGHT;
-pub const SETBLOCK_MINUS_SETLIST_HEIGHT: u16 =
-    2 * ENTRY_LINE_HEIGHT + TAB_HEIGHT + 2 * BLOCK_OVERLAP_HEIGHT;
-
-pub const MINIMUM_WIDGET_HEIGHT: u16 = 7 * BLOCK_OVERLAP_HEIGHT
-    + 5 * (TAB_HEIGHT + ENTRY_LINE_HEIGHT)
+pub const TITLE_TAB_BLOCK_HEIGHT: u16 = 2 * BLOCK_OVERLAP_HEIGHT;
+pub const TITLE_BLOCK_HEIGHT: u16 =
+    BLOCK_OVERLAP_HEIGHT + ENTRY_LINE_HEIGHT + TAB_HEIGHT + BLOCK_OVERLAP_HEIGHT;
+pub const START_SET_BLOCK_HEIGHT: u16 =
+    BLOCK_OVERLAP_HEIGHT + ENTRY_LINE_HEIGHT + TAB_HEIGHT + BLOCK_OVERLAP_HEIGHT;
+pub const SETBLOCK_BLOCK_HEIGHT: u16 = BLOCK_OVERLAP_HEIGHT
     + MINIMUM_SETS_SHOWN
-    + 2 * ENTRY_LINE_HEIGHT;
+    + ENTRY_LINE_HEIGHT
+    + ENTRY_LINE_HEIGHT
+    + TAB_HEIGHT
+    + BLOCK_OVERLAP_HEIGHT;
+pub const SETBLOCK_MINUS_SETLIST_HEIGHT: u16 = SETBLOCK_BLOCK_HEIGHT - MINIMUM_SETS_SHOWN;
+pub const INTERMISSION_BLOCK_HEIGHT: u16 =
+    BLOCK_OVERLAP_HEIGHT + ENTRY_LINE_HEIGHT + TAB_HEIGHT + BLOCK_OVERLAP_HEIGHT;
+pub const END_SET_BLOCK_HEIGHT: u16 =
+    BLOCK_OVERLAP_HEIGHT + ENTRY_LINE_HEIGHT + BLOCK_OVERLAP_HEIGHT;
+pub const SUMMARY_INFO_BLOCK_HEIGHT: u16 =
+    BLOCK_OVERLAP_HEIGHT + ENTRY_LINE_HEIGHT + BLOCK_OVERLAP_HEIGHT;
+
+pub const MINIMUM_WIDGET_HEIGHT: u16 =
+    TITLE_TAB_BLOCK_HEIGHT - BLOCK_OVERLAP_HEIGHT + TITLE_BLOCK_HEIGHT - BLOCK_OVERLAP_HEIGHT
+        + START_SET_BLOCK_HEIGHT
+        - BLOCK_OVERLAP_HEIGHT
+        + SETBLOCK_BLOCK_HEIGHT
+        - BLOCK_OVERLAP_HEIGHT
+        + INTERMISSION_BLOCK_HEIGHT
+        - BLOCK_OVERLAP_HEIGHT
+        + END_SET_BLOCK_HEIGHT
+        - BLOCK_OVERLAP_HEIGHT
+        + SUMMARY_INFO_BLOCK_HEIGHT;
 
 pub const MINIMUM_SETS_SHOWN: u16 = 5;
 
@@ -44,13 +65,13 @@ impl<'a> SessionEditWidget<'a> {
             end_set_block_area,
             summary_info_block_area,
         ] = Layout::vertical([
-            Constraint::Length(MARGIN_BLOCK_HEIGHT),
-            Constraint::Length(LINE_BLOCK_WITH_TAB_HEIGHT),
-            Constraint::Length(LINE_BLOCK_WITH_TAB_HEIGHT),
+            Constraint::Length(TITLE_TAB_BLOCK_HEIGHT),
+            Constraint::Length(TITLE_BLOCK_HEIGHT),
+            Constraint::Length(START_SET_BLOCK_HEIGHT),
             Constraint::Min(sets_min_constraint + SETBLOCK_MINUS_SETLIST_HEIGHT),
-            Constraint::Length(LINE_BLOCK_WITH_TAB_HEIGHT),
-            Constraint::Length(LINE_BLOCK_HEIGHT),
-            Constraint::Length(LINE_BLOCK_HEIGHT),
+            Constraint::Length(INTERMISSION_BLOCK_HEIGHT),
+            Constraint::Length(END_SET_BLOCK_HEIGHT),
+            Constraint::Length(SUMMARY_INFO_BLOCK_HEIGHT),
         ])
         .spacing(Spacing::Overlap(BLOCK_OVERLAP_HEIGHT))
         .flex(Flex::Start)
