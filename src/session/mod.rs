@@ -1,12 +1,12 @@
 use color_eyre::eyre::{self, OptionExt};
-use std::{fs, iter, path::Path};
+use std::{fs, iter, num::NonZero, path::Path};
 use tokio::time::Duration;
 use toml_edit;
 
 use crate::session::{
     set::Set,
     setblock::{IteratorFromSetBlock, SetBlock},
-    time_period::TimePeriod,
+    time_period::{NonZeroDuration, TimePeriod},
 };
 
 pub mod default_session_file;
@@ -17,28 +17,32 @@ pub mod set;
 pub mod setblock;
 pub mod time_period;
 
-mod default {
+pub mod default {
     pub mod start_set {
-        use std::time::Duration;
+        use super::super::{NonZero, NonZeroDuration};
         pub const NAME: &str = "Warm Up";
-        pub const DURATION: Duration = Duration::from_mins(3);
+        pub const DURATION: NonZeroDuration =
+            NonZeroDuration::from_mins(unsafe { NonZero::new_unchecked(3) });
     }
 
     pub mod setblock {
-        use std::time::Duration;
+        use super::super::{NonZero, NonZeroDuration};
         pub const SET_NAME: &str = "Work";
-        pub const SET_DURATION: Duration = Duration::from_secs(30);
+        pub const SET_DURATION: NonZeroDuration =
+            NonZeroDuration::from_secs(unsafe { NonZero::new_unchecked(30) });
 
         pub const INTERMISSION_NAME: &str = "Rest";
-        pub const INTERMISSION_DURATION: Duration = Duration::from_secs(30);
+        pub const INTERMISSION_DURATION: NonZeroDuration =
+            NonZeroDuration::from_secs(unsafe { NonZero::new_unchecked(30) });
 
-        pub const REPEAT: usize = 20;
+        pub const REPEAT: NonZero<usize> = unsafe { NonZero::new_unchecked(20) };
     }
 
     pub mod end_set {
-        use std::time::Duration;
+        use super::super::{NonZero, NonZeroDuration};
         pub const NAME: &str = "Cool Down";
-        pub const DURATION: Duration = Duration::from_mins(3);
+        pub const DURATION: NonZeroDuration =
+            NonZeroDuration::from_mins(unsafe { NonZero::new_unchecked(3) });
     }
 }
 
@@ -74,8 +78,8 @@ impl Session {
         self.start_set.as_mut()
     }
 
-    pub fn set_default_start_set(&mut self) {
-        self.start_set = Some(Set::default());
+    pub fn set_start_set(&mut self, start_set: Set) {
+        self.start_set = Some(start_set);
     }
 
     pub fn remove_start_set(&mut self) {
@@ -90,8 +94,8 @@ impl Session {
         self.end_set.as_mut()
     }
 
-    pub fn set_default_end_set(&mut self) {
-        self.end_set = Some(Set::default());
+    pub fn set_end_set(&mut self, end_set: Set) {
+        self.end_set = Some(end_set);
     }
 
     pub fn remove_end_set(&mut self) {
@@ -128,7 +132,7 @@ impl Session {
         self.iter(skip_intermissions).nth(idx)
     }
 
-    pub fn get_total_amount_of_sets(&self, count_intermissions: bool) -> usize {
+    pub fn get_total_amount_of_sets(&self, count_intermissions: bool) -> NonZero<usize> {
         let start: usize = match &self.start_set {
             Some(_) => 1,
             None => 0,
@@ -139,7 +143,16 @@ impl Session {
             None => 0,
         };
 
-        start + self.set_block.get_total_amount_of_sets(count_intermissions) + end
+        unsafe {
+            NonZero::new_unchecked(
+                start
+                    + self
+                        .set_block
+                        .get_total_amount_of_sets(count_intermissions)
+                        .get()
+                    + end,
+            )
+        }
     }
 
     pub fn get_timestamps_iterator(
@@ -156,7 +169,9 @@ impl Session {
                 timestamps_vec.extend(
                     self.get_setblock()
                         .get_timestamps_iterator(timestamped_intermissions)
-                        .map(|timestamp| timestamp + start_set.get_total_duration()),
+                        .map(|timestamp| {
+                            timestamp + Duration::from(start_set.get_total_duration())
+                        }),
                 );
             }
             None => {
@@ -168,7 +183,7 @@ impl Session {
         }
 
         if let Some(_end_set) = self.get_end_set() {
-            timestamps_vec.push(self.get_total_duration());
+            timestamps_vec.push(Duration::from(self.get_total_duration()));
         }
 
         timestamps_vec.into_iter()
@@ -177,7 +192,7 @@ impl Session {
 
 impl Default for Session {
     fn default() -> Self {
-        let set_block = SetBlock::new(
+        let set_block = SetBlock::try_new(
             vec![default::setblock::SET_NAME],
             default::setblock::SET_DURATION,
             default::setblock::REPEAT,
@@ -185,7 +200,8 @@ impl Default for Session {
                 default::setblock::INTERMISSION_NAME,
                 default::setblock::INTERMISSION_DURATION,
             )),
-        );
+        )
+        .expect("Hardcoded default cannot fail.");
         let start_set = Some(Set::new(
             default::start_set::NAME,
             default::start_set::DURATION,
@@ -262,17 +278,17 @@ impl From<&Session> for toml_edit::Table {
 }
 
 impl TimePeriod for Session {
-    fn get_total_duration(&self) -> Duration {
+    fn get_total_duration(&self) -> NonZeroDuration {
         let start_duration = match &self.start_set {
-            Some(set) => set.get_total_duration(),
+            Some(set) => Duration::from(set.get_total_duration()),
             None => Duration::ZERO,
         };
 
         let end_duration = match &self.end_set {
-            Some(set) => set.get_total_duration(),
+            Some(set) => Duration::from(set.get_total_duration()),
             None => Duration::ZERO,
         };
 
-        start_duration + self.set_block.get_total_duration() + end_duration
+        self.set_block.get_total_duration() + start_duration + end_duration
     }
 }

@@ -1,5 +1,7 @@
 use tokio::time::{Duration, Instant};
 
+use crate::session::time_period::NonZeroDuration;
+
 #[derive(Clone, Debug)]
 pub enum TimerEvent {
     /// Timer related events.
@@ -13,7 +15,7 @@ pub enum TimerEvent {
 #[derive(Debug)]
 pub struct SimpleCountDownTimer {
     start_time: Instant,
-    total_duration: Duration,
+    total_duration: NonZeroDuration,
     elapsed_duration: Duration,
     is_paused: bool,
 }
@@ -24,7 +26,7 @@ impl SimpleCountDownTimer {
     }
 
     pub fn get_remaining_duration(&self) -> Duration {
-        self.total_duration.saturating_sub(self.elapsed_duration)
+        Duration::from(self.total_duration).saturating_sub(self.elapsed_duration)
     }
 
     pub fn is_paused(&self) -> bool {
@@ -32,7 +34,7 @@ impl SimpleCountDownTimer {
     }
 
     pub fn is_over(&self) -> bool {
-        self.elapsed_duration >= self.total_duration
+        self.elapsed_duration >= Duration::from(self.total_duration)
     }
 
     fn pause(&mut self) {
@@ -50,7 +52,8 @@ impl SimpleCountDownTimer {
     }
 
     fn fast_forward(&mut self, d: Duration) {
-        self.elapsed_duration = (self.elapsed_duration + d).min(self.total_duration);
+        self.elapsed_duration =
+            (self.elapsed_duration + d).min(Duration::from(self.total_duration));
         self.set_start_time_from_elapsed_duration();
     }
 
@@ -71,7 +74,9 @@ impl SimpleCountDownTimer {
         if !self.is_over() {
             if !self.is_paused() {
                 self.set_elapsed_duration_from_start_time();
-                self.elapsed_duration = self.elapsed_duration.min(self.total_duration);
+                self.elapsed_duration = self
+                    .elapsed_duration
+                    .min(Duration::from(self.total_duration));
             }
         } else {
             self.pause();
@@ -99,8 +104,8 @@ impl SimpleCountDownTimer {
     }
 }
 
-impl From<Duration> for SimpleCountDownTimer {
-    fn from(value: Duration) -> Self {
+impl From<NonZeroDuration> for SimpleCountDownTimer {
+    fn from(value: NonZeroDuration) -> Self {
         Self {
             start_time: Instant::now(),
             total_duration: value,

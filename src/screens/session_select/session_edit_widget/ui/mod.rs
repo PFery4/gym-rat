@@ -121,14 +121,14 @@ impl<'a> Widget for &SessionEditWidget<'a> {
         let mut setblock_table_state = TableState::default();
 
         let set_duration_table = SessionEditWidget::get_setblock_set_duration_table(
-            session.get_setblock().get_set_duration(),
+            session.get_setblock().get_set_duration().into(),
             text_style,
             prefix_style,
         );
         let mut set_duration_table_state = TableState::default();
 
         let repeat_table = SessionEditWidget::get_repeat_table(
-            session.get_setblock().get_repeat(),
+            session.get_setblock().get_repeat().get(),
             text_style,
             prefix_style,
         );

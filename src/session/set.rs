@@ -1,16 +1,16 @@
-use crate::session::time_period::TimePeriod;
+use crate::session::time_period::{NonZeroDuration, TimePeriod};
 use color_eyre::eyre::{self, OptionExt};
 use tokio::time::Duration;
 use toml_edit;
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Set {
     name: String,
-    duration: Duration,
+    duration: NonZeroDuration,
 }
 
 impl Set {
-    pub fn new(name: &str, duration: Duration) -> Self {
+    pub fn new(name: &str, duration: NonZeroDuration) -> Self {
         Self {
             name: name.to_string(),
             duration,
@@ -25,7 +25,7 @@ impl Set {
         &mut self.name
     }
 
-    pub fn get_duration(&self) -> Duration {
+    pub fn get_duration(&self) -> NonZeroDuration {
         self.duration
     }
 
@@ -33,7 +33,7 @@ impl Set {
         self.name = name.to_string();
     }
 
-    pub fn set_duration(&mut self, duration: Duration) {
+    pub fn set_duration(&mut self, duration: NonZeroDuration) {
         self.duration = duration;
     }
 }
@@ -51,12 +51,12 @@ impl TryFrom<&toml_edit::Table> for Set {
                 .iter()
                 .next()
                 .ok_or_eyre("Table has 1 and only 1 entry.")?;
-            let duration = Duration::from_secs(
+            let duration = NonZeroDuration::try_from(Duration::from_secs(
                 duration
                     .as_integer()
                     .ok_or_eyre(format!("Table value is not an integer: {value:?}"))?
                     as u64,
-            );
+            ))?;
 
             Ok(Self::new(name, duration))
         }
@@ -68,7 +68,7 @@ impl From<&Set> for toml_edit::Table {
         let mut table = toml_edit::Table::new();
         table.insert(
             value.get_name(),
-            toml_edit::value(value.get_duration().as_secs() as i64),
+            toml_edit::value(Duration::from(value.get_duration()).as_secs() as i64),
         );
         table
     }
@@ -80,14 +80,14 @@ impl<'a> From<&'a Set> for &'a str {
     }
 }
 
-impl From<&Set> for Duration {
+impl From<&Set> for NonZeroDuration {
     fn from(value: &Set) -> Self {
         value.duration
     }
 }
 
 impl TimePeriod for Set {
-    fn get_total_duration(&self) -> Duration {
+    fn get_total_duration(&self) -> NonZeroDuration {
         self.duration
     }
 }

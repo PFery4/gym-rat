@@ -1,6 +1,9 @@
 use crate::{
     config::app_config::AppConfig,
-    session::{Session, time_period::TimePeriod},
+    session::{
+        Session,
+        time_period::{NonZeroDuration, TimePeriod},
+    },
     time::timer::{SimpleCountDownTimer, TimerEvent},
     ui::colour_scheme::ColourScheme,
 };
@@ -11,10 +14,9 @@ pub mod seven_segment_display;
 pub mod ui;
 
 fn get_initial_delay_timer(initial_delay: Duration) -> Option<SimpleCountDownTimer> {
-    match initial_delay {
-        Duration::ZERO => None,
-        _ => Some(SimpleCountDownTimer::from(initial_delay)),
-    }
+    Some(SimpleCountDownTimer::from(NonZeroDuration::new(
+        initial_delay,
+    )?))
 }
 
 #[derive(Debug)]

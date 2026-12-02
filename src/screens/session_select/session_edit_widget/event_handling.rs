@@ -1,16 +1,23 @@
+use std::{cmp::min, num::NonZero};
+
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
 use crate::{
+    config::directories_config::DirectoriesConfig,
     screens::session_select::session_edit_widget::{
         ErrorWarning, NonSetEntry, SessionEditState, SessionEditWidget, SessionEntry, SetEntry,
         SetField,
     },
     session::{
-        session_file::SessionFile, session_file_handler::HandleSessionFile,
+        default,
+        session_file::SessionFile,
+        session_file_handler::{ContainSession, HandleSessionFile},
         session_title::SessionTitle,
+        set::Set,
+        time_period::NonZeroDuration,
     },
 };
-use tokio::time::{Duration, Instant};
+use tokio::time::Instant;
 
 pub enum SelectScreenEvent<'a> {
     SaveSessionFile(&'a Box<dyn HandleSessionFile>),
@@ -53,18 +60,28 @@ fn handle_events_in_browse_mode<'a>(
                             }
                         }
                         NonSetEntry::SetName(idx) => {
-                            if session.get_setblock().get_set_names().len() == 1 {
-                                *error_warning = Some((ErrorWarning::NoSetsError, Instant::now()));
-                                // begin writing into a buffer
-                                session_edit_state.buffer = Some(String::default());
-                            } else {
-                                session.get_mut_setblock().get_mut_set_names().remove(*idx);
+                            match session.get_mut_setblock().try_remove_set_name(*idx) {
+                                Ok(()) => {
+                                    session_edit_state.entry =
+                                        SessionEntry::NonSet(NonSetEntry::SetName(min(
+                                            *idx,
+                                            session.get_setblock().get_set_names().len() - 1,
+                                        )));
+                                }
+                                Err(_) => {
+                                    *error_warning =
+                                        Some((ErrorWarning::NoSetsError, Instant::now()));
+                                    // begin writing into a buffer
+                                    session_edit_state.buffer = Some(String::default());
+                                }
                             }
                         }
                         NonSetEntry::SetDuration => session
                             .get_mut_setblock()
-                            .set_set_duration(Duration::from_secs(1)),
-                        NonSetEntry::Repeat => session.get_mut_setblock().set_repeat(1),
+                            .set_set_duration(default::setblock::SET_DURATION),
+                        NonSetEntry::Repeat => session
+                            .get_mut_setblock()
+                            .set_repeat(default::setblock::REPEAT),
                     }
                 }
             }
@@ -75,14 +92,12 @@ fn handle_events_in_browse_mode<'a>(
                     session_file
                         .get_mut_session()
                         .get_mut_setblock()
-                        .get_mut_set_names()
-                        .insert(*idx, String::default());
+                        .insert_set_name(*idx, "");
                 } else {
                     session_file
                         .get_mut_session()
                         .get_mut_setblock()
-                        .get_mut_set_names()
-                        .insert(*idx + 1, String::default());
+                        .insert_set_name(*idx + 1, "");
                     session_edit_state.entry = SessionEntry::NonSet(NonSetEntry::SetName(idx + 1));
                 }
 
@@ -137,6 +152,7 @@ fn handle_events_in_edit_mode<'a>(
     session_file: &mut Box<dyn HandleSessionFile>,
     key_event: KeyEvent,
     error_warning: &mut Option<(ErrorWarning, Instant)>,
+    directories_config: &DirectoriesConfig,
 ) -> Option<SelectScreenEvent<'a>> {
     let buffer_content = session_edit_state.buffer.as_mut()?;
 
@@ -163,11 +179,11 @@ fn handle_events_in_edit_mode<'a>(
                                 .set_set_name(*idx, buffer_content);
                             session_edit_state.buffer = None;
                         }
-                        NonSetEntry::SetDuration => match buffer_content.parse::<u64>() {
-                            Ok(secs) if secs != 0 => {
+                        NonSetEntry::SetDuration => match buffer_content.parse::<NonZero<u64>>() {
+                            Ok(secs) => {
                                 session
                                     .get_mut_setblock()
-                                    .set_set_duration(Duration::from_secs(secs));
+                                    .set_set_duration(NonZeroDuration::from_secs(secs));
                                 session_edit_state.buffer = None;
                             }
                             _ => {
@@ -176,8 +192,8 @@ fn handle_events_in_edit_mode<'a>(
                                     Some((ErrorWarning::DurationError, Instant::now()));
                             }
                         },
-                        NonSetEntry::Repeat => match buffer_content.parse::<usize>() {
-                            Ok(repeat_value) if repeat_value != 0 => {
+                        NonSetEntry::Repeat => match buffer_content.parse::<NonZero<usize>>() {
+                            Ok(repeat_value) => {
                                 session.get_mut_setblock().set_repeat(repeat_value);
                                 session_edit_state.buffer = None;
                             }
@@ -190,22 +206,51 @@ fn handle_events_in_edit_mode<'a>(
                     None
                 }
                 (SessionEntry::Set(set_entry), set_field) => {
+                    let default_session_file = directories_config.get_default_session_file().ok();
+
                     let set_to_modify = match set_entry {
                         SetEntry::StartSet => {
                             if let None = session.get_start_set() {
-                                session.set_default_start_set();
+                                let start_set_duration = default_session_file
+                                    .and_then(|file| {
+                                        file.get_session()
+                                            .get_start_set()
+                                            .map(|set| set.get_duration())
+                                    })
+                                    .unwrap_or(default::start_set::DURATION);
+
+                                session.set_start_set(Set::new("", start_set_duration));
                             }
                             session.get_mut_start_set()?
                         }
                         SetEntry::EndSet => {
                             if let None = session.get_end_set() {
-                                session.set_default_end_set();
+                                let end_set_duration = default_session_file
+                                    .and_then(|file| {
+                                        file.get_session()
+                                            .get_end_set()
+                                            .map(|set| set.get_duration())
+                                    })
+                                    .unwrap_or(default::end_set::DURATION);
+
+                                session.set_end_set(Set::new("", end_set_duration));
                             }
                             session.get_mut_end_set()?
                         }
                         SetEntry::Intermission => {
                             if let None = session.get_setblock().get_intermission() {
-                                session.get_mut_setblock().set_default_intermission();
+                                let intermission_duration = default_session_file
+                                    .and_then(|file| {
+                                        file.get_session()
+                                            .get_setblock()
+                                            .get_intermission()
+                                            .map(|set| set.get_duration())
+                                    })
+                                    .unwrap_or(default::setblock::INTERMISSION_DURATION);
+
+                                session
+                                    .get_mut_setblock()
+                                    .set_intermission(Set::new("", intermission_duration));
                             }
                             session.get_mut_setblock().get_mut_intermission()?
                         }
@@ -216,10 +261,9 @@ fn handle_events_in_edit_mode<'a>(
                             set_to_modify.set_name(buffer_content);
                             session_edit_state.buffer = None;
                         }
-                        SetField::Duration => match buffer_content.parse::<u64>() {
-                            Ok(seconds) if seconds != 0 => {
-                                let duration = Duration::from_secs(seconds);
-                                set_to_modify.set_duration(duration);
+                        SetField::Duration => match buffer_content.parse::<NonZero<u64>>() {
+                            Ok(seconds) => {
+                                set_to_modify.set_duration(NonZeroDuration::from_secs(seconds));
                                 session_edit_state.buffer = None;
                             }
                             _ => {
@@ -269,6 +313,7 @@ impl<'a> SessionEditWidget<'a> {
                 session_file,
                 key_event,
                 error_warning,
+                self.config.get_dir_config(),
             ),
             // Browse fields
             None => handle_events_in_browse_mode(

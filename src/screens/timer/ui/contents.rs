@@ -43,7 +43,7 @@ impl<'a> CountDownTimerScreen<'a> {
                     self.get_current_set_name().unwrap_or("END"),
                     self.get_current_set_idx(true)
                         .map(|idx| idx + 1)
-                        .unwrap_or(self.session.get_total_amount_of_sets(false)),
+                        .unwrap_or(self.session.get_total_amount_of_sets(false).get()),
                     self.get_next_non_intermission_set_name().unwrap_or("END"),
                 ),
             };

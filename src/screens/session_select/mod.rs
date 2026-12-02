@@ -1,9 +1,7 @@
 use color_eyre::eyre;
 
 use crate::{
-    config::{
-        app_config::AppConfig, colour_config::ColourConfig, directories_config::DirectoriesConfig,
-    },
+    config::Config,
     screens::session_select::{
         session_edit_widget::SessionEditWidget, session_list_widget::SessionListWidget,
     },
@@ -30,17 +28,16 @@ pub struct SessionSelectScreen<'a> {
 }
 
 impl<'a> SessionSelectScreen<'a> {
-    pub fn try_new(
-        app_config: &'a AppConfig,
-        directories_config: &'a DirectoriesConfig,
-        colour_config: &ColourConfig,
-    ) -> eyre::Result<Self> {
-        let colour_scheme = ColourScheme::try_from(colour_config)?;
+    pub fn try_new(config: &'a Config) -> eyre::Result<Self> {
+        let colour_scheme = ColourScheme::try_from(&config.get_app_config().colour_config)?;
 
         Ok(Self {
             state: ScreenState::default(),
-            session_list_widget: SessionListWidget::try_new(directories_config, &colour_scheme)?,
-            session_edit_widget: SessionEditWidget::new(app_config, &colour_scheme),
+            session_list_widget: SessionListWidget::try_new(
+                config.get_dir_config(),
+                &colour_scheme,
+            )?,
+            session_edit_widget: SessionEditWidget::new(config, &colour_scheme),
         })
     }
 

@@ -233,7 +233,7 @@ impl<'a> SessionEditWidget<'a> {
                 Cell::from(
                     Line::from(format!(
                         "Total Duration ({})",
-                        DurationDisplay::from(session.get_total_duration())
+                        DurationDisplay::from(Duration::from(session.get_total_duration()))
                     ))
                     .right_aligned(),
                 ),

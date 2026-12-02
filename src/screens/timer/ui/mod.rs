@@ -100,14 +100,14 @@ impl<'a> Widget for &CountDownTimerScreen<'a> {
             CountDownTimerScreen::get_current_set_paragraph(&current_set_msg).style(text_style);
         let info_table_1 = CountDownTimerScreen::get_info_first_line(
             current_set_idx,
-            self.session.get_total_amount_of_sets(false),
+            self.session.get_total_amount_of_sets(false).get(),
             next_set_msg,
         )
         .style(text_style);
         let info_table_2 = CountDownTimerScreen::get_info_second_line(
             self.timer.get_elapsed_duration(),
             self.timer.get_remaining_duration(),
-            self.session.get_total_duration(),
+            self.session.get_total_duration().into(),
         )
         .style(text_style);
 

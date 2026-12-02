@@ -1,7 +1,7 @@
 use tokio::time::Instant;
 
 use crate::{
-    config::app_config::AppConfig,
+    config::Config,
     session::{default_session_file::DefaultSessionFile, session_file_handler::HandleSessionFile},
     ui::colour_scheme::ColourScheme,
 };
@@ -147,7 +147,7 @@ pub enum ErrorWarning {
 
 #[derive(Debug)]
 pub struct SessionEditWidget<'a> {
-    app_config: &'a AppConfig,
+    config: &'a Config,
     session_file: Option<Box<dyn HandleSessionFile>>,
     state: Option<SessionEditState>,
     error_warning: Option<(ErrorWarning, Instant)>,
@@ -155,9 +155,9 @@ pub struct SessionEditWidget<'a> {
 }
 
 impl<'a> SessionEditWidget<'a> {
-    pub fn new(app_config: &'a AppConfig, colour_scheme: &ColourScheme) -> Self {
+    pub fn new(config: &'a Config, colour_scheme: &ColourScheme) -> Self {
         Self {
-            app_config,
+            config,
             session_file: None,
             state: None,
             error_warning: None,
@@ -202,7 +202,7 @@ impl<'a> SessionEditWidget<'a> {
 
     pub fn tick(&mut self) {
         if let Some((_, error_time)) = &self.error_warning
-            && Instant::now() > *error_time + self.app_config.error_msg_duration
+            && Instant::now() > *error_time + self.config.get_app_config().error_msg_duration
         {
             self.error_warning = None;
         }

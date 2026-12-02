@@ -41,11 +41,7 @@ pub struct App<'a> {
 impl<'a> App<'a> {
     /// Constructs a new instance of [`App`].
     pub fn try_new(config: &'a Config) -> eyre::Result<Self> {
-        let screen = Screen::SessionSelect(SessionSelectScreen::try_new(
-            config.get_app_config(),
-            config.get_dir_config(),
-            &config.get_app_config().colour_config,
-        )?);
+        let screen = Screen::SessionSelect(SessionSelectScreen::try_new(config)?);
         let events = EventHandler::new(config.get_app_config());
         let audio_player = AudioPlayer::try_from(&config.get_app_config().sound_config)?;
         let colour_scheme = ColourScheme::try_from(&config.get_app_config().colour_config)?;
@@ -81,11 +77,8 @@ impl<'a> App<'a> {
                     }
                     AppEvent::SwitchScreenEvent(new_screen_event) => match new_screen_event {
                         NewScreenEvent::SessionSelect => {
-                            self.screen = Screen::SessionSelect(SessionSelectScreen::try_new(
-                                self.config.get_app_config(),
-                                self.config.get_dir_config(),
-                                &self.config.get_app_config().colour_config,
-                            )?)
+                            self.screen =
+                                Screen::SessionSelect(SessionSelectScreen::try_new(self.config)?)
                         }
                         NewScreenEvent::TimerFrom(session) => {
                             let countdowntimerscreen = CountDownTimerScreen::new(

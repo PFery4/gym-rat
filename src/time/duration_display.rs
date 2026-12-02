@@ -53,7 +53,7 @@ impl From<Duration> for DurationDisplay {
 
 impl From<&Set> for DurationDisplay {
     fn from(value: &Set) -> Self {
-        Self::from(value.get_duration())
+        Self::from(Duration::from(value.get_duration()))
     }
 }
 
