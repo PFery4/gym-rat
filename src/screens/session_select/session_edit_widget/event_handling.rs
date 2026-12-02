@@ -9,7 +9,7 @@ use crate::{
         SetField,
     },
     session::{
-        default,
+        Session, default,
         session_file::SessionFile,
         session_file_handler::{ContainSession, HandleSessionFile},
         session_title::SessionTitle,
@@ -208,53 +208,53 @@ fn handle_events_in_edit_mode<'a>(
                 (SessionEntry::Set(set_entry), set_field) => {
                     let default_session_file = directories_config.get_default_session_file().ok();
 
-                    let set_to_modify = match set_entry {
-                        SetEntry::StartSet => {
-                            if let None = session.get_start_set() {
-                                let start_set_duration = default_session_file
-                                    .and_then(|file| {
-                                        file.get_session()
-                                            .get_start_set()
-                                            .map(|set| set.get_duration())
-                                    })
-                                    .unwrap_or(default::start_set::DURATION);
-
-                                session.set_start_set(Set::new("", start_set_duration));
-                            }
-                            session.get_mut_start_set()?
-                        }
-                        SetEntry::EndSet => {
-                            if let None = session.get_end_set() {
-                                let end_set_duration = default_session_file
-                                    .and_then(|file| {
-                                        file.get_session()
-                                            .get_end_set()
-                                            .map(|set| set.get_duration())
-                                    })
-                                    .unwrap_or(default::end_set::DURATION);
-
-                                session.set_end_set(Set::new("", end_set_duration));
-                            }
-                            session.get_mut_end_set()?
-                        }
+                    let (set_to_modify_access_method, set_getter, default_duration, set_setter): (
+                        fn(&mut Session) -> Option<&mut Set>,
+                        fn(&Session) -> Option<&Set>,
+                        NonZeroDuration,
+                        fn(&mut Session, Set),
+                    ) = match set_entry {
+                        SetEntry::StartSet => (
+                            Session::get_mut_start_set,
+                            Session::get_start_set,
+                            default::start_set::DURATION,
+                            Session::set_start_set,
+                        ),
+                        SetEntry::EndSet => (
+                            Session::get_mut_end_set,
+                            Session::get_end_set,
+                            default::end_set::DURATION,
+                            Session::set_end_set,
+                        ),
                         SetEntry::Intermission => {
-                            if let None = session.get_setblock().get_intermission() {
-                                let intermission_duration = default_session_file
-                                    .and_then(|file| {
-                                        file.get_session()
-                                            .get_setblock()
-                                            .get_intermission()
-                                            .map(|set| set.get_duration())
-                                    })
-                                    .unwrap_or(default::setblock::INTERMISSION_DURATION);
-
-                                session
-                                    .get_mut_setblock()
-                                    .set_intermission(Set::new("", intermission_duration));
+                            fn get_mut_intermission(session: &mut Session) -> Option<&mut Set> {
+                                session.get_mut_setblock().get_mut_intermission()
                             }
-                            session.get_mut_setblock().get_mut_intermission()?
+                            fn get_intermission(session: &Session) -> Option<&Set> {
+                                session.get_setblock().get_intermission()
+                            }
+                            fn set_intermission(session: &mut Session, set: Set) {
+                                session.get_mut_setblock().set_intermission(set);
+                            }
+                            (
+                                get_mut_intermission,
+                                get_intermission,
+                                default::setblock::INTERMISSION_DURATION,
+                                set_intermission,
+                            )
                         }
                     };
+
+                    if let None = set_getter(session) {
+                        let duration = default_session_file
+                            .and_then(|file| {
+                                set_getter(file.get_session()).map(|set| set.get_duration())
+                            })
+                            .unwrap_or(default_duration);
+                        set_setter(session, Set::new("", duration))
+                    }
+
+                    let set_to_modify = set_to_modify_access_method(session)?;
 
                     match set_field {
                         SetField::Name => {
