@@ -86,22 +86,6 @@ impl SetBlock {
         self.intermission = None;
     }
 
-    pub fn iter(&self, skip_intermissions: bool) -> impl Iterator<Item = Set> {
-        let mut sets_vec = vec![];
-        for set_name in iter::repeat_n(&self.set_names, self.repeat.get()).flatten() {
-            sets_vec.push(Set::new(set_name, self.set_duration));
-            if !skip_intermissions && let Some(intermission_set) = self.get_intermission() {
-                sets_vec.push(intermission_set.clone());
-            }
-        }
-
-        if !skip_intermissions && let Some(_intermission_set) = self.get_intermission() {
-            sets_vec.pop();
-        }
-
-        sets_vec.into_iter()
-    }
-
     pub fn get_set_name(&self, idx: usize, skip_intermissions: bool) -> Option<&str> {
         match skip_intermissions {
             true => self.set_names.get(idx).map(|v| v.as_str()),
