@@ -10,6 +10,7 @@ mod defaults {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(default)]
 pub struct ColourConfig {
     pub border: String,
     pub header: String,

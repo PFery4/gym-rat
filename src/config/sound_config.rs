@@ -12,6 +12,7 @@ mod defaults {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(default)]
 pub struct SoundConfig {
     pub frequency: f32,
     pub amplification: f32,
