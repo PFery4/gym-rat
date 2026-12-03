@@ -20,12 +20,12 @@ impl TryFrom<&ColourConfig> for ColourScheme {
 
     fn try_from(value: &ColourConfig) -> Result<Self, Self::Error> {
         Ok(Self {
-            border_colour: Color::from_str(&value.border_colour)?,
-            header_colour: Color::from_str(&value.header_colour)?,
-            prefix_colour: Color::from_str(&value.prefix_colour)?,
-            text_colour: Color::from_str(&value.text_colour)?,
-            clock_colour: Color::from_str(&value.clock_colour)?,
-            background_colour: Color::from_str(&value.background_colour)?,
+            border_colour: Color::from_str(&value.border)?,
+            header_colour: Color::from_str(&value.header)?,
+            prefix_colour: Color::from_str(&value.prefix)?,
+            text_colour: Color::from_str(&value.text)?,
+            clock_colour: Color::from_str(&value.clock)?,
+            background_colour: Color::from_str(&value.background)?,
         })
     }
 }

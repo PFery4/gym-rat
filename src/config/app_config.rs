@@ -72,6 +72,10 @@ impl From<&AppConfig> for toml_edit::Table {
             toml_edit::value(value.error_msg_duration.as_secs() as i64),
         );
         table.insert(
+            "colour_config",
+            toml_edit::Item::Table(toml_edit::Table::from(&value.colour_config)),
+        );
+        table.insert(
             "sound_config",
             toml_edit::Item::Table(toml_edit::Table::from(&value.sound_config)),
         );

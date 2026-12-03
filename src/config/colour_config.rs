@@ -11,23 +11,23 @@ mod defaults {
 
 #[derive(Debug, Deserialize)]
 pub struct ColourConfig {
-    pub border_colour: String,
-    pub header_colour: String,
-    pub prefix_colour: String,
-    pub text_colour: String,
-    pub clock_colour: String,
-    pub background_colour: String,
+    pub border: String,
+    pub header: String,
+    pub prefix: String,
+    pub text: String,
+    pub clock: String,
+    pub background: String,
 }
 
 impl Default for ColourConfig {
     fn default() -> Self {
         Self {
-            border_colour: defaults::BORDER.to_string(),
-            header_colour: defaults::HEADER.to_string(),
-            prefix_colour: defaults::PREFIX.to_string(),
-            text_colour: defaults::TEXT.to_string(),
-            clock_colour: defaults::CLOCK.to_string(),
-            background_colour: defaults::BACKGROUND.to_string(),
+            border: defaults::BORDER.to_string(),
+            header: defaults::HEADER.to_string(),
+            prefix: defaults::PREFIX.to_string(),
+            text: defaults::TEXT.to_string(),
+            clock: defaults::CLOCK.to_string(),
+            background: defaults::BACKGROUND.to_string(),
         }
     }
 }
@@ -35,12 +35,12 @@ impl Default for ColourConfig {
 impl From<&ColourConfig> for toml_edit::Table {
     fn from(value: &ColourConfig) -> Self {
         let mut table = toml_edit::Table::new();
-        table.insert("border", toml_edit::value(&value.border_colour));
-        table.insert("header", toml_edit::value(&value.header_colour));
-        table.insert("prefix", toml_edit::value(&value.prefix_colour));
-        table.insert("text", toml_edit::value(&value.text_colour));
-        table.insert("clock", toml_edit::value(&value.clock_colour));
-        table.insert("background", toml_edit::value(&value.background_colour));
+        table.insert("border", toml_edit::value(&value.border));
+        table.insert("header", toml_edit::value(&value.header));
+        table.insert("prefix", toml_edit::value(&value.prefix));
+        table.insert("text", toml_edit::value(&value.text));
+        table.insert("clock", toml_edit::value(&value.clock));
+        table.insert("background", toml_edit::value(&value.background));
         table
     }
 }
