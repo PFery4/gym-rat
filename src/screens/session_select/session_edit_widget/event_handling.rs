@@ -226,23 +226,12 @@ fn handle_events_in_edit_mode<'a>(
                             default::end_set::DURATION,
                             Session::set_end_set,
                         ),
-                        SetEntry::Intermission => {
-                            fn get_mut_intermission(session: &mut Session) -> Option<&mut Set> {
-                                session.get_mut_setblock().get_mut_intermission()
-                            }
-                            fn get_intermission(session: &Session) -> Option<&Set> {
-                                session.get_setblock().get_intermission()
-                            }
-                            fn set_intermission(session: &mut Session, set: Set) {
-                                session.get_mut_setblock().set_intermission(set);
-                            }
-                            (
-                                get_mut_intermission,
-                                get_intermission,
-                                default::setblock::INTERMISSION_DURATION,
-                                set_intermission,
-                            )
-                        }
+                        SetEntry::Intermission => (
+                            Session::get_mut_intermission,
+                            Session::get_intermission,
+                            default::setblock::INTERMISSION_DURATION,
+                            Session::set_intermission,
+                        ),
                     };
 
                     if let None = set_getter(session) {

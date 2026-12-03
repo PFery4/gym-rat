@@ -102,6 +102,18 @@ impl Session {
         self.end_set = None;
     }
 
+    pub fn get_intermission(&self) -> Option<&Set> {
+        self.get_setblock().get_intermission()
+    }
+
+    pub fn get_mut_intermission(&mut self) -> Option<&mut Set> {
+        self.get_mut_setblock().get_mut_intermission()
+    }
+
+    pub fn set_intermission(&mut self, intermission: Set) {
+        self.get_mut_setblock().set_intermission(intermission);
+    }
+
     fn iter<'a, T: From<&'a Set> + IteratorFromSetBlock<'a> + 'a>(
         &'a self,
         skip_intermissions: bool,
