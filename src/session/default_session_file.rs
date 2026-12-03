@@ -14,6 +14,26 @@ use toml_edit::{DocumentMut, Table};
 
 pub use crate::config::directories_config::DEFAULT_SESSION_FILE_NAME;
 
+pub fn create_default_session_file_if_non_existent(dir_path: &Path) -> eyre::Result<()> {
+    let file_path = dir_path.join(DEFAULT_SESSION_FILE_NAME);
+
+    if let Ok(_) = DefaultSessionFile::try_from(file_path.as_path()) {
+        eprintln!("Default Session file exists already:\n{:?}", dir_path);
+        Ok(())
+    } else {
+        eprintln!("Creating Default Session file:\n{:?}", dir_path);
+
+        let mut document = DocumentMut::new();
+        document.insert(
+            "session",
+            toml_edit::Item::Table(Table::from(&Session::default())),
+        );
+
+        fs::write(&file_path, document.to_string())?;
+        Ok(())
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct DefaultSessionFile {
     save_directory: PathBuf,
@@ -64,6 +84,19 @@ impl TryFrom<&Path> for DefaultSessionFile {
     }
 }
 
+impl From<&DefaultSessionFile> for DocumentMut {
+    fn from(value: &DefaultSessionFile) -> Self {
+        let mut contents = Self::new();
+
+        contents.insert(
+            "session",
+            toml_edit::Item::Table(Table::from(&value.session)),
+        );
+
+        contents
+    }
+}
+
 impl AsAny for DefaultSessionFile {
     fn as_any(&self) -> &dyn std::any::Any {
         self
@@ -90,13 +123,7 @@ impl ContainSession for DefaultSessionFile {
 
 impl HandleFile for DefaultSessionFile {
     fn try_save(&self) -> eyre::Result<()> {
-        let mut contents = DocumentMut::new();
-
-        contents.insert(
-            "session",
-            toml_edit::Item::Table(Table::from(&self.session)),
-        );
-        fs::write(self.file_path(), contents.to_string())?;
+        fs::write(self.file_path(), DocumentMut::from(self).to_string())?;
         Ok(())
     }
 

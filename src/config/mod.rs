@@ -18,6 +18,8 @@ impl Config {
         let dir_config = DirectoriesConfig::try_new()?;
         let app_config = AppConfig::try_from(dir_config.get_config_dir())?;
 
+        dir_config.create_dirs_if_non_existent()?;
+
         Ok(Self {
             app_config,
             dir_config,

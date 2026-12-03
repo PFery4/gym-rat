@@ -19,6 +19,22 @@ mod defaults {
 
 const CONFIG_FILE_NAME: &str = "config.toml";
 
+pub fn create_default_config_file_if_non_existent(dir_path: &Path) -> eyre::Result<()> {
+    let file_path = dir_path.join(CONFIG_FILE_NAME);
+
+    if let Ok(_) = AppConfig::try_from(file_path.as_path()) {
+        eprintln!("Config file exists already:\n{:?}", dir_path);
+        Ok(())
+    } else {
+        eprintln!("Creating Config file:\n{:?}", dir_path);
+        fs::write(
+            &file_path,
+            toml_edit::DocumentMut::from(&AppConfig::default()).to_string(),
+        )?;
+        Ok(())
+    }
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(default)]
 pub struct AppConfig {

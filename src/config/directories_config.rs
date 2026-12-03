@@ -5,7 +5,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::session::{default_session_file::DefaultSessionFile, session_file::SessionFile};
+use crate::{
+    config::app_config, session::{default_session_file::{self, DefaultSessionFile}, session_file::SessionFile},
+};
 
 pub const DEFAULT_SESSION_FILE_NAME: &str = "default_session.toml";
 const ENV_DATA_DIR: &str = "HIIT_TUI_DATA_DIR";
@@ -124,6 +126,9 @@ impl DirectoriesConfig {
 
     pub fn create_dirs_if_non_existent(&self) -> eyre::Result<()> {
         create_dir_if_non_existent(self.get_config_dir())?;
+        app_config::create_default_config_file_if_non_existent(self.get_config_dir())?;
+        default_session_file::create_default_session_file_if_non_existent(self.get_config_dir())?;
+
         create_dir_if_non_existent(self.get_data_dir())?;
         Ok(())
     }
