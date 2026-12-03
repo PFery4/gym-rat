@@ -76,12 +76,14 @@ fn handle_events_in_browse_mode<'a>(
                                 }
                             }
                         }
-                        NonSetEntry::SetDuration => session
-                            .get_mut_setblock()
-                            .set_set_duration(default::setblock::SET_DURATION),
-                        NonSetEntry::Repeat => session
-                            .get_mut_setblock()
-                            .set_repeat(default::setblock::REPEAT),
+                        NonSetEntry::SetDuration => {
+                            // begin writing into a buffer
+                            session_edit_state.buffer = Some(String::default());
+                        }
+                        NonSetEntry::Repeat => {
+                            // begin writing into a buffer
+                            session_edit_state.buffer = Some(String::default());
+                        }
                     }
                 }
             }
