@@ -12,7 +12,7 @@ pub use crate::screens::session_select::ui::layout::{BLOCK_HORIZONTAL_PADDING, T
 
 pub const PREFIX_WIDTH: u16 = 2;
 
-const DELETE_SESSION_MSG_WIDTH: u16 = 47;
+const DELETE_SESSION_MSG_WIDTH: u16 = 45;
 
 pub const SESSIONS_TAB_BLOCK_HEIGHT: u16 = 2 * BLOCK_OVERLAP_HEIGHT;
 pub const DEFAULT_SESSION_BLOCK_HEIGHT: u16 =

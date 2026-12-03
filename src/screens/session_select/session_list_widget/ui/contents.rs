@@ -24,7 +24,7 @@ pub mod prefix {
 }
 
 const DEFAULT_SESSION_DESCRIPTION: &str = "Default Session";
-const DELETE_SESSION_MSG: &str = "Delete this session? (Press d again to confirm)";
+const DELETE_SESSION_MSG: &str = "Delete this session? (Press again to confirm)";
 
 impl<'a> SessionListWidget<'a> {
     pub fn get_session_list_prefixes<'b>(
