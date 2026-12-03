@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use tokio::time::Duration;
 
-use crate::serde::deserialize_duration_from_secs;
+use crate::serde::deserialize_duration_from_secs_f32;
 
 mod defaults {
     use super::Duration;
@@ -15,7 +15,7 @@ mod defaults {
 pub struct SoundConfig {
     pub frequency: f32,
     pub amplification: f32,
-    #[serde(deserialize_with = "deserialize_duration_from_secs")]
+    #[serde(deserialize_with = "deserialize_duration_from_secs_f32")]
     pub duration: Duration,
 }
 
