@@ -6,7 +6,11 @@ use std::{
 };
 
 use crate::{
-    config::app_config, session::{default_session_file::{self, DefaultSessionFile}, session_file::SessionFile},
+    config::app_config,
+    session::{
+        default_session_file::{self, DefaultSessionFile},
+        session_file::SessionFile,
+    },
 };
 
 pub const DEFAULT_SESSION_FILE_NAME: &str = "default_session.toml";
