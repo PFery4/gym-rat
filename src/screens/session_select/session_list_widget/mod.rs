@@ -127,9 +127,17 @@ impl<'a> SessionListWidget<'a> {
         &self.state
     }
 
+    pub fn reset_edit_state(&mut self) {
+        self.state = SessionListWidgetState::default();
+    }
+
     pub fn update_session_files(&mut self) -> eyre::Result<()> {
         self.session_files = self.dir_config.list_valid_session_files()?;
-        self.state = SessionListWidgetState::default();
+        Ok(())
+    }
+
+    pub fn update_default_session_file(&mut self) -> eyre::Result<()> {
+        self.default_session_file = self.dir_config.get_default_session_file()?;
         Ok(())
     }
 

@@ -98,6 +98,10 @@ fn handle_events_in_session_edit_state(
                 .update_session_files()?;
             session_select_screen
                 .session_list_widget
+                .update_default_session_file()?;
+            session_select_screen.session_list_widget.reset_edit_state();
+            session_select_screen
+                .session_list_widget
                 .select_session_file(Box::new(&**session_file));
             session_select_screen.load_selected_session_into_display_widget();
             Ok(())
