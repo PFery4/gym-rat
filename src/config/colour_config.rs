@@ -50,6 +50,7 @@ impl From<&ColourConfig> for toml_edit::Table {
         table.insert("text", toml_edit::value(&value.text));
         table.insert("clock", toml_edit::value(&value.clock));
         table.insert("background", toml_edit::value(&value.background));
+        table.decor_mut().set_suffix("\n# Hex color codes");
         table
     }
 }

@@ -5,7 +5,7 @@ use tokio::time::Duration;
 use toml_edit::DocumentMut;
 
 use crate::config::{colour_config, sound_config};
-use crate::serde::deserialize_duration_from_secs;
+use crate::serde::deserialize_duration_from_secs_f32;
 
 mod defaults {
     use super::Duration;
@@ -37,11 +37,11 @@ pub fn create_default_config_file_if_non_existent(dir_path: &Path) -> eyre::Resu
 #[serde(default)]
 pub struct AppConfig {
     pub tick_fps: f64,
-    #[serde(deserialize_with = "deserialize_duration_from_secs")]
+    #[serde(deserialize_with = "deserialize_duration_from_secs_f32")]
     pub ff_rb_duration: Duration,
-    #[serde(deserialize_with = "deserialize_duration_from_secs")]
+    #[serde(deserialize_with = "deserialize_duration_from_secs_f32")]
     pub init_delay_duration: Duration,
-    #[serde(deserialize_with = "deserialize_duration_from_secs")]
+    #[serde(deserialize_with = "deserialize_duration_from_secs_f32")]
     pub error_msg_duration: Duration,
     pub colour_config: colour_config::ColourConfig,
     pub sound_config: sound_config::SoundConfig,
@@ -75,18 +75,33 @@ impl TryFrom<&Path> for AppConfig {
 impl From<&AppConfig> for toml_edit::Table {
     fn from(value: &AppConfig) -> Self {
         let mut table = toml_edit::Table::new();
-        table.insert("tick_fps", toml_edit::value(value.tick_fps));
+        table.insert(
+            "tick_fps",
+            toml_edit::value(
+                toml_edit::Value::from(value.tick_fps)
+                    .decorated(" ", "\t\t\t\t# [Hz], screen refresh rate"),
+            ),
+        );
         table.insert(
             "ff_rb_duration",
-            toml_edit::value(value.ff_rb_duration.as_secs() as i64),
+            toml_edit::value(
+                toml_edit::Value::from(value.ff_rb_duration.as_secs_f32() as f64)
+                    .decorated(" ", "\t\t\t# [s], fast-forward / roll back duration"),
+            ),
         );
         table.insert(
             "init_delay_duration",
-            toml_edit::value(value.init_delay_duration.as_secs() as i64),
+            toml_edit::value(
+                toml_edit::Value::from(value.init_delay_duration.as_secs_f32() as f64)
+                    .decorated(" ", "\t\t# [s], initial delay before starting a session"),
+            ),
         );
         table.insert(
             "error_msg_duration",
-            toml_edit::value(value.error_msg_duration.as_secs() as i64),
+            toml_edit::value(
+                toml_edit::Value::from(value.error_msg_duration.as_secs_f32() as f64)
+                    .decorated(" ", "\t\t# [s], duration of error warnings"),
+            ),
         );
         table.insert(
             "colour_config",
