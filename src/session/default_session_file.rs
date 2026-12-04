@@ -18,11 +18,8 @@ pub fn create_default_session_file_if_non_existent(dir_path: &Path) -> eyre::Res
     let file_path = dir_path.join(DEFAULT_SESSION_FILE_NAME);
 
     if file_path.exists() {
-        eprintln!("Default Session file exists already:\n{:?}", dir_path);
         Ok(())
     } else {
-        eprintln!("Creating Default Session file:\n{:?}", dir_path);
-
         let mut document = DocumentMut::new();
         document.insert(
             "session",

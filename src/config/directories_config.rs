@@ -22,10 +22,8 @@ const APPLICATION_NAME: &str = "hiit-tui-project";
 
 fn create_dir_if_non_existent(dir_path: &Path) -> eyre::Result<()> {
     if dir_path.exists() {
-        eprintln!("Directory exists already:\n{:?}", dir_path);
         Ok(())
     } else {
-        eprintln!("Creating directory:\n{:?}", dir_path);
         fs::create_dir(dir_path)?;
         Ok(())
     }
