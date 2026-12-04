@@ -40,7 +40,7 @@ impl From<&SoundConfig> for toml_edit::Table {
         );
         table.insert(
             "duration",
-            toml_edit::value(value.duration.as_secs() as i64),
+            toml_edit::value(value.duration.as_secs_f32() as f64),
         );
         table
     }
