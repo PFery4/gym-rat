@@ -8,30 +8,20 @@ pub mod layout {
     pub const SEP_WIDTH: u16 = 2;
 }
 
-pub const ZERO: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/0.txt");
-pub const ONE: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/1.txt");
-pub const TWO: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/2.txt");
-pub const THREE: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/3.txt");
-pub const FOUR: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/4.txt");
-pub const FIVE: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/5.txt");
-pub const SIX: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/6.txt");
-pub const SEVEN: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/7.txt");
-pub const EIGHT: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/8.txt");
-pub const NINE: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/9.txt");
+pub const ZERO: &str = include_str!("../../../data/seven-segment_display/7x8/braille/0.txt");
+pub const ONE: &str = include_str!("../../../data/seven-segment_display/7x8/braille/1.txt");
+pub const TWO: &str = include_str!("../../../data/seven-segment_display/7x8/braille/2.txt");
+pub const THREE: &str = include_str!("../../../data/seven-segment_display/7x8/braille/3.txt");
+pub const FOUR: &str = include_str!("../../../data/seven-segment_display/7x8/braille/4.txt");
+pub const FIVE: &str = include_str!("../../../data/seven-segment_display/7x8/braille/5.txt");
+pub const SIX: &str = include_str!("../../../data/seven-segment_display/7x8/braille/6.txt");
+pub const SEVEN: &str = include_str!("../../../data/seven-segment_display/7x8/braille/7.txt");
+pub const EIGHT: &str = include_str!("../../../data/seven-segment_display/7x8/braille/8.txt");
+pub const NINE: &str = include_str!("../../../data/seven-segment_display/7x8/braille/9.txt");
 pub const SECOND_SEPARATOR: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/sec_sep.txt");
+    include_str!("../../../data/seven-segment_display/7x8/braille/sec_sep.txt");
 pub const MINUTE_SEPARATOR: &str =
-    include_str!("../../../../hiit-tui/data/seven-segment_display/7x8/braille/min_sep.txt");
+    include_str!("../../../data/seven-segment_display/7x8/braille/min_sep.txt");
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum SingleDigitBase10 {
