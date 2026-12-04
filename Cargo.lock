@@ -786,6 +786,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e629b9b98ef3dd8afe6ca2bd0f89306cec16d43d907889945bc5d6687f2f13c7"
 
 [[package]]
+name = "gym-rat"
+version = "0.1.0"
+dependencies = [
+ "color-eyre",
+ "crossterm 0.29.0",
+ "directories",
+ "futures",
+ "ratatui",
+ "rodio",
+ "sanitize-filename",
+ "serde",
+ "stringcase",
+ "tokio",
+ "toml_edit",
+ "unicode-segmentation",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.15.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -827,24 +845,6 @@ name = "hex"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
-
-[[package]]
-name = "hiit-tui"
-version = "0.1.0"
-dependencies = [
- "color-eyre",
- "crossterm 0.29.0",
- "directories",
- "futures",
- "ratatui",
- "rodio",
- "sanitize-filename",
- "serde",
- "stringcase",
- "tokio",
- "toml_edit",
- "unicode-segmentation",
-]
 
 [[package]]
 name = "id-arena"
