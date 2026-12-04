@@ -149,7 +149,7 @@ impl DirectoriesConfig {
         list_valid_session_files(self.data_dir.get_path())
     }
 
-    pub fn get_default_session_file(&self) -> eyre::Result<DefaultSessionFile> {
+    pub fn try_get_default_session_file(&self) -> eyre::Result<DefaultSessionFile> {
         DefaultSessionFile::try_from_default_file(self)
     }
 }

@@ -113,7 +113,7 @@ impl<'a> SessionListWidget<'a> {
         Ok(Self {
             dir_config: directories_config,
             session_files: directories_config.list_valid_session_files()?,
-            default_session_file: directories_config.get_default_session_file()?,
+            default_session_file: directories_config.try_get_default_session_file()?,
             state: SessionListWidgetState::default(),
             colour_scheme: colour_scheme.clone(),
         })
@@ -137,7 +137,7 @@ impl<'a> SessionListWidget<'a> {
     }
 
     pub fn update_default_session_file(&mut self) -> eyre::Result<()> {
-        self.default_session_file = self.dir_config.get_default_session_file()?;
+        self.default_session_file = self.dir_config.try_get_default_session_file()?;
         Ok(())
     }
 

@@ -10,11 +10,7 @@ use crate::{
             },
         },
     },
-    session::{
-        Session,
-        default_session_file::{self, DefaultSessionFile},
-        session_file::SessionFile,
-    },
+    session::{Session, default_session_file, session_file::SessionFile},
 };
 use color_eyre::eyre;
 use crossterm::event::KeyEvent;
@@ -61,9 +57,12 @@ fn handle_events_in_session_list_state(
                 SessionListWidgetMode::DefaultSession => {
                     session_select_screen
                         .session_edit_widget
-                        .load_session_file(Box::new(DefaultSessionFile::try_from_default_file(
-                            session_select_screen.session_list_widget.get_dir_config(),
-                        )?));
+                        .load_session_file(Box::new(
+                            session_select_screen
+                                .session_list_widget
+                                .get_dir_config()
+                                .try_get_default_session_file()?,
+                        ));
 
                     session_select_screen
                         .session_edit_widget
