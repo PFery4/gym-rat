@@ -12,6 +12,18 @@ fn filename(value: &str) -> String {
 }
 
 impl SessionTitle {
+    pub fn new_unique_in_directory(save_directory: &Path) -> Self {
+        let mut title = String::from("New Session");
+        let mut session_file_number = 1_usize;
+
+        while save_directory.join(filename(&title)).exists() {
+            title = format!("New Session ({})", session_file_number);
+            session_file_number += 1;
+        }
+
+        Self::from(title.as_str())
+    }
+
     pub fn get_title(&self) -> &str {
         &self.0
     }

@@ -17,7 +17,7 @@ pub use crate::config::directories_config::DEFAULT_SESSION_FILE_NAME;
 pub fn create_default_session_file_if_non_existent(dir_path: &Path) -> eyre::Result<()> {
     let file_path = dir_path.join(DEFAULT_SESSION_FILE_NAME);
 
-    if let Ok(_) = DefaultSessionFile::try_from(file_path.as_path()) {
+    if file_path.exists() {
         eprintln!("Default Session file exists already:\n{:?}", dir_path);
         Ok(())
     } else {
@@ -49,6 +49,17 @@ impl DefaultSessionFile {
             save_directory: save_directory.to_path_buf(),
             session,
         })
+    }
+
+    pub fn hardcoded_default(dir_config: &DirectoriesConfig) -> Self {
+        Self {
+            save_directory: dir_config.get_config_dir().to_path_buf(),
+            session: Session::default(),
+        }
+    }
+
+    pub fn take_components(self) -> (PathBuf, Session) {
+        (self.save_directory, self.session)
     }
 }
 

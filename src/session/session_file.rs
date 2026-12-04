@@ -23,19 +23,19 @@ pub struct SessionFile {
 impl SessionFile {
     pub fn new(dir_config: &DirectoriesConfig, session: Session) -> Self {
         let save_directory = dir_config.get_data_dir().to_path_buf();
-
-        let mut title = SessionTitle::from("New Session");
-        let mut session_file_number = 1_usize;
-        while save_directory.join(title.get_filename()).exists() {
-            title.set_title(&format!("New Session ({})", session_file_number));
-            session_file_number += 1;
-        }
+        let title = SessionTitle::new_unique_in_directory(&save_directory);
 
         Self {
             title,
             save_directory,
             session,
         }
+    }
+
+    pub fn new_from_default_session_file(dir_config: &DirectoriesConfig) -> Self {
+        let (_, session) = dir_config.get_default_session_file().take_components();
+
+        Self::new(dir_config, session)
     }
 
     pub fn get_session_title(&self) -> &SessionTitle {

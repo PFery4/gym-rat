@@ -10,7 +10,7 @@ use crate::{
             },
         },
     },
-    session::{Session, default_session_file, session_file::SessionFile},
+    session::session_file::SessionFile,
 };
 use color_eyre::eyre;
 use crossterm::event::KeyEvent;
@@ -33,15 +33,9 @@ fn handle_events_in_session_list_state(
                         .session_list_state
                         .selected()
                     {
-                        let dir_config = session_select_screen.session_list_widget.get_dir_config();
-                        let session = Session::try_from(
-                            dir_config
-                                .get_config_dir()
-                                .join(default_session_file::DEFAULT_SESSION_FILE_NAME)
-                                .as_path(),
-                        )?;
-
-                        let session_file = SessionFile::new(dir_config, session);
+                        let session_file = SessionFile::new_from_default_session_file(
+                            session_select_screen.session_list_widget.get_dir_config(),
+                        );
 
                         session_select_screen
                             .session_edit_widget
@@ -61,7 +55,7 @@ fn handle_events_in_session_list_state(
                             session_select_screen
                                 .session_list_widget
                                 .get_dir_config()
-                                .try_get_default_session_file()?,
+                                .get_default_session_file(),
                         ));
 
                     session_select_screen

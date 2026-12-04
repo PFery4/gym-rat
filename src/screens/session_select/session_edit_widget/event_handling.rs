@@ -208,8 +208,7 @@ fn handle_events_in_edit_mode<'a>(
                     None
                 }
                 (SessionEntry::Set(set_entry), set_field) => {
-                    let default_session_file =
-                        directories_config.try_get_default_session_file().ok();
+                    let default_session_file = directories_config.get_default_session_file();
 
                     let (set_to_modify_access_method, set_getter, default_duration, set_setter): (
                         fn(&mut Session) -> Option<&mut Set>,
@@ -238,10 +237,8 @@ fn handle_events_in_edit_mode<'a>(
                     };
 
                     if let None = set_getter(session) {
-                        let duration = default_session_file
-                            .and_then(|file| {
-                                set_getter(file.get_session()).map(|set| set.get_duration())
-                            })
+                        let duration = set_getter(default_session_file.get_session())
+                            .map(|set| set.get_duration())
                             .unwrap_or(default_duration);
                         set_setter(session, Set::new("", duration))
                     }
