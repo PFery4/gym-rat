@@ -1,4 +1,4 @@
-use color_eyre::eyre;
+use color_eyre::eyre::{self, eyre};
 use serde::Deserialize;
 use std::{fs, path::Path};
 use tokio::time::Duration;
@@ -22,7 +22,7 @@ const CONFIG_FILE_NAME: &str = "config.toml";
 pub fn create_default_config_file_if_non_existent(dir_path: &Path) -> eyre::Result<()> {
     let file_path = dir_path.join(CONFIG_FILE_NAME);
 
-    if let Ok(_) = AppConfig::try_from(file_path.as_path()) {
+    if file_path.exists() {
         eprintln!("Config file exists already:\n{:?}", dir_path);
         Ok(())
     } else {
@@ -66,8 +66,11 @@ impl TryFrom<&Path> for AppConfig {
     type Error = eyre::Report;
 
     fn try_from(value: &Path) -> Result<Self, Self::Error> {
-        let file_contents = fs::read_to_string(value.join(CONFIG_FILE_NAME))?;
-        Ok(toml_edit::de::from_str(&file_contents)?)
+        let file_path = value.join(CONFIG_FILE_NAME);
+        let file_contents = fs::read_to_string(&file_path)?;
+
+        Ok(toml_edit::de::from_str(&file_contents)
+            .map_err(|err| eyre!("in config file:\n{:?}\n\n{}", file_path, err))?)
     }
 }
 

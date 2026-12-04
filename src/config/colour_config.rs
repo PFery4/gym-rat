@@ -1,5 +1,7 @@
 use serde::Deserialize;
 
+use crate::serde::deserialize_color_from_str;
+
 mod defaults {
     pub const BORDER: &str = "#FFFFFF";
     pub const HEADER: &str = "#FFFFFF";
@@ -12,11 +14,17 @@ mod defaults {
 #[derive(Debug, Deserialize)]
 #[serde(default)]
 pub struct ColourConfig {
+    #[serde(deserialize_with = "deserialize_color_from_str")]
     pub border: String,
+    #[serde(deserialize_with = "deserialize_color_from_str")]
     pub header: String,
+    #[serde(deserialize_with = "deserialize_color_from_str")]
     pub prefix: String,
+    #[serde(deserialize_with = "deserialize_color_from_str")]
     pub text: String,
+    #[serde(deserialize_with = "deserialize_color_from_str")]
     pub clock: String,
+    #[serde(deserialize_with = "deserialize_color_from_str")]
     pub background: String,
 }
 

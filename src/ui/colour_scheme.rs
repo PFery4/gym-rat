@@ -1,6 +1,5 @@
 use std::str::FromStr;
 
-use color_eyre::eyre;
 use ratatui::style::Color;
 
 use crate::config::colour_config::ColourConfig;
@@ -15,17 +14,22 @@ pub struct ColourScheme {
     pub background_colour: Color,
 }
 
-impl TryFrom<&ColourConfig> for ColourScheme {
-    type Error = eyre::Report;
-
-    fn try_from(value: &ColourConfig) -> Result<Self, Self::Error> {
-        Ok(Self {
-            border_colour: Color::from_str(&value.border)?,
-            header_colour: Color::from_str(&value.header)?,
-            prefix_colour: Color::from_str(&value.prefix)?,
-            text_colour: Color::from_str(&value.text)?,
-            clock_colour: Color::from_str(&value.clock)?,
-            background_colour: Color::from_str(&value.background)?,
-        })
+impl From<&ColourConfig> for ColourScheme {
+    fn from(value: &ColourConfig) -> Self {
+        let parse_config_field = |color_str| {
+            Color::from_str(color_str).expect(
+                "ColourConfig field cannot fail \
+                    to parse into a Color (conversion success \
+                    is checked upon instantiation of ColourConfig)",
+            )
+        };
+        Self {
+            border_colour: parse_config_field(&value.border),
+            header_colour: parse_config_field(&value.header),
+            prefix_colour: parse_config_field(&value.prefix),
+            text_colour: parse_config_field(&value.text),
+            clock_colour: parse_config_field(&value.clock),
+            background_colour: parse_config_field(&value.background),
+        }
     }
 }
