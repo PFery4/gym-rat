@@ -16,9 +16,9 @@ pub struct Config {
 impl Config {
     pub fn try_new() -> eyre::Result<Self> {
         let dir_config = DirectoriesConfig::try_new()?;
-        let app_config = AppConfig::try_from(dir_config.get_config_dir())?;
-
         dir_config.create_dirs_if_non_existent()?;
+
+        let app_config = AppConfig::try_from(dir_config.get_config_dir())?;
 
         Ok(Self {
             app_config,
