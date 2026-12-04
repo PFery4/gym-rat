@@ -14,11 +14,11 @@ use crate::{
 };
 
 pub const DEFAULT_SESSION_FILE_NAME: &str = "default_session.toml";
-const ENV_DATA_DIR: &str = "HIIT_TUI_DATA_DIR";
-const ENV_CONFIG_DIR: &str = "HIIT_TUI_CONFIG_DIR";
+const ENV_DATA_DIR: &str = "GYM_RAT_DATA_DIR";
+const ENV_CONFIG_DIR: &str = "GYM_RAT_CONFIG_DIR";
 const PROJECT_QUALIFIER: &str = "";
 const PROJECT_ORGANIZATION: &str = "";
-const APPLICATION_NAME: &str = "hiit-tui-project";
+const APPLICATION_NAME: &str = "gym-rat";
 
 fn create_dir_if_non_existent(dir_path: &Path) -> eyre::Result<()> {
     if dir_path.exists() {
