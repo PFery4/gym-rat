@@ -49,6 +49,15 @@ fn list_valid_session_files(dir: &Path) -> eyre::Result<Vec<SessionFile>> {
     Ok(session_files)
 }
 
+fn get_dir_path(project_dirs: &ProjectDirs, directory_type: AppDirectoryType) -> PathBuf {
+    let (env_var_name, proj_dirs_method) = directory_type.get_path_candidate_access_means();
+
+    match std::env::var(env_var_name) {
+        Ok(string_path) => PathBuf::from(string_path),
+        Err(_) => proj_dirs_method(project_dirs).to_path_buf(),
+    }
+}
+
 enum AppDirectoryType {
     Config,
     Data,
@@ -78,26 +87,14 @@ impl TryFrom<&Path> for AppDirectory {
     type Error = eyre::Report;
 
     fn try_from(value: &Path) -> Result<Self, Self::Error> {
-        let Ok(true) = value.try_exists() else {
-            return Err(eyre::eyre!("Error: Path does not exist:\n{:?}", value,));
-        };
-        Ok(Self {
-            path: value.to_path_buf(),
-        })
-    }
-}
-
-impl TryFrom<(&ProjectDirs, AppDirectoryType)> for AppDirectory {
-    type Error = eyre::Report;
-
-    fn try_from(value: (&ProjectDirs, AppDirectoryType)) -> Result<Self, Self::Error> {
-        let (project_dirs, directory_type) = value;
-        let (env_var_name, proj_dirs_method) = directory_type.get_path_candidate_access_means();
-
-        if let Ok(string_path) = std::env::var(env_var_name) {
-            Self::try_from(PathBuf::from(string_path).as_path())
-        } else {
-            Self::try_from(proj_dirs_method(project_dirs))
+        match value.exists() && value.is_dir() {
+            true => Ok(Self {
+                path: value.to_path_buf(),
+            }),
+            false => Err(eyre::eyre!(
+                "Error: Path to directory does not exist:\n{:?}",
+                value,
+            )),
         }
     }
 }
@@ -109,7 +106,7 @@ pub struct DirectoriesConfig {
 }
 
 impl DirectoriesConfig {
-    pub fn try_new() -> eyre::Result<Self> {
+    pub fn try_new(create_dirs: bool) -> eyre::Result<Self> {
         let project_dirs = ProjectDirs::from(
             PROJECT_QUALIFIER,
             PROJECT_ORGANIZATION,
@@ -119,8 +116,15 @@ impl DirectoriesConfig {
             "Error: no valid home directory path could be retrieved from the operating system.",
         )?;
 
-        let config_dir = AppDirectory::try_from((&project_dirs, AppDirectoryType::Config))?;
-        let data_dir = AppDirectory::try_from((&project_dirs, AppDirectoryType::Data))?;
+        let config_path = get_dir_path(&project_dirs, AppDirectoryType::Config);
+        let data_path = get_dir_path(&project_dirs, AppDirectoryType::Data);
+
+        if create_dirs {
+            create_dir_if_non_existent(&config_path)?;
+            create_dir_if_non_existent(&data_path)?;
+        }
+        let config_dir = AppDirectory::try_from(config_path.as_path())?;
+        let data_dir = AppDirectory::try_from(data_path.as_path())?;
 
         Ok(Self {
             config_dir,
@@ -128,12 +132,9 @@ impl DirectoriesConfig {
         })
     }
 
-    pub fn create_dirs_if_non_existent(&self) -> eyre::Result<()> {
-        create_dir_if_non_existent(self.get_config_dir())?;
+    pub fn create_config_files_if_non_existent(&self) -> eyre::Result<()> {
         app_config::create_default_config_file_if_non_existent(self.get_config_dir())?;
         default_session_file::create_default_session_file_if_non_existent(self.get_config_dir())?;
-
-        create_dir_if_non_existent(self.get_data_dir())?;
         Ok(())
     }
 
