@@ -2,7 +2,7 @@
 
 A simple and configurable high-intensity interval training (HIIT) timer, available from within the comfort of your own terminal!
 
-`gym-rat` is a terminal user interface built in Rust, using the [ratatui](https://ratatui.rs) library.
+`gym-rat` is a terminal user interface built in [Rust](https://rust-lang.org/), using the [ratatui](https://ratatui.rs) library.
 
 
 # Installation
