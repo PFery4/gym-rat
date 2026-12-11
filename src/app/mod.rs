@@ -44,7 +44,7 @@ impl<'a> App<'a> {
         let screen = Screen::SessionSelect(SessionSelectScreen::try_new(config)?);
         let events = EventHandler::new(config.get_app_config());
         let audio_player = AudioPlayer::try_from(&config.get_app_config().sound_config)?;
-        let colour_scheme = ColourScheme::try_from(&config.get_app_config().colour_config)?;
+        let colour_scheme = ColourScheme::from(config.get_color_theme_config());
 
         Ok(Self {
             running: true,
@@ -84,9 +84,7 @@ impl<'a> App<'a> {
                             let countdowntimerscreen = CountDownTimerScreen::new(
                                 session,
                                 self.config.get_app_config(),
-                                &ColourScheme::try_from(
-                                    &self.config.get_app_config().colour_config,
-                                )?,
+                                &ColourScheme::from(self.config.get_color_theme_config()),
                             );
                             self.screen = Screen::CountDownTimer(countdowntimerscreen);
                         }

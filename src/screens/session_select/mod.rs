@@ -29,7 +29,7 @@ pub struct SessionSelectScreen<'a> {
 
 impl<'a> SessionSelectScreen<'a> {
     pub fn try_new(config: &'a Config) -> eyre::Result<Self> {
-        let colour_scheme = ColourScheme::try_from(&config.get_app_config().colour_config)?;
+        let colour_scheme = ColourScheme::from(config.get_color_theme_config());
 
         Ok(Self {
             state: ScreenState::default(),
