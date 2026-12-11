@@ -14,8 +14,11 @@ use crate::{
 };
 
 pub const DEFAULT_SESSION_FILE_NAME: &str = "default_session.toml";
+pub const THEMES_DIRECTORY_NAME: &str = "themes";
+
 const ENV_DATA_DIR: &str = "GYM_RAT_DATA_DIR";
 const ENV_CONFIG_DIR: &str = "GYM_RAT_CONFIG_DIR";
+
 const PROJECT_QUALIFIER: &str = "";
 const PROJECT_ORGANIZATION: &str = "";
 const APPLICATION_NAME: &str = "gym-rat";
@@ -47,27 +50,15 @@ fn list_valid_session_files(dir: &Path) -> eyre::Result<Vec<SessionFile>> {
     Ok(session_files)
 }
 
-fn get_dir_path(project_dirs: &ProjectDirs, directory_type: AppDirectoryType) -> PathBuf {
-    let (env_var_name, proj_dirs_method) = directory_type.get_path_candidate_access_means();
-
-    match std::env::var(env_var_name) {
-        Ok(string_path) => PathBuf::from(string_path),
-        Err(_) => proj_dirs_method(project_dirs).to_path_buf(),
-    }
+fn get_dir_from_environment_variable(key: &str) -> Option<PathBuf> {
+    std::env::var(key)
+        .ok()
+        .map(|string_path| PathBuf::from(string_path))
+        .filter(|dir_path| dir_path.exists() && dir_path.is_dir())
 }
 
-enum AppDirectoryType {
-    Config,
-    Data,
-}
-
-impl AppDirectoryType {
-    fn get_path_candidate_access_means(&self) -> (&'static str, fn(&ProjectDirs) -> &Path) {
-        match self {
-            Self::Config => (ENV_CONFIG_DIR, ProjectDirs::config_local_dir),
-            Self::Data => (ENV_DATA_DIR, ProjectDirs::data_local_dir),
-        }
-    }
+fn get_dir_path(env_var_key: &str, default_path: &Path) -> PathBuf {
+    get_dir_from_environment_variable(env_var_key).unwrap_or(default_path.to_path_buf())
 }
 
 #[derive(Debug)]
@@ -114,8 +105,8 @@ impl DirectoriesConfig {
             "Error: no valid home directory path could be retrieved from the operating system.",
         )?;
 
-        let config_path = get_dir_path(&project_dirs, AppDirectoryType::Config);
-        let data_path = get_dir_path(&project_dirs, AppDirectoryType::Data);
+        let config_path = get_dir_path(ENV_CONFIG_DIR, project_dirs.config_local_dir());
+        let data_path = get_dir_path(ENV_DATA_DIR, project_dirs.data_local_dir());
 
         if create_dirs {
             create_dir_if_non_existent(&config_path)?;
@@ -142,6 +133,15 @@ impl DirectoriesConfig {
 
     pub fn get_data_dir(&self) -> &Path {
         self.data_dir.get_path()
+    }
+
+    pub fn get_themes_dir(&self) -> Option<PathBuf> {
+        let themes_dir = self.config_dir.get_path().join(THEMES_DIRECTORY_NAME);
+
+        match themes_dir.exists() && themes_dir.is_dir() {
+            true => Some(themes_dir),
+            false => None,
+        }
     }
 
     pub fn list_valid_session_files(&self) -> eyre::Result<Vec<SessionFile>> {
