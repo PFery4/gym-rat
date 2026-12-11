@@ -96,6 +96,38 @@ if you want to set another location for any/both of these directories, you can d
 `gym-rat` can be configured by editing the `config.toml` configuration file, which can be found in the config directory.
 Comments inside the config file provide explanations for each possible configuration.
 
+## Theme
+
+In order to apply a color theme, the themes directory must first be created. It is a subdirectory of the config directory:
+
+```
+$ # from within gym-rat's config directory
+$ mkdir -p themes
+```
+
+You can keep a collection of color themes inside this directory. Themes are simple `.toml` config files, with the following structure:
+
+```
+# custom_theme.toml
+text = "#<hexcode>"             # color of text elements
+border = "#<hexcode>"           # color of UI borders
+header = "#<hexcode>"           # color of UI section headers
+prefix = "#<hexcode>"           # color of markers
+clock = "#<hexcode>"            # color of clock digits
+background = "#<hexcode>"       # background color (optional)
+```
+
+Every value in a theme config file must be a valid hex color code. You may omit key/value pairs, in which case the corresponding UI element will be colored in plain white (omitting the background will set no background color).
+
+A color theme can be applied by specifying a `theme` entry at the root of the `config.toml` file:
+
+```
+# config.toml
+theme = "custom_theme"
+```
+
+If you do so, `gym-rat` will look inside the `themes` subdirectory for the config file named `custom_theme.toml`, and apply it.
+
 # Uninstallation
 
 Delete the `gym-rat` executable.
