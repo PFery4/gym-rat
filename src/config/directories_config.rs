@@ -136,12 +136,8 @@ impl DirectoriesConfig {
     }
 
     pub fn get_themes_dir(&self) -> Option<PathBuf> {
-        let themes_dir = self.config_dir.get_path().join(THEMES_DIRECTORY_NAME);
-
-        match themes_dir.exists() && themes_dir.is_dir() {
-            true => Some(themes_dir),
-            false => None,
-        }
+        Some(self.config_dir.get_path().join(THEMES_DIRECTORY_NAME))
+            .filter(|dir_path| dir_path.exists() && dir_path.is_dir())
     }
 
     pub fn list_valid_session_files(&self) -> eyre::Result<Vec<SessionFile>> {
