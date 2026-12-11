@@ -5,7 +5,7 @@ use crate::{
         session_file::SessionFile,
         session_file_handler::{HandleFile, HandleSessionFile},
     },
-    ui::colour_scheme::ColourScheme,
+    ui::color_scheme::ColorScheme,
 };
 use color_eyre::eyre;
 use ratatui::widgets::TableState;
@@ -102,20 +102,20 @@ pub struct SessionListWidget<'a> {
     session_files: Vec<SessionFile>,
     default_session_file: DefaultSessionFile,
     state: SessionListWidgetState,
-    colour_scheme: ColourScheme,
+    color_scheme: ColorScheme,
 }
 
 impl<'a> SessionListWidget<'a> {
     pub fn try_new(
         directories_config: &'a DirectoriesConfig,
-        colour_scheme: &ColourScheme,
+        color_scheme: &ColorScheme,
     ) -> eyre::Result<Self> {
         Ok(Self {
             dir_config: directories_config,
             session_files: directories_config.list_valid_session_files()?,
             default_session_file: directories_config.get_default_session_file(),
             state: SessionListWidgetState::default(),
-            colour_scheme: colour_scheme.clone(),
+            color_scheme: color_scheme.clone(),
         })
     }
 

@@ -3,7 +3,7 @@ use tokio::time::Instant;
 use crate::{
     config::Config,
     session::{default_session_file::DefaultSessionFile, session_file_handler::HandleSessionFile},
-    ui::colour_scheme::ColourScheme,
+    ui::color_scheme::ColorScheme,
 };
 
 pub mod event_handling;
@@ -151,17 +151,17 @@ pub struct SessionEditWidget<'a> {
     session_file: Option<Box<dyn HandleSessionFile>>,
     state: Option<SessionEditState>,
     error_warning: Option<(ErrorWarning, Instant)>,
-    colour_scheme: ColourScheme,
+    color_scheme: ColorScheme,
 }
 
 impl<'a> SessionEditWidget<'a> {
-    pub fn new(config: &'a Config, colour_scheme: &ColourScheme) -> Self {
+    pub fn new(config: &'a Config, color_scheme: &ColorScheme) -> Self {
         Self {
             config,
             session_file: None,
             state: None,
             error_warning: None,
-            colour_scheme: colour_scheme.clone(),
+            color_scheme: color_scheme.clone(),
         }
     }
 

@@ -37,14 +37,14 @@ impl<'a> App<'a> {
         let height_info = info_text(area.height, MINIMUM_HEIGHT);
 
         let warning_message = Line::from("Terminal size too small:")
-            .style(self.colour_scheme.text_colour)
+            .style(self.color_scheme.text)
             .bold();
         let width_line = Line::from(vec![
-            Span::styled("Width: ", Style::new().fg(self.colour_scheme.text_colour)),
+            Span::styled("Width: ", Style::new().fg(self.color_scheme.text)),
             width_info,
         ]);
         let height_line = Line::from(vec![
-            Span::styled("Height: ", Style::new().fg(self.colour_scheme.text_colour)),
+            Span::styled("Height: ", Style::new().fg(self.color_scheme.text)),
             height_info,
         ]);
 
@@ -67,7 +67,7 @@ impl<'a> Widget for &mut App<'a> {
     // - https://github.com/ratatui/ratatui/tree/master/examples
     fn render(self, area: Rect, buf: &mut Buffer) {
         let mut background_style = Style::new();
-        background_style.bg = self.colour_scheme.background_colour;
+        background_style.bg = self.color_scheme.background;
         buf.set_style(area, background_style);
 
         if area.width < MINIMUM_WIDTH || area.height < MINIMUM_HEIGHT {

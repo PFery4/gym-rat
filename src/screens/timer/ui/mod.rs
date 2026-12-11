@@ -20,7 +20,7 @@ impl<'a> CountDownTimerScreen<'a> {
         Self: Sized,
     {
         let duration_display = DurationDisplay::from(duration_to_display);
-        let clock_style = Style::new().fg(self.colour_scheme.clock_colour);
+        let clock_style = Style::new().fg(self.color_scheme.clock);
 
         let mut sub_minute_clock_area = Self::get_sub_minute_centered_clock_area(clock_area);
 
@@ -64,11 +64,8 @@ impl<'a> Widget for &CountDownTimerScreen<'a> {
             paused_popup_area,
         ] = CountDownTimerScreen::get_layout_areas(area);
 
-        let [border_style, text_style] = [
-            self.colour_scheme.border_colour,
-            self.colour_scheme.text_colour,
-        ]
-        .map(|colour| Style::new().fg(colour));
+        let [border_style, text_style] =
+            [self.color_scheme.border, self.color_scheme.text].map(|color| Style::new().fg(color));
 
         let [timer_block, info_block] = core::array::from_fn(|_| {
             Block::new()

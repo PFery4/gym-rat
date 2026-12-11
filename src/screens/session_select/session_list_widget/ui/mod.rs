@@ -25,12 +25,12 @@ impl<'a> Widget for &mut SessionListWidget<'a> {
         ] = SessionListWidget::get_layout_areas(area);
 
         let [border_style, header_style, prefix_style, text_style] = [
-            self.colour_scheme.border_colour,
-            self.colour_scheme.header_colour,
-            self.colour_scheme.prefix_colour,
-            self.colour_scheme.text_colour,
+            self.color_scheme.border,
+            self.color_scheme.header,
+            self.color_scheme.prefix,
+            self.color_scheme.text,
         ]
-        .map(|colour| Style::new().fg(colour));
+        .map(|color| Style::new().fg(color));
 
         let session_list_block = Block::new()
             .border_type(BorderType::Rounded)

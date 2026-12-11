@@ -5,7 +5,7 @@ use ratatui::{
 };
 use unicode_segmentation::UnicodeSegmentation;
 
-pub mod colour_scheme;
+pub mod color_scheme;
 pub mod popup;
 pub mod tab_widget;
 

@@ -5,7 +5,7 @@ use crate::{
         time_period::{NonZeroDuration, TimePeriod},
     },
     time::timer::{SimpleCountDownTimer, TimerEvent},
-    ui::colour_scheme::ColourScheme,
+    ui::color_scheme::ColorScheme,
 };
 use tokio::time::Duration;
 
@@ -27,11 +27,11 @@ pub struct CountDownTimerScreen<'a> {
     initial_delay_timer: Option<SimpleCountDownTimer>,
     sets_timestamps_w_inter: Vec<(Duration, Duration)>,
     sets_timestamps_wo_inter: Vec<(Duration, Duration)>,
-    colour_scheme: ColourScheme,
+    color_scheme: ColorScheme,
 }
 
 impl<'a> CountDownTimerScreen<'a> {
-    pub fn new(session: Session, app_config: &'a AppConfig, colour_scheme: &ColourScheme) -> Self {
+    pub fn new(session: Session, app_config: &'a AppConfig, color_scheme: &ColorScheme) -> Self {
         let timer = SimpleCountDownTimer::from(session.get_total_duration());
         let initial_delay_timer = get_initial_delay_timer(app_config.init_delay_duration);
         let sets_timestamps_w_inter = Self::sets_timestamps(&session, true);
@@ -44,7 +44,7 @@ impl<'a> CountDownTimerScreen<'a> {
             initial_delay_timer,
             sets_timestamps_w_inter,
             sets_timestamps_wo_inter,
-            colour_scheme: colour_scheme.clone(),
+            color_scheme: color_scheme.clone(),
         }
     }
 

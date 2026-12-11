@@ -5,7 +5,7 @@ use crate::{
     screens::session_select::{
         session_edit_widget::SessionEditWidget, session_list_widget::SessionListWidget,
     },
-    ui::colour_scheme::ColourScheme,
+    ui::color_scheme::ColorScheme,
 };
 
 pub mod event_handling;
@@ -29,15 +29,15 @@ pub struct SessionSelectScreen<'a> {
 
 impl<'a> SessionSelectScreen<'a> {
     pub fn try_new(config: &'a Config) -> eyre::Result<Self> {
-        let colour_scheme = ColourScheme::from(config.get_color_theme_config());
+        let color_scheme = ColorScheme::from(config.get_color_theme_config());
 
         Ok(Self {
             state: ScreenState::default(),
             session_list_widget: SessionListWidget::try_new(
                 config.get_dir_config(),
-                &colour_scheme,
+                &color_scheme,
             )?,
-            session_edit_widget: SessionEditWidget::new(config, &colour_scheme),
+            session_edit_widget: SessionEditWidget::new(config, &color_scheme),
         })
     }
 

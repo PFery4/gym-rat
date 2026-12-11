@@ -1,11 +1,11 @@
 use color_eyre::eyre;
 
 use crate::config::{
-    app_config::AppConfig, colour_config::ColorThemeConfig, directories_config::DirectoriesConfig,
+    app_config::AppConfig, color_config::ColorThemeConfig, directories_config::DirectoriesConfig,
 };
 
 pub mod app_config;
-pub mod colour_config;
+pub mod color_config;
 pub mod directories_config;
 pub mod sound_config;
 
