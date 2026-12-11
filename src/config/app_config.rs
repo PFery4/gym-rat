@@ -4,7 +4,7 @@ use std::{fs, path::Path};
 use tokio::time::Duration;
 use toml_edit::DocumentMut;
 
-use crate::config::{colour_config, sound_config};
+use crate::config::sound_config;
 use crate::serde::deserialize_duration_from_secs_f32;
 
 mod defaults {
@@ -43,7 +43,7 @@ pub struct AppConfig {
     pub init_delay_duration: Duration,
     #[serde(deserialize_with = "deserialize_duration_from_secs_f32")]
     pub error_msg_duration: Duration,
-    pub colour_config: colour_config::ColourConfig,
+    pub theme: Option<String>,
     pub sound_config: sound_config::SoundConfig,
 }
 
@@ -54,7 +54,7 @@ impl Default for AppConfig {
             ff_rb_duration: defaults::FF_RB_DURATION,
             init_delay_duration: defaults::INITIAL_DELAY,
             error_msg_duration: defaults::ERROR_MSG_DISPLAY_DURATION,
-            colour_config: colour_config::ColourConfig::default(),
+            theme: None,
             sound_config: sound_config::SoundConfig::default(),
         }
     }
@@ -103,10 +103,9 @@ impl From<&AppConfig> for toml_edit::Table {
                     .decorated(" ", "\t\t# [s], duration of error warnings"),
             ),
         );
-        table.insert(
-            "colour_config",
-            toml_edit::Item::Table(toml_edit::Table::from(&value.colour_config)),
-        );
+        if let Some(theme) = &value.theme {
+            table.insert("theme", toml_edit::value(toml_edit::Value::from(theme)));
+        }
         table.insert(
             "sound_config",
             toml_edit::Item::Table(toml_edit::Table::from(&value.sound_config)),
