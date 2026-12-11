@@ -1,0 +1,8 @@
+# A color theme inspired by the Ubuntu terminal color theme
+
+text = "#eeeeec"
+border = "#4e9a06"
+header = "#729fcf"
+prefix = "#ad7fa8"
+clock = "#ef2929"
+background = "#300a24"

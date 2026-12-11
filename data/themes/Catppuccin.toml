@@ -1,0 +1,9 @@
+# A color theme inspired by the Catppuccin Macchiato color theme
+# https://github.com/catppuccin
+
+text = "#cad3f5"
+border = "#f2a9dd"
+header = "#78a1f6"
+prefix = "#f5bde6"
+clock = "#e1c682"
+background = "#24273a"

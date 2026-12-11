@@ -98,14 +98,16 @@ Comments inside the config file provide explanations for each possible configura
 
 ## Theme
 
-In order to apply a color theme, the themes directory must first be created. It is a subdirectory of the config directory:
+In order to apply a color theme, the themes directory must first be created.
+It is a subdirectory of the config directory:
 
 ```
 $ # from within gym-rat's config directory
 $ mkdir -p themes
 ```
 
-You can keep a collection of color themes inside this directory. Themes are simple `.toml` config files, with the following structure:
+You can keep a collection of color themes inside this directory.
+Themes are simple `.toml` config files, with the following structure:
 
 ```
 # custom_theme.toml
@@ -117,7 +119,9 @@ clock = "#<hexcode>"            # color of clock digits
 background = "#<hexcode>"       # background color (optional)
 ```
 
-Every value in a theme config file must be a valid hex color code. You may omit key/value pairs, in which case the corresponding UI element will be colored in plain white (omitting the background will set no background color).
+Every value in a theme config file must be a valid hex color code.
+You may omit key/value pairs, in which case the corresponding UI element will be colored in plain white (omitting the background will set no background color).
+Example theme config files can be found inside [`/data/themes/`](/data/themes/).
 
 A color theme can be applied by specifying a `theme` entry at the root of the `config.toml` file:
 
