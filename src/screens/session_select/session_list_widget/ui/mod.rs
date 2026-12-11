@@ -30,11 +30,7 @@ impl<'a> Widget for &mut SessionListWidget<'a> {
             self.colour_scheme.prefix_colour,
             self.colour_scheme.text_colour,
         ]
-        .map(|colour| {
-            Style::new()
-                .fg(colour)
-                .bg(self.colour_scheme.background_colour)
-        });
+        .map(|colour| Style::new().fg(colour));
 
         let session_list_block = Block::new()
             .border_type(BorderType::Rounded)

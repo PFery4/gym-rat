@@ -68,11 +68,7 @@ impl<'a> Widget for &CountDownTimerScreen<'a> {
             self.colour_scheme.border_colour,
             self.colour_scheme.text_colour,
         ]
-        .map(|colour| {
-            Style::new()
-                .fg(colour)
-                .bg(self.colour_scheme.background_colour)
-        });
+        .map(|colour| Style::new().fg(colour));
 
         let [timer_block, info_block] = core::array::from_fn(|_| {
             Block::new()

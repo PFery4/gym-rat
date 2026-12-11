@@ -52,11 +52,7 @@ impl<'a> Widget for &SessionEditWidget<'a> {
             self.colour_scheme.prefix_colour,
             self.colour_scheme.text_colour,
         ]
-        .map(|colour| {
-            Style::new()
-                .fg(colour)
-                .bg(self.colour_scheme.background_colour)
-        });
+        .map(|colour| Style::new().fg(colour));
 
         let [
             start_set_block,
